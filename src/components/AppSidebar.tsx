@@ -100,7 +100,7 @@ export function AppSidebar() {
             <SidebarFooter className="gap-1 border-t border-sidebar-border">
                 {progress ? (
                     <Link
-                        to="/dashboard"
+                        to="/wardrobe"
                         className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                         title={`${progress.realm.name} · ${progress.realm.stage} — ${progress.xp} Qi`}
                     >

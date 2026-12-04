@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings } from "lucide-react"
+import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings, Shirt } from "lucide-react"
 
 export type NavItem = {
     title: string
@@ -34,6 +34,7 @@ export const navGroups: NavGroup[] = [
     {
         label: "Account",
         items: [
+            { title: "Wardrobe", href: "/wardrobe", icon: Shirt, description: "Equip gear and view your loot" },
             { title: "Settings", href: "/settings", icon: Settings, description: "Profile and preferences" },
         ],
     },
