@@ -102,6 +102,17 @@
   --sidebar-accent-foreground: #0b4f49;
   --sidebar-border: rgb(161 98 7 / 0.22);
   --sidebar-ring: #0f766e;
+  --sky-top: #f3dfb8;
+  --sky-bottom: #f1ede3;
+  --moon: #f4c46a;
+  --ridge-far: #cbd8cf;
+  --ridge-mid: #a3b9ac;
+  --ridge-near: #6f8c7e;
+  --mist: rgb(255 255 255 / 0.55);
+  --gate-wood: #9b2c1f;
+  --gate-roof: #24302f;
+  --gate-stone: #8a8577;
+  --lantern: #f59e0b;
 }
 
 /* Night jade temple (default): teal-black lacquer, lantern cream, jade glow, gold. */
@@ -148,6 +159,17 @@
   --sidebar-accent-foreground: #e8e2cf;
   --sidebar-border: rgb(227 179 65 / 0.16);
   --sidebar-ring: #2dd4bf;
+  --sky-top: #050c0d;
+  --sky-bottom: #12302d;
+  --moon: #f3ecd2;
+  --ridge-far: #17302e;
+  --ridge-mid: #102421;
+  --ridge-near: #0a1514;
+  --mist: rgb(232 226 207 / 0.06);
+  --gate-wood: #6b1d16;
+  --gate-roof: #24413d;
+  --gate-stone: #2a3533;
+  --lantern: #fbbf24;
 }
 
 @layer base {
@@ -234,6 +256,27 @@
     height: 7px;
     background: var(--gold);
     transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+@keyframes mist {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-1600px);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% {
+    opacity: 0.18;
+  }
+  45% {
+    opacity: 0.3;
+  }
+  60% {
+    opacity: 0.12;
   }
 }
 

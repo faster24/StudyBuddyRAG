@@ -1,59 +1,52 @@
 import type { ReactNode } from "react"
-import { BookOpenCheck, GraduationCap, Library, MessageSquareText } from "@/lib/icons"
+import { GraduationCap } from "@/lib/icons"
 
+import Disciple from "@/components/Disciple"
+import Landscape, { SectGate } from "@/components/Landscape"
 import { ModeToggle } from "@/components/ModeToggle.tsx"
 
-const highlights = [
-    { icon: MessageSquareText, text: "An AI tutor that answers from your own notes" },
-    { icon: BookOpenCheck, text: "Practice quizzes with instant scoring and explanations" },
-    { icon: Library, text: "Flashcards generated from your Knowledge Base" },
-]
-
-// Split layout for sign-in / sign-up: brand panel on large screens, form always visible
+// Sign-in / sign-up as the Sect Gate: night mountains, a temple gate, and the form standing in its doorway
 export default function AuthLayout({ children }: { children: ReactNode }) {
     return (
-        <div className="grid min-h-dvh lg:grid-cols-2">
-            <aside className="relative hidden overflow-hidden bg-primary p-10 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
-                <div
-                    className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl"
-                    aria-hidden="true"
-                />
-                <div className="relative flex items-center gap-2.5">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-white/15" aria-hidden="true">
-                        <GraduationCap className="size-5" />
-                    </div>
-                    <span className="text-lg font-semibold tracking-tight">StudyBuddy</span>
-                </div>
-                <div className="relative space-y-8">
-                    <p className="max-w-md text-3xl font-semibold leading-tight tracking-tight">
-                        Study smarter with an AI tutor that knows your material.
-                    </p>
-                    <ul className="space-y-4">
-                        {highlights.map((item) => (
-                            <li key={item.text} className="flex items-center gap-3 text-primary-foreground/90">
-                                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15" aria-hidden="true">
-                                    <item.icon className="size-4" />
-                                </div>
-                                {item.text}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-                <p className="relative text-sm text-primary-foreground/70">Built for exam prep, from IGCSE to university.</p>
-            </aside>
+        <div className="relative min-h-dvh overflow-hidden bg-background">
+            <Landscape />
+            <SectGate className="absolute bottom-0 left-1/2 hidden w-[min(1100px,130vw)] -translate-x-1/2 sm:block" />
 
-            <main className="relative flex flex-col items-center justify-center gap-6 p-4 sm:p-8">
-                <div className="absolute right-4 top-4">
-                    <ModeToggle />
-                </div>
-                <div className="flex items-center gap-2 lg:hidden">
-                    <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden="true">
+            <header className="relative z-10 flex items-center justify-between p-4 sm:p-6">
+                <div className="flex items-center gap-2.5">
+                    <div className="flex size-10 items-center justify-center rounded-xl border border-gold/40 bg-card/70 text-primary backdrop-blur" aria-hidden="true">
                         <GraduationCap className="size-5" />
                     </div>
-                    <span className="text-lg font-semibold tracking-tight">StudyBuddy</span>
+                    <div className="leading-tight">
+                        <p className="font-display text-lg font-semibold tracking-wide">StudyBuddy</p>
+                        <p className="text-xs text-gold">Path of the Scholar</p>
+                    </div>
                 </div>
-                {children}
+                <ModeToggle />
+            </header>
+
+            <main className="relative z-10 flex min-h-[calc(100dvh-160px)] items-end justify-center px-4 pb-16 sm:pb-[9vh]">
+                {/* Positioned beside the form so the form itself stays centred in the gate */}
+                <div className="relative flex w-full max-w-md justify-center">
+                    <div className="absolute bottom-4 right-full mr-6 hidden flex-col items-center gap-2 xl:flex" aria-hidden="true">
+                        <p className="lacquer whitespace-nowrap rounded-xl border bg-card px-4 py-2 text-sm">Welcome, traveller!</p>
+                        <Disciple equipped={{ robe: "grey", weapon: "wooden-sword" }} expression="happy" className="size-40" label="" />
+                    </div>
+                    {children}
+                </div>
             </main>
+
+            <footer className="relative z-10 pb-3 text-center text-xs text-muted-foreground sm:absolute sm:inset-x-0 sm:bottom-0">
+                Icons by{" "}
+                <a href="https://game-icons.net" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                    game-icons.net
+                </a>{" "}
+                (
+                <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                    CC BY 3.0
+                </a>
+                )
+            </footer>
         </div>
     )
 }

@@ -41,12 +41,13 @@ export default function Login() {
 
     return (
         <AuthLayout>
-            <Card className="w-full max-w-md shadow-sm">
+            <Card className="w-full max-w-md bg-card/90 shadow-2xl shadow-black/40 backdrop-blur">
                 <CardHeader>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-gold">Log in</p>
                     <CardTitle>
-                        <h1 className="text-2xl font-semibold">Welcome back</h1>
+                        <h1 className="text-2xl font-semibold">Return to the Sect</h1>
                     </CardTitle>
-                    <CardDescription>Sign in to continue with StudyBuddy.</CardDescription>
+                    <CardDescription>Sign in to continue your cultivation.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form id="form-login" onSubmit={onSubmit} className="space-y-2">
@@ -114,7 +115,7 @@ export default function Login() {
                     <Field orientation="vertical" className="flex justify-end gap-2">
                         <Button className="w-full" form="form-login" type="submit" disabled={form.formState.isSubmitting}>
                             {form.formState.isSubmitting ? <Spinner className="h-4 w-4" /> : null}
-                            {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
+                            {form.formState.isSubmitting ? "Opening the gate..." : "Enter the Sect: Sign in"}
                         </Button>
                         <p className="text-sm text-muted-foreground">
                             Don&apos;t have an account?{" "}

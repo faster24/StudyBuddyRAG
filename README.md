@@ -213,3 +213,8 @@ Backend (`nerd-RAG-backend/`, with the venv active):
 | CORS errors | Add the frontend URL to `ALLOWED_ORIGINS_STR` |
 | Redis connection refused | `docker start studybuddy-redis` |
 | Password reset email never arrives | Email isn't implemented yet. The reset code is written to the backend log. |
+
+## Credits
+
+- Icons: [game-icons.net](https://game-icons.net) by Lorc, Delapouite and contributors, used under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) through the `react-icons` package.
+- Mascot, rivals and scenery are original SVG drawn in code (`scripts/gen_mascot.py`, `src/components/Landscape.tsx`).

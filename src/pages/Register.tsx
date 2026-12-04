@@ -48,12 +48,13 @@ export default function Register() {
 
     return (
         <AuthLayout>
-            <Card className="w-full max-w-md shadow-sm">
+            <Card className="w-full max-w-md bg-card/90 shadow-2xl shadow-black/40 backdrop-blur">
                 <CardHeader>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-gold">Register</p>
                     <CardTitle>
-                        <h1 className="text-2xl font-semibold">Create your account</h1>
+                        <h1 className="text-2xl font-semibold">Join the Sect</h1>
                     </CardTitle>
-                    <CardDescription>Set up StudyBuddy in a minute.</CardDescription>
+                    <CardDescription>Create your account and begin the Path of the Scholar.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form id="form-register" onSubmit={onSubmit} className="space-y-2">
@@ -176,7 +177,7 @@ export default function Register() {
                     <Field orientation="vertical" className="flex justify-end gap-2">
                         <Button className="w-full" form="form-register" type="submit" disabled={form.formState.isSubmitting}>
                             {form.formState.isSubmitting ? <Spinner className="h-4 w-4"/> : null}
-                            {form.formState.isSubmitting ? "Creating account..." : "Create account"}
+                            {form.formState.isSubmitting ? "Inscribing your name..." : "Become a disciple: Create account"}
                         </Button>
                         <p className="text-sm text-muted-foreground">
                             Already have an account?{" "}
