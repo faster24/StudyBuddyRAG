@@ -64,15 +64,16 @@ function GenerateQuestion() {
         <main className="w-full space-y-6">
             <PageHeader
                 icon={FileQuestion}
-                title="Generate Quiz"
+                title="Challenge Board"
+                hint="Generate quiz"
                 description="Create a multiple-choice quiz from your uploaded materials and the exam question bank."
             />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>New quiz</CardTitle>
+                    <CardTitle>Post a new challenge</CardTitle>
                     <CardDescription>
-                        Topic is required. Questions are grounded in your Knowledge Base documents when they match.
+                        Topic is required. Questions are grounded in your Library Pavilion notes when they match.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -139,7 +140,7 @@ function GenerateQuestion() {
 
                         <Button type="submit" disabled={isSubmitDisabled}>
                             {isGenerating ? <Spinner className="h-4 w-4" /> : <FileQuestion className="h-4 w-4" />}
-                            {isGenerating ? "Generating quiz..." : "Generate quiz"}
+                            {isGenerating ? "Summoning rival..." : "Issue challenge: Generate quiz"}
                         </Button>
                     </form>
                 </CardContent>

@@ -3,6 +3,8 @@ import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, Message
 
 export type NavItem = {
     title: string
+    /** Plain-language name shown under the in-world title */
+    hint: string
     href: string
     icon: ComponentType<{ className?: string }>
     description: string
@@ -16,26 +18,26 @@ export type NavGroup = {
 // Single source for page names, so the sidebar, top bar and dashboard never disagree
 export const navGroups: NavGroup[] = [
     {
-        label: "Study",
+        label: "Training",
         items: [
-            { title: "Overview", href: "/dashboard", icon: LayoutDashboard, description: "Your progress at a glance" },
-            { title: "Study with AI", href: "/chat", icon: MessageSquareText, description: "Ask your AI tutor anything" },
-            { title: "Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas" },
-            { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic" },
-            { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
+            { title: "Sect Hall", hint: "Overview", href: "/dashboard", icon: LayoutDashboard, description: "Your progress at a glance" },
+            { title: "Elder's Counsel", hint: "Study with AI", href: "/chat", icon: MessageSquareText, description: "Ask your AI tutor anything" },
+            { title: "Meditation Cave", hint: "Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas" },
+            { title: "Challenge Board", hint: "Generate quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic" },
+            { title: "Duel Records", hint: "My quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
         ],
     },
     {
-        label: "Library",
+        label: "Archives",
         items: [
-            { title: "Knowledge Base", href: "/knowledge-base", icon: Library, description: "Upload notes the tutor can use" },
+            { title: "Library Pavilion", hint: "Your notes", href: "/knowledge-base", icon: Library, description: "Upload notes the tutor can use" },
         ],
     },
     {
-        label: "Account",
+        label: "Quarters",
         items: [
-            { title: "Wardrobe", href: "/wardrobe", icon: Shirt, description: "Equip gear and view your loot" },
-            { title: "Settings", href: "/settings", icon: Settings, description: "Profile and preferences" },
+            { title: "Wardrobe", hint: "Gear & loot", href: "/wardrobe", icon: Shirt, description: "Equip gear and view your loot" },
+            { title: "Inner Chamber", hint: "Settings", href: "/settings", icon: Settings, description: "Profile and preferences" },
         ],
     },
 ]

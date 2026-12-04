@@ -29,7 +29,10 @@ export default function Navbar({ leftSlot }: NavbarProps) {
                     {current ? (
                         <>
                             <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden="true">/</span>
-                            <span className="truncate font-medium" aria-current="page">{current.title}</span>
+                            <span className="truncate font-medium" aria-current="page">
+                                {current.title}
+                                <span className="hidden font-normal text-muted-foreground md:inline"> · {current.hint}</span>
+                            </span>
                         </>
                     ) : null}
                 </nav>

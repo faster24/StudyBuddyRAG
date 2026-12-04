@@ -63,7 +63,7 @@ export default function Wardrobe() {
 
     return (
         <main className="w-full space-y-6">
-            <PageHeader icon={Shirt} title="Wardrobe" description="Dress your disciple with gear earned through breakthroughs." />
+            <PageHeader icon={Shirt} title="Wardrobe" hint="Gear & loot" description="Dress your disciple with gear earned through breakthroughs." />
 
             {error ? (
                 <Alert variant="destructive">

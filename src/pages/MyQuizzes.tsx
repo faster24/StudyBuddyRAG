@@ -62,11 +62,12 @@ export default function MyQuizzes() {
         <main className="w-full space-y-6">
             <PageHeader
                 icon={BookOpenCheck}
-                title="My Quizzes"
+                title="Duel Records"
+                hint="My quizzes"
                 description="Take your generated quizzes and track your scores."
                 actions={
                     <Button asChild>
-                        <Link to="/generate-questions">New quiz</Link>
+                        <Link to="/generate-questions">New challenge</Link>
                     </Button>
                 }
             />
@@ -140,7 +141,7 @@ export default function MyQuizzes() {
                                 <div className="flex gap-2">
                                     <Button asChild className="flex-1">
                                         <Link to={`/my-quizzes/${quiz.id}`}>
-                                            {quiz.attempts_count > 0 ? "Retake quiz" : "Start quiz"}
+                                            {quiz.attempts_count > 0 ? "Rematch: Retake quiz" : "Duel: Start quiz"}
                                         </Link>
                                     </Button>
                                     <Button

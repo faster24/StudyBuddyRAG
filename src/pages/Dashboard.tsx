@@ -92,7 +92,7 @@ export default function Dashboard() {
     const recentQuizzes = (data?.quizzes ?? []).slice(0, 4)
 
     const gettingStarted = [
-        { done: (readyDocuments ?? 0) > 0, label: "Upload your notes to the Knowledge Base", href: "/knowledge-base" },
+        { done: (readyDocuments ?? 0) > 0, label: "Store your notes in the Library Pavilion", href: "/knowledge-base" },
         { done: (data?.quizzes?.length ?? 0) > 0, label: "Generate your first practice quiz", href: "/generate-questions" },
         { done: attemptedQuizzes.length > 0, label: "Take a quiz and check your score", href: "/my-quizzes" },
     ]
@@ -104,7 +104,8 @@ export default function Dashboard() {
         <main className="w-full space-y-6">
             <PageHeader
                 icon={LayoutDashboard}
-                title={data ? `${greeting()}${name ? `, ${name}` : ""}` : "Overview"}
+                title={data ? `${greeting()}${name ? `, ${name}` : ""}` : "Sect Hall"}
+                hint="Sect Hall · Overview"
                 description="Pick up where you left off, or start something new."
             />
 

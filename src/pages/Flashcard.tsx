@@ -128,7 +128,8 @@ export default function FlashcardPage() {
         <main className="w-full space-y-6">
             <PageHeader
                 icon={Layers3}
-                title="Flashcards"
+                title="Meditation Cave"
+                hint="Flashcards"
                 description="Generate study cards from your notes and the question bank, then test yourself."
             />
 
@@ -197,7 +198,7 @@ export default function FlashcardPage() {
 
                         <Button type="submit" disabled={isSubmitDisabled} data-testid="flashcard-generate-btn">
                             {isGenerating ? <Spinner className="h-4 w-4" /> : <Layers3 className="h-4 w-4" />}
-                            {isGenerating ? "Generating..." : "Generate Flashcards"}
+                            {isGenerating ? "Gathering Qi..." : "Meditate: Generate flashcards"}
                         </Button>
                     </form>
                 </CardContent>

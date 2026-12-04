@@ -195,7 +195,8 @@ export default function Settings() {
         <main className="w-full space-y-6">
             <PageHeader
                 icon={Settings2}
-                title="Settings"
+                title="Inner Chamber"
+                hint="Settings"
                 description="Manage your profile and AI provider."
             />
 

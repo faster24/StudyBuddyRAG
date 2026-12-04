@@ -187,22 +187,22 @@
   .lacquer::after {
     content: "";
     position: absolute;
-    width: 14px;
-    height: 14px;
+    width: 10px;
+    height: 10px;
     pointer-events: none;
     border-color: var(--gold);
     opacity: 0.7;
   }
   .lacquer::before {
-    top: 5px;
-    left: 5px;
+    top: 4px;
+    left: 4px;
     border-top: 1.5px solid;
     border-left: 1.5px solid;
     border-top-left-radius: 4px;
   }
   .lacquer::after {
-    right: 5px;
-    bottom: 5px;
+    right: 4px;
+    bottom: 4px;
     border-right: 1.5px solid;
     border-bottom: 1.5px solid;
     border-bottom-right-radius: 4px;

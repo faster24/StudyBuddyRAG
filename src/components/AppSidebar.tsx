@@ -66,8 +66,8 @@ export function AppSidebar() {
                         <GraduationCap className="size-5" />
                     </div>
                     <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-                        <span className="text-base font-semibold tracking-tight">StudyBuddy</span>
-                        <span className="text-xs text-sidebar-foreground/70">AI study companion</span>
+                        <span className="font-display text-base font-semibold tracking-wide">StudyBuddy</span>
+                        <span className="text-xs text-gold">Path of the Scholar</span>
                     </div>
                 </Link>
             </SidebarHeader>
@@ -82,10 +82,13 @@ export function AppSidebar() {
                                     const isActive = isNavItemActive(item, location.pathname)
                                     return (
                                         <SidebarMenuItem key={item.href}>
-                                            <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-9">
+                                            <SidebarMenuButton asChild isActive={isActive} tooltip={`${item.title} · ${item.hint}`} className="h-11">
                                                 <Link to={item.href} aria-current={isActive ? "page" : undefined}>
                                                     <item.icon className="size-4" />
-                                                    <span>{item.title}</span>
+                                                    <span className="flex min-w-0 flex-col leading-tight">
+                                                        <span className="truncate">{item.title}</span>
+                                                        <span className="truncate text-[11px] text-sidebar-foreground/60">{item.hint}</span>
+                                                    </span>
                                                 </Link>
                                             </SidebarMenuButton>
                                         </SidebarMenuItem>

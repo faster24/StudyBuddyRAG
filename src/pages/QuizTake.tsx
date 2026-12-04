@@ -93,7 +93,7 @@ export default function QuizTake() {
             <Button asChild variant="ghost" size="sm" className="-ml-2">
                 <Link to="/my-quizzes">
                     <ArrowLeft className="h-4 w-4" />
-                    My Quizzes
+                    Duel Records
                 </Link>
             </Button>
 
@@ -153,7 +153,7 @@ export default function QuizTake() {
                             <CardContent>
                                 <Button type="button" variant="outline" onClick={handleRetake}>
                                     <RotateCcw className="h-4 w-4" />
-                                    Retake quiz
+                                    Rematch: Retake quiz
                                 </Button>
                             </CardContent>
                         </Card>
@@ -228,7 +228,7 @@ export default function QuizTake() {
                             </p>
                             <Button type="button" onClick={() => void handleSubmit()} disabled={!allAnswered || isSubmitting}>
                                 {isSubmitting ? <Spinner className="h-4 w-4" /> : null}
-                                {isSubmitting ? "Submitting..." : "Submit answers"}
+                                {isSubmitting ? "Striking..." : "Strike: Submit answers"}
                             </Button>
                         </section>
                     ) : null}

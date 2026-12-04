@@ -1,18 +1,20 @@
 import type { AxiosError } from "axios"
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
-import { Bot, Check, Copy, FileText, MessageSquareText, Send, Sparkles, Trash2, User, X } from "@/lib/icons"
+import { Check, Copy, FileText, MessageSquareText, Send, Sparkles, Trash2, X } from "@/lib/icons"
 import { toast } from "sonner"
 
+import Disciple, { Rival } from "@/components/Disciple"
 import Markdown from "@/components/Markdown"
 import PageHeader from "@/components/PageHeader"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { useProgress } from "@/hooks/useProgress"
 import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import ChatService from "@/services/chatService"
-import type { ChatMessageCreateRequest, ChatMessageResponse, ChatSource } from "@/types/type.ts"
+import type { ChatMessageCreateRequest, ChatMessageResponse, ChatSource, Equipped } from "@/types/type.ts"
 
 const initialSessionTitle = "Study with AI"
 const initialMessageLimit = 50
@@ -75,17 +77,15 @@ const describeSource = (source: ChatSource): string =>
 
 type ChatError = { message: string; kind: "load" | "send" }
 
-function Avatar({ role }: { role: ChatMessageResponse["role"] }) {
-    const isUser = role === "user"
+// The tutor is Elder Wei; the learner appears as their own equipped disciple
+function Avatar({ role, equipped }: { role: ChatMessageResponse["role"]; equipped?: Partial<Equipped> }) {
     return (
-        <div
-            className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                isUser ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary",
+        <div className="size-10 shrink-0 overflow-hidden rounded-full border border-gold/40 bg-muted" aria-hidden="true">
+            {role === "user" ? (
+                <Disciple equipped={equipped} showFrame={false} label="" className="size-full" />
+            ) : (
+                <Rival rival="elder" label="" className="size-full" />
             )}
-            aria-hidden="true"
-        >
-            {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
         </div>
     )
 }
@@ -118,16 +118,16 @@ function CopyButton({ text }: { text: string }) {
     )
 }
 
-function MessageBubble({ message }: { message: ChatMessageResponse }) {
+function MessageBubble({ message, equipped }: { message: ChatMessageResponse; equipped?: Partial<Equipped> }) {
     const isUser = message.role === "user"
     const sources = message.sources ?? []
 
     return (
         <div className={cn("flex gap-3", isUser && "flex-row-reverse")}>
-            <Avatar role={message.role} />
+            <Avatar role={message.role} equipped={equipped} />
             <div className={cn("flex min-w-0 max-w-[85%] flex-col gap-1", isUser && "items-end")}>
                 <p className="text-xs text-muted-foreground">
-                    <span className="font-medium text-foreground">{isUser ? "You" : "StudyBuddy"}</span>
+                    <span className="font-medium text-foreground">{isUser ? "You" : "Elder Wei"}</span>
                     {" · "}
                     {formatTime(message.created_at)}
                 </p>
@@ -136,7 +136,7 @@ function MessageBubble({ message }: { message: ChatMessageResponse }) {
                         "rounded-2xl px-4 py-3 text-sm shadow-sm",
                         isUser
                             ? "rounded-tr-sm bg-primary text-primary-foreground"
-                            : "rounded-tl-sm border border-border/60 bg-card text-card-foreground",
+                            : "lacquer rounded-tl-sm border bg-card text-card-foreground",
                     )}
                 >
                     {isUser ? (
@@ -179,8 +179,8 @@ function ThinkingBubble({ elapsedSeconds }: { elapsedSeconds: number }) {
         <div className="flex gap-3" role="status" aria-live="polite">
             <Avatar role="assistant" />
             <div className="flex flex-col gap-1">
-                <p className="text-xs font-medium">StudyBuddy</p>
-                <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-border/60 bg-card px-4 py-3 shadow-sm">
+                <p className="text-xs font-medium">Elder Wei</p>
+                <div className="flex items-center gap-3 rounded-2xl lacquer rounded-tl-sm border bg-card px-4 py-3 shadow-sm">
                     <span className="flex gap-1" aria-hidden="true">
                         {[0, 150, 300].map((delay) => (
                             <span
@@ -191,7 +191,7 @@ function ThinkingBubble({ elapsedSeconds }: { elapsedSeconds: number }) {
                         ))}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                        StudyBuddy is thinking{elapsedSeconds > 0 ? ` · ${elapsedSeconds}s` : "…"}
+                        The Elder is pondering{elapsedSeconds > 0 ? ` · ${elapsedSeconds}s` : "…"}
                     </span>
                 </div>
                 {elapsedSeconds >= slowReplySeconds ? (
@@ -207,6 +207,7 @@ function ThinkingBubble({ elapsedSeconds }: { elapsedSeconds: number }) {
 export default function ChatAgent() {
     const [activeSessionId, setActiveSessionId] = useState<string | null>(null)
     const [messages, setMessages] = useState<ChatMessageResponse[]>([])
+    const { progress } = useProgress()
     const [inputValue, setInputValue] = useState("")
     const [isSending, setIsSending] = useState(false)
     const [isClearing, setIsClearing] = useState(false)
@@ -380,7 +381,7 @@ export default function ChatAgent() {
         if (messages.length === 0 || isSending || isClearing) {
             return
         }
-        if (!window.confirm("Clear this conversation? StudyBuddy will also forget it.")) {
+        if (!window.confirm("Clear this conversation? The Elder will also forget it.")) {
             return
         }
 
@@ -435,8 +436,9 @@ export default function ChatAgent() {
         <main className="flex h-[calc(100dvh-7rem)] min-h-[480px] w-full flex-col gap-4 md:h-[calc(100dvh-8rem)]">
             <PageHeader
                 icon={MessageSquareText}
-                title="Study with AI"
-                description="Ask about your notes or any topic. Answers use your Knowledge Base and the exam question bank."
+                title="Elder's Counsel"
+                hint="Study with AI"
+                description="Ask about your notes or any topic. Answers use your Library Pavilion notes and the exam question bank."
                 actions={
                     <Button
                         type="button"
@@ -455,7 +457,7 @@ export default function ChatAgent() {
                 <CardHeader className="border-b py-3">
                     <CardTitle className="flex items-center gap-2 text-base">
                         <Sparkles className="h-4 w-4 text-primary" />
-                        StudyBuddy tutor
+                        Elder Wei · your AI tutor
                     </CardTitle>
                 </CardHeader>
 
@@ -469,11 +471,9 @@ export default function ChatAgent() {
 
                     {!isBootstrapping && showEmptyState ? (
                         <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-5 text-center">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                <Bot className="h-6 w-6" />
-                            </div>
+                            <Rival rival="elder" label="Elder Wei" className="size-24" />
                             <div className="space-y-1">
-                                <p className="text-lg font-medium">What would you like to study?</p>
+                                <p className="font-display text-lg font-medium tracking-wide">What would you like to learn, disciple?</p>
                                 <p className="text-sm text-muted-foreground">
                                     Ask a question, or start from one of these:
                                 </p>
@@ -495,7 +495,7 @@ export default function ChatAgent() {
                     ) : null}
 
                     {messages.map((message) => (
-                        <MessageBubble key={message.id} message={message} />
+                        <MessageBubble key={message.id} message={message} equipped={progress?.equipped} />
                     ))}
 
                     {isSending ? <ThinkingBubble elapsedSeconds={elapsedSeconds} /> : null}
@@ -535,7 +535,7 @@ export default function ChatAgent() {
                     <form className="flex items-end gap-2" onSubmit={handleSend}>
                         <Textarea
                             ref={composerRef}
-                            placeholder="Ask StudyBuddy anything about your topic…"
+                            placeholder="Ask the Elder anything about your topic…"
                             className="max-h-48 min-h-[44px] resize-none [field-sizing:content]"
                             rows={1}
                             value={inputValue}

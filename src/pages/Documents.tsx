@@ -198,13 +198,14 @@ export default function Documents() {
 		<main className="w-full space-y-6">
 			<PageHeader
 				icon={Library}
-				title="Knowledge Base"
+				title="Library Pavilion"
+				hint="Your notes"
 				description="Upload your notes and past papers. StudyBuddy uses them in chat, flashcards and quizzes."
 			/>
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Upload materials</CardTitle>
+					<CardTitle>Add secret manuals</CardTitle>
 					<CardDescription>
 						{acceptedTypesLabel}, up to {maxFileSizeMb} MB. Scanned PDFs (images of text) can&apos;t be read yet.
 					</CardDescription>
@@ -275,7 +276,7 @@ export default function Documents() {
 								data-testid="documents-upload-btn"
 							>
 								{isUploading ? <Spinner className="size-4" /> : <UploadCloud className="size-4" />}
-								{isUploading ? "Processing…" : "Upload"}
+								{isUploading ? "Processing…" : "Store manual: Upload"}
 							</Button>
 							<output
 								id="documents-status-msg"
