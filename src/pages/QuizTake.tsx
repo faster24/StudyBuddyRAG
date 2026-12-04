@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from "lucide-react"
+import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from "@/lib/icons"
 
 import DuelArena from "@/components/DuelArena"
 import Markdown from "@/components/Markdown"

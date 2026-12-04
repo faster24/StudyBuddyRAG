@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, Layers3, RotateCcw } from "lucide-react";
+import { Check, Layers3, RotateCcw } from "@/lib/icons";
 import { toast } from "sonner";
 
 import Markdown from "@/components/Markdown";

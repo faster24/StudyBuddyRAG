@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/cinzel";
 
 @plugin "tailwindcss-animate";
 
@@ -8,6 +9,8 @@
 
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel Variable", "Cinzel", Georgia, serif;
+  --color-gold: var(--gold);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -36,6 +39,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -54,87 +58,96 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Path of the Scholar. Day temple (light): warm stone, ink, jade, gold. */
 :root {
-  /* StudyBuddy palette: study violet + correct-answer green (ui-ux-pro-max "education" profile) */
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.006 300);
-  --foreground: oklch(0.208 0.042 265.755);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.042 265.755);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.042 265.755);
-  --primary: oklch(0.541 0.281 293.009);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.025 300);
-  --secondary-foreground: oklch(0.432 0.232 292.759);
-  --muted: oklch(0.965 0.012 300);
-  --muted-foreground: oklch(0.446 0.043 257.281);
-  --accent: oklch(0.955 0.025 300);
-  --accent-foreground: oklch(0.38 0.189 293.745);
-  --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.508 0.118 165.612);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.555 0.163 48.998);
-  --warning-foreground: oklch(0.985 0 0);
-  --info: oklch(0.5 0.134 242.749);
-  --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.915 0.018 295);
-  --input: oklch(0.885 0.022 293);
-  --ring: oklch(0.541 0.281 293.009);
-  --chart-1: oklch(0.541 0.281 293.009);
-  --chart-2: oklch(0.596 0.145 163.225);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.588 0.158 241.966);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.975 0.01 300);
-  --sidebar-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-primary: oklch(0.541 0.281 293.009);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.035 300);
-  --sidebar-accent-foreground: oklch(0.38 0.189 293.745);
-  --sidebar-border: oklch(0.915 0.018 295);
-  --sidebar-ring: oklch(0.541 0.281 293.009);
+  --radius: 0.625rem;
+  --background: #f1ede3;
+  --foreground: #1a2626;
+  --card: #faf7ef;
+  --card-foreground: #1a2626;
+  --popover: #faf7ef;
+  --popover-foreground: #1a2626;
+  --primary: #0f766e;
+  --primary-foreground: #f4fbf9;
+  --secondary: #dcebe5;
+  --secondary-foreground: #0b4f49;
+  --muted: #e7e1d2;
+  --muted-foreground: #4f5a55;
+  --accent: #e4ddc9;
+  --accent-foreground: #1a2626;
+  --destructive: #b42318;
+  --destructive-foreground: #fef2f2;
+  --success: #15803d;
+  --success-foreground: #f4fbf9;
+  --warning: #a16207;
+  --warning-foreground: #fffbeb;
+  --info: #0369a1;
+  --info-foreground: #f0f9ff;
+  --border: rgb(161 98 7 / 0.22);
+  --input: rgb(26 38 38 / 0.2);
+  --ring: #0f766e;
+  --gold: #a16207;
+  --lacquer: linear-gradient(160deg, #fdfbf5 0%, #f6f0e2 100%);
+  --jade-glow: inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 0 0 1px rgb(15 118 110 / 0.35), 0 4px 14px -4px rgb(15 118 110 / 0.45);
+  --chart-1: #0f766e;
+  --chart-2: #a16207;
+  --chart-3: #b42318;
+  --chart-4: #0369a1;
+  --chart-5: #6d28d9;
+  --sidebar: #ebe5d6;
+  --sidebar-foreground: #1a2626;
+  --sidebar-primary: #0f766e;
+  --sidebar-primary-foreground: #f4fbf9;
+  --sidebar-accent: #ddd5bf;
+  --sidebar-accent-foreground: #0b4f49;
+  --sidebar-border: rgb(161 98 7 / 0.22);
+  --sidebar-ring: #0f766e;
 }
 
+/* Night jade temple (default): teal-black lacquer, lantern cream, jade glow, gold. */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.165 0.02 285);
-  --foreground: oklch(0.968 0.007 290);
-  --card: oklch(0.21 0.025 285);
-  --card-foreground: oklch(0.968 0.007 290);
-  --popover: oklch(0.21 0.025 285);
-  --popover-foreground: oklch(0.968 0.007 290);
-  --primary: oklch(0.702 0.183 293.541);
-  --primary-foreground: oklch(0.2 0.06 290);
-  --secondary: oklch(0.28 0.05 290);
-  --secondary-foreground: oklch(0.9 0.05 295);
-  --muted: oklch(0.255 0.025 285);
-  --muted-foreground: oklch(0.74 0.02 285);
-  --accent: oklch(0.28 0.05 290);
-  --accent-foreground: oklch(0.93 0.04 295);
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: oklch(0.765 0.177 163.223);
-  --success-foreground: oklch(0.2 0.04 165);
-  --warning: oklch(0.828 0.189 84.429);
-  --warning-foreground: oklch(0.25 0.05 60);
-  --info: oklch(0.746 0.16 232.661);
-  --info-foreground: oklch(0.22 0.04 240);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.702 0.183 293.541);
-  --chart-1: oklch(0.702 0.183 293.541);
-  --chart-2: oklch(0.765 0.177 163.223);
-  --chart-3: oklch(0.828 0.189 84.429);
-  --chart-4: oklch(0.746 0.16 232.661);
-  --chart-5: oklch(0.712 0.194 13.428);
-  --sidebar: oklch(0.19 0.022 285);
-  --sidebar-foreground: oklch(0.968 0.007 290);
-  --sidebar-primary: oklch(0.702 0.183 293.541);
-  --sidebar-primary-foreground: oklch(0.2 0.06 290);
-  --sidebar-accent: oklch(0.28 0.05 290);
-  --sidebar-accent-foreground: oklch(0.93 0.04 295);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.702 0.183 293.541);
+  --background: #0f1a1a;
+  --foreground: #e8e2cf;
+  --card: #142424;
+  --card-foreground: #e8e2cf;
+  --popover: #162a29;
+  --popover-foreground: #e8e2cf;
+  --primary: #2dd4bf;
+  --primary-foreground: #062420;
+  --secondary: #1d3533;
+  --secondary-foreground: #d9f2ec;
+  --muted: #1a2d2c;
+  --muted-foreground: #a8b5ad;
+  --accent: #213a37;
+  --accent-foreground: #e8e2cf;
+  --destructive: #f87171;
+  --destructive-foreground: #2a0a0a;
+  --success: #6ee7a8;
+  --success-foreground: #052e1a;
+  --warning: #facc15;
+  --warning-foreground: #2a1f00;
+  --info: #7dd3fc;
+  --info-foreground: #062033;
+  --border: rgb(227 179 65 / 0.2);
+  --input: rgb(232 226 207 / 0.14);
+  --ring: #2dd4bf;
+  --gold: #e3b341;
+  --lacquer: linear-gradient(160deg, #18302e 0%, #112020 100%);
+  --jade-glow: inset 0 -2px 0 rgb(0 0 0 / 0.25), 0 0 0 1px rgb(45 212 191 / 0.45), 0 0 18px -4px rgb(45 212 191 / 0.6);
+  --chart-1: #2dd4bf;
+  --chart-2: #e3b341;
+  --chart-3: #f87171;
+  --chart-4: #7dd3fc;
+  --chart-5: #c4b5fd;
+  --sidebar: #0b1515;
+  --sidebar-foreground: #e8e2cf;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #062420;
+  --sidebar-accent: #1a2f2d;
+  --sidebar-accent-foreground: #e8e2cf;
+  --sidebar-border: rgb(227 179 65 / 0.16);
+  --sidebar-ring: #2dd4bf;
 }
 
 @layer base {
@@ -144,7 +157,14 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
-  h1, h2, h3 {
+  /* Native radios, checkboxes and range inputs pick up the jade accent */
+  :root {
+    accent-color: var(--primary);
+  }
+  h1, h2 {
+    @apply font-display tracking-wide;
+  }
+  h3 {
     @apply tracking-tight;
   }
   /* Tailwind v4 dropped the pointer cursor on buttons; restore it for anything clickable */
@@ -153,6 +173,67 @@
   summary,
   label[for] {
     cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Lacquer panel: gradient body, gold hairline, cloud-scroll corner marks */
+  .lacquer {
+    position: relative;
+    background: var(--lacquer);
+    border-color: var(--border);
+  }
+  .lacquer::before,
+  .lacquer::after {
+    content: "";
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: var(--gold);
+    opacity: 0.7;
+  }
+  .lacquer::before {
+    top: 5px;
+    left: 5px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+    border-top-left-radius: 4px;
+  }
+  .lacquer::after {
+    right: 5px;
+    bottom: 5px;
+    border-right: 1.5px solid;
+    border-bottom: 1.5px solid;
+    border-bottom-right-radius: 4px;
+  }
+  /* Recessed stone for text inputs */
+  .stone {
+    background-color: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  .dark .stone {
+    background-color: rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45);
+  }
+  .jade-glow {
+    box-shadow: var(--jade-glow);
+  }
+  /* Ornamental divider under page titles: gold line with a centre diamond */
+  .ornament {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    position: relative;
+  }
+  .ornament::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    background: var(--gold);
+    transform: translateX(-50%) rotate(45deg);
   }
 }
 

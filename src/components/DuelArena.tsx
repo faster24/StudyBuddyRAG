@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { FastForward, Swords } from "lucide-react"
+import { FastForward, Swords } from "@/lib/icons"
 import { motion, useReducedMotion } from "motion/react"
 
 import Disciple, { type Expression, Rival, type RivalKey } from "@/components/Disciple"
@@ -135,7 +135,7 @@ export default function DuelArena({ difficulty, topic, equipped, result }: DuelA
                             animate={{ scale: 1, opacity: 1 }}
                             className="space-y-1"
                         >
-                            <p className={cn("text-2xl font-bold", victory ? "text-success" : "text-destructive")}>
+                            <p className={cn("font-display text-2xl font-bold tracking-wide", victory ? "text-success" : "text-destructive")}>
                                 {victory ? "Victory!" : "Defeat"}
                             </p>
                             <p className="text-sm text-muted-foreground">

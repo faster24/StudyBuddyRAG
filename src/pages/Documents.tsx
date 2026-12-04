@@ -1,4 +1,4 @@
-import { FileText, Library, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
+import { FileText, Library, RefreshCw, Trash2, UploadCloud, X } from "@/lib/icons";
 import {
 	type ChangeEvent,
 	type DragEvent,

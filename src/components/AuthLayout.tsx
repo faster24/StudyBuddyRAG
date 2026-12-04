@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { BookOpenCheck, GraduationCap, Library, MessageSquareText } from "lucide-react"
+import { BookOpenCheck, GraduationCap, Library, MessageSquareText } from "@/lib/icons"
 
 import { ModeToggle } from "@/components/ModeToggle.tsx"
 

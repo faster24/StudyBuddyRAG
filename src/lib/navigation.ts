@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings, Shirt } from "lucide-react"
+import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings, Shirt } from "@/lib/icons"
 
 export type NavItem = {
     title: string

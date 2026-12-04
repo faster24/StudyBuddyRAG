@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react"
-import { Settings2 } from "lucide-react"
+import { Settings2 } from "@/lib/icons"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"

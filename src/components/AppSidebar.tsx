@@ -5,7 +5,7 @@ import {
     SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
     SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
 } from "@/components/ui/sidebar"
-import { Flame, GraduationCap, LogOut } from "lucide-react"
+import { Flame, GraduationCap, LogOut } from "@/lib/icons"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";

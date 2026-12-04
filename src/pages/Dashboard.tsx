@@ -1,6 +1,6 @@
 import { type ComponentType, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Target } from "lucide-react"
+import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Target } from "@/lib/icons"
 
 import PageHeader from "@/components/PageHeader"
 import SectHall from "@/components/SectHall"

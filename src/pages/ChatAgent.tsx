@@ -1,6 +1,6 @@
 import type { AxiosError } from "axios"
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
-import { Bot, Check, Copy, FileText, MessageSquareText, Send, Sparkles, Trash2, User, X } from "lucide-react"
+import { Bot, Check, Copy, FileText, MessageSquareText, Send, Sparkles, Trash2, User, X } from "@/lib/icons"
 import { toast } from "sonner"
 
 import Markdown from "@/components/Markdown"

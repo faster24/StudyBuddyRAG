@@ -1,4 +1,4 @@
-import { CheckCircle2, Circle, Flame } from "lucide-react"
+import { CheckCircle2, Circle, Flame } from "@/lib/icons"
 import { motion, useReducedMotion } from "motion/react"
 
 import CultivationBar from "@/components/CultivationBar"
@@ -33,7 +33,7 @@ export default function SectHall() {
 
                 <div className="space-y-2">
                     <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Sect Hall</p>
-                    <p className="text-xl font-semibold tracking-tight">
+                    <p className="font-display text-xl font-semibold tracking-wide">
                         {realm.name} <span className="text-muted-foreground">· {realm.stage}</span>
                     </p>
                     <CultivationBar realm={realm} className="h-2" />

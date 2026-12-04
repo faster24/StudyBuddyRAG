@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BookOpenCheck, Trash2 } from "lucide-react"
+import { BookOpenCheck, Trash2 } from "@/lib/icons"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"

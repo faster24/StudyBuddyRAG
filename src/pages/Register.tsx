@@ -2,7 +2,7 @@ import {Controller, useForm} from "react-hook-form"
 import {zodResolver} from "@hookform/resolvers/zod"
 import {Link, Navigate, useNavigate} from "react-router-dom"
 import {useState} from "react"
-import {Eye, EyeOff} from "lucide-react"
+import {Eye, EyeOff} from "@/lib/icons"
 
 import {Button} from "@/components/ui/button"
 import {Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle} from "@/components/ui/card"

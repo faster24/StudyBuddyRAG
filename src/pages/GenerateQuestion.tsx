@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { FileQuestion } from "lucide-react"
+import { FileQuestion } from "@/lib/icons"
 
 import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"

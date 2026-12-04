@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Lock, Shirt } from "lucide-react"
+import { Lock, Shirt } from "@/lib/icons"
 import { toast } from "sonner"
 
 import CultivationBar from "@/components/CultivationBar"
@@ -82,7 +82,7 @@ export default function Wardrobe() {
                     <Card className="lg:sticky lg:top-4">
                         <CardContent className="space-y-3 p-5 text-center">
                             <Disciple equipped={progress.equipped} className="mx-auto size-56" label="Your disciple, as currently equipped" />
-                            <p className="text-lg font-semibold">
+                            <p className="font-display text-lg font-semibold tracking-wide">
                                 {progress.realm.name} <span className="text-muted-foreground">· {progress.realm.stage}</span>
                             </p>
                             <CultivationBar realm={progress.realm} className="h-2" />
