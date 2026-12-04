@@ -2,7 +2,7 @@
 
 An AI study assistant. Upload your course documents, then chat with an AI tutor that answers from them, and generate flashcards and quizzes from the same material.
 
-It uses **RAG (Retrieval-Augmented Generation)**: documents are split into chunks, embedded with a local HuggingFace model, and stored in MongoDB Atlas Vector Search. When you ask a question, the most relevant chunks are retrieved and sent to an LLM (via OpenRouter) together with your question.
+It uses **RAG (Retrieval-Augmented Generation)**: documents are split into chunks, embedded with a local HuggingFace model, and stored in MongoDB Atlas Vector Search. When you ask a question, the most relevant chunks are retrieved and sent to an LLM (Claude Code, Codex or Gemini CLI, logged in on your machine) together with your question.
 
 An interactive diagram of the pipeline is in [`docs/rag-flow.html`](docs/rag-flow.html). Open it in a browser.
 
@@ -22,7 +22,7 @@ An interactive diagram of the pipeline is in [`docs/rag-flow.html`](docs/rag-flo
 | Frontend  | React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui (Radix), React Router 7, React Hook Form + Zod, Axios |
 | Backend   | FastAPI, LangChain, sentence-transformers (`all-MiniLM-L6-v2`), PyJWT, bcrypt |
 | Data      | MongoDB Atlas Vector Search (cloud, or local via Docker), Redis (cache) |
-| LLM       | OpenRouter (any chat model; the default is set in `.env`) |
+| LLM       | A local CLI on your subscription: Claude Code, OpenAI Codex or Gemini CLI (picked in Settings) |
 
 ## Repository layout
 
@@ -52,7 +52,7 @@ StuddyBuddyRAG/
 | Node.js | 20.19+ or 22.12+ (required by Vite 7) | Frontend |
 | Python | 3.10+ | Backend |
 | Docker | any recent version | Local MongoDB and Redis (recommended) |
-| OpenRouter API key | — | LLM answers. Get one at <https://openrouter.ai/keys> |
+| Claude Code, Codex or Gemini CLI | any recent version | LLM answers. Install one and log in once (`claude auth login`, `codex login` or `gemini`) |
 
 The first backend start downloads the embedding model (about 90 MB), so you need internet access the first time.
 
@@ -111,8 +111,6 @@ Edit `nerd-RAG-backend/.env`. These are the values you must set:
 |----------|-------|
 | `JWT_SECRET_KEY` | Output of `python3 -c "import secrets; print(secrets.token_urlsafe(64))"`. The backend won't start without it. |
 | `MONGODB_URI` | The connection string from step 2 |
-| `OPENROUTER_API_KEY` | Your OpenRouter key |
-| `OPENROUTER_MODEL` | Optional. Any OpenRouter model id. |
 | `ALLOWED_ORIGINS_STR` | Must include `http://localhost:5173` (the default already does) |
 
 Install the dependencies:

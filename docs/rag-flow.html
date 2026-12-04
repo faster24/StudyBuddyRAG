@@ -255,7 +255,7 @@
       <div class="arrow" data-id="e-prompt"></div>
       <div class="node llm" data-id="llm">
         <h3>LLM</h3>
-        <ul><li>OpenRouter API</li><li><code>minimax-m3.1-flash</code></li><li>chat text / quiz JSON</li></ul>
+        <ul><li>Local CLI (claude / codex / gemini)</li><li>your subscription</li><li>chat text / quiz JSON</li></ul>
       </div>
       <div class="arrow" data-id="e-llm"></div>
       <div class="node" data-id="cite">
@@ -312,7 +312,7 @@
     { ids: ["prompt", "e-search"], title: "9 · Build the prompt",
       text: "Retrieved sources are numbered [S1]…[Sn] and injected into the tutor system prompt. The server keeps a map from each label to its chunk id and quote." },
     { ids: ["llm", "e-prompt"], title: "10 · LLM generation",
-      text: "OpenRouter chat-completions call (minimax-m3.1-flash), model swappable via config. Chat gets text; quiz/flashcards ask for JSON. Provider errors map to friendly messages, with no auto-retries to protect the free-tier quota." },
+      text: "The backend runs the logged-in CLI (claude, codex or gemini, picked in Settings) in an empty temp dir with tools off, prompt on stdin. Chat gets text; quiz/flashcards ask for JSON. CLI errors map to friendly messages, including a login hint." },
     { ids: ["cite", "answer", "e-llm", "e-cite"], title: "11 · Citation check → answer",
       text: "The model cites labels; the server resolves only labels it actually issued, so invented citations are dropped. The answer goes back with verifiable sources (document id + quote)." },
     { ids: null, title: "Whole picture",
