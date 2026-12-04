@@ -21,6 +21,17 @@ const normalizeMathDelimiters = (text: string): string =>
         })
         .join("")
 
+// AI output can carry injected links: only http(s) becomes clickable, and its real host is shown.
+// Images are never loaded, since an auto-loading image URL can leak data with no click at all.
+const httpHost = (href?: string): string | null => {
+    try {
+        const url = new URL(href ?? "")
+        return url.protocol === "http:" || url.protocol === "https:" ? url.host : null
+    } catch {
+        return null
+    }
+}
+
 type MarkdownProps = {
     children: string
     className?: string
@@ -47,11 +58,19 @@ export default function Markdown({ children, className }: MarkdownProps) {
                 remarkPlugins={[remarkGfm, remarkMath]}
                 rehypePlugins={[rehypeKatex]}
                 components={{
-                    a: ({ href, title, children }) => (
-                        <a href={href} title={title} target="_blank" rel="noreferrer noopener">
-                            {children}
-                        </a>
-                    ),
+                    a: ({ href, title, children }) => {
+                        const host = httpHost(href)
+                        if (!host) {
+                            return <span>{children}</span>
+                        }
+                        return (
+                            <a href={href} title={title ?? href} target="_blank" rel="noreferrer noopener">
+                                {children}
+                                <span className="text-muted-foreground no-underline"> ({host})</span>
+                            </a>
+                        )
+                    },
+                    img: ({ alt }) => <span className="text-muted-foreground">[image{alt ? `: ${alt}` : ""}]</span>,
                 }}
             >
                 {normalizeMathDelimiters(children)}
