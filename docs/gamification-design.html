@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyBuddy: Path of the Scholar (Gamification Design)</title>
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --text: #1d1a16;
+    --muted: #625b52;
+    --border: #e1dbd0;
+    --jade: #0f766e;
+    --jade-soft: #e3f4f1;
+    --crimson: #b91c1c;
+    --crimson-soft: #fdeaea;
+    --gold: #b45309;
+    --gold-soft: #fdf1e3;
+    --ink: #4c1d95;
+    --ink-soft: #f1eafe;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12100e;
+      --surface: #1b1916;
+      --text: #ece7df;
+      --muted: #a59d92;
+      --border: #332e28;
+      --jade: #2dd4bf;
+      --jade-soft: #0f2a27;
+      --crimson: #f87171;
+      --crimson-soft: #2f1515;
+      --gold: #f5a54a;
+      --gold-soft: #2e2213;
+      --ink: #b794ff;
+      --ink-soft: #251a3d;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px 96px;
+  }
+  main { max-width: 1120px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  header p { margin: 0 0 8px; color: var(--muted); }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 28px; font-size: .9rem; }
+  nav.toc a { color: var(--ink); }
+  h2 { margin: 40px 0 6px; font-size: 1.25rem; }
+  h2 + p.lead { margin: 0 0 16px; color: var(--muted); }
+  section { scroll-margin-top: 16px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+  code { font: .82rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  /* Flowchart */
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+  .node {
+    --c: var(--jade); --soft: var(--jade-soft);
+    flex: 1 1 150px;
+    background: var(--soft);
+    border: 1.5px solid var(--c);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .node.gold { --c: var(--gold); --soft: var(--gold-soft); }
+  .node.ink { --c: var(--ink); --soft: var(--ink-soft); }
+  .node.crimson { --c: var(--crimson); --soft: var(--crimson-soft); }
+  .node h3 { margin: 0 0 4px; font-size: .95rem; color: var(--c); }
+  .node p { margin: 0; font-size: .82rem; color: var(--muted); }
+  .arrow { flex: 0 0 auto; align-self: center; font-weight: 700; color: var(--muted); }
+  .arrow::after { content: "→"; }
+  .loopback { margin-top: 8px; text-align: center; font-size: .85rem; color: var(--muted); }
+
+  /* Decision tree */
+  .tree, .tree ul { list-style: none; margin: 0; padding-left: 22px; }
+  .tree { padding-left: 0; }
+  .tree li { position: relative; padding: 4px 0 4px 14px; }
+  .tree li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--border); }
+  .tree li::after { content: ""; position: absolute; left: 0; top: 16px; width: 10px; border-top: 1.5px solid var(--border); }
+  .tree li:last-child::before { bottom: auto; height: 16px; }
+  .q { font-weight: 600; }
+  .yes, .no, .pay, .stop {
+    display: inline-block; font-size: .72rem; font-weight: 700; padding: 0 7px; border-radius: 999px; margin-right: 4px;
+  }
+  .yes { background: var(--jade-soft); color: var(--jade); }
+  .no { background: var(--crimson-soft); color: var(--crimson); }
+  .pay { background: var(--gold); color: var(--surface); }
+  .stop { background: var(--border); color: var(--muted); }
+
+  /* Wireframes */
+  .wf { font-size: .82rem; }
+  .wf .frame { border: 1.5px dashed var(--border); border-radius: 10px; padding: 10px; background: var(--bg); }
+  .wf .bar { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 4px 0; }
+  .wf .bar i { display: block; height: 100%; background: var(--c, var(--jade)); }
+  .wf .row { display: flex; gap: 8px; align-items: center; }
+  .avatar {
+    flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--ink-soft); border: 2px solid var(--ink);
+    display: grid; place-items: center; font-size: 1.3rem;
+  }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); font-weight: 600; font-size: .75rem; }
+  .btn { display: inline-block; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: .78rem; }
+  .btn.primary { background: var(--jade); border-color: var(--jade); color: var(--surface); }
+  .muted { color: var(--muted); }
+  .badge-cell { text-align: center; }
+  .badge-cell b { display: block; font-size: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Path of the Scholar</h1>
+    <p>StudyBuddy gamification design: a murim (wuxia cultivation) theme where studying is cultivating.</p>
+    <p class="muted">Single local learner, portfolio showcase. No leaderboards or social features.</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#glossary">1. Theme glossary</a>
+    <a href="#usecases">2. Use cases</a>
+    <a href="#loop">3. Core loop</a>
+    <a href="#tree">4. XP decision tree</a>
+    <a href="#rules">5. Rules</a>
+    <a href="#ui">6. UI touchpoints</a>
+    <a href="#assets">7. Asset inventory</a>
+  </nav>
+
+  <section id="glossary">
+    <h2>1. Theme glossary</h2>
+    <p class="lead">Every game term is an existing StudyBuddy action. No mechanic exists only for the game.</p>
+    <div class="card">
+      <table>
+        <tr><th>StudyBuddy</th><th>Murim world</th><th>Notes</th></tr>
+        <tr><td>Learner</td><td>Disciple</td><td>The mascot: a chibi young cultivator with a topknot who wears your cosmetics.</td></tr>
+        <tr><td>Uploaded document</td><td>Secret manual</td><td>Your notes are the techniques you study.</td></tr>
+        <tr><td>Quiz</td><td>Duel</td><td>Against a rival picked by difficulty. Win at 70% or more.</td></tr>
+        <tr><td>Flashcard review</td><td>Meditation</td><td>A Know/Again self-rating after the answer is revealed.</td></tr>
+        <tr><td>XP</td><td>Qi</td><td>Shown as "Qi", stored as <code>xp</code>.</td></tr>
+        <tr><td>Level</td><td>Realm and stage</td><td>5 realms × 3 stages (Early, Middle, Late).</td></tr>
+        <tr><td>Level up</td><td>Breakthrough</td><td>A cutscene, a new aura and a cosmetic unlock.</td></tr>
+        <tr><td>Daily streak</td><td>Unbroken meditation</td><td>A day counts if any Qi was earned that local day.</td></tr>
+        <tr><td>Daily quests</td><td>Sect missions</td><td>3 a day, reset at local midnight.</td></tr>
+        <tr><td>Achievements</td><td>Loot</td><td>8 badges on the trophy shelf.</td></tr>
+        <tr><td>Rewards</td><td>Wardrobe</td><td>Robes, weapons, headwear, auras and avatar frames.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="usecases">
+    <h2>2. Use cases</h2>
+    <p class="lead">Actor: the learner (disciple). Each case ends in visible feedback.</p>
+    <div class="grid">
+      <div class="card"><b>UC1: Begin the path</b><p class="muted">First login. The disciple appears at Body Tempering, Early stage, with 0 Qi and the starter robe. The Dashboard shows today's 3 missions.</p></div>
+      <div class="card"><b>UC2: Duel a rival</b><p class="muted">Take a quiz and submit. A ~4 s replay plays: a hit for each correct answer, a parry for each wrong one. Then the victory or defeat screen shows +Qi, any loot and mission ticks. Skippable; static when reduced motion is on.</p></div>
+      <div class="card"><b>UC3: Meditate</b><p class="muted">Reveal a flashcard and rate it Know or Again. Each rating gives +2 Qi, up to 60 reviews a day.</p></div>
+      <div class="card"><b>UC4: Complete a sect mission</b><p class="muted">An action meets a mission goal. The mission ticks, bonus Qi is awarded, and a toast shows.</p></div>
+      <div class="card"><b>UC5: Keep or break meditation</b><p class="muted">Earning Qi on a new local day extends the streak and the flame grows. Missing a day resets it to 0, with no penalty to Qi.</p></div>
+      <div class="card"><b>UC6: Breakthrough</b><p class="muted">Total Qi crosses a stage threshold. A cutscene plays, the aura changes colour, and a new cosmetic is unlocked.</p></div>
+      <div class="card"><b>UC7: Equip cosmetics</b><p class="muted">Open the Wardrobe and pick an unlocked robe, weapon, headwear or frame. The choice persists, and the sidebar disciple updates.</p></div>
+      <div class="card"><b>UC8: Earn loot</b><p class="muted">A badge condition is met for the first time. A toast shows and the badge lights up on the shelf.</p></div>
+    </div>
+  </section>
+
+  <section id="loop">
+    <h2>3. Core loop</h2>
+    <p class="lead">Each award is one idempotent row in <code>xp_events</code>. Everything else is calculated from that ledger.</p>
+    <div class="card">
+      <div class="flow">
+        <div class="node"><h3>Study action</h3><p>Quiz submit or flashcard review</p></div>
+        <div class="arrow"></div>
+        <div class="node gold"><h3>Award check</h3><p>The decision tree (§4) decides how much Qi, if any</p></div>
+        <div class="arrow"></div>
+        <div class="node ink"><h3>xp_events</h3><p>Insert <code>{user, type, ref, xp}</code>, unique on <code>(user, type, ref)</code></p></div>
+        <div class="arrow"></div>
+        <div class="node gold"><h3>Recalculate</h3><p>Realm and stage, streak, mission progress, badges</p></div>
+        <div class="arrow"></div>
+        <div class="node crimson"><h3>Feedback</h3><p>The response's <code>newly</code> field drives toasts, mission ticks and breakthroughs</p></div>
+      </div>
+      <p class="loopback">↺ Completing a mission inserts its own <code>mission</code> event, which can trigger a breakthrough. The disciple's look changes, which brings the learner back.</p>
+    </div>
+  </section>
+
+  <section id="tree">
+    <h2>4. XP decision tree</h2>
+    <p class="lead">"Should this action pay?" Every branch is safe to repeat: a ref that already exists pays nothing again.</p>
+    <div class="card">
+      <ul class="tree">
+        <li><span class="q">Quiz submitted?</span>
+          <ul>
+            <li><span class="q">Correct answers greater than this quiz's previous best?</span>
+              <ul>
+                <li><span class="yes">yes</span><span class="pay">+10 × (correct − previous best)</span> ref <code>quiz:{id}:best:{correct}</code></li>
+                <li><span class="no">no</span><span class="stop">0 Qi for correctness</span> (retakes can't farm)</li>
+              </ul>
+            </li>
+            <li><span class="q">Score ≥ 70% and no victory recorded for this quiz?</span>
+              <ul>
+                <li><span class="yes">yes</span><span class="pay">+50 victory</span> ref <code>quiz:{id}:victory</code></li>
+                <li><span class="no">no</span><span class="stop">no bonus</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><span class="q">Flashcard rated (Know or Again)?</span>
+          <ul>
+            <li><span class="q">Fewer than 60 paid reviews today, and this card not yet paid today?</span>
+              <ul>
+                <li><span class="yes">yes</span><span class="pay">+2</span> ref <code>review:{card}:{local date}</code></li>
+                <li><span class="no">no</span><span class="stop">rating saved, 0 Qi</span></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><span class="q">After any award: did a mission for today reach its goal?</span>
+          <ul>
+            <li><span class="yes">yes</span><span class="pay">+30 … +80</span> ref <code>mission:{key}:{local date}</code></li>
+            <li><span class="no">no</span><span class="stop">progress only</span></li>
+          </ul>
+        </li>
+        <li><span class="q">Chat with the tutor?</span>
+          <ul><li><span class="stop">never pays</span> (rewarding chat would reward spam, not learning)</li></ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>5. Rules</h2>
+    <p class="lead">The curve is gentle, so a demo session reaches its first breakthrough (about 300 Qi).</p>
+
+    <div class="grid">
+      <div class="card">
+        <b>Realms</b>
+        <table>
+          <tr><th>Realm</th><th>From Qi</th></tr>
+          <tr><td>Body Tempering</td><td>0</td></tr>
+          <tr><td>Qi Condensation</td><td>300</td></tr>
+          <tr><td>Foundation Establishment</td><td>900</td></tr>
+          <tr><td>Core Formation</td><td>2,000</td></tr>
+          <tr><td>Nascent Soul</td><td>4,000</td></tr>
+        </table>
+        <p class="muted">Each realm splits evenly into Early, Middle and Late stages. Nascent Soul's band is 4,000–6,000, and the Late stage caps the display.</p>
+      </div>
+      <div class="card">
+        <b>Qi awards</b>
+        <table>
+          <tr><th>Action</th><th>Qi</th></tr>
+          <tr><td>Duel, per correct answer above your best</td><td>+10</td></tr>
+          <tr><td>Victory (≥ 70%), once per quiz</td><td>+50</td></tr>
+          <tr><td>Meditation review (cap 60 a day)</td><td>+2</td></tr>
+          <tr><td>Sect mission</td><td>+30 … +80</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <b>Sect missions</b> <span class="muted">(3 a day, seeded by user and local date)</span>
+        <table>
+          <tr><th>Mission</th><th>Qi</th></tr>
+          <tr><td>Win 1 duel</td><td>50</td></tr>
+          <tr><td>Meditate on 10 cards</td><td>40</td></tr>
+          <tr><td>Study 2 different topics</td><td>50</td></tr>
+          <tr><td>Score 100% in a duel</td><td>80</td></tr>
+          <tr><td>Write a new manual (generate a quiz or flashcards)</td><td>30</td></tr>
+          <tr><td>Keep meditation unbroken (earn Qi today)</td><td>30</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <b>Loot badges</b>
+      <div class="grid" style="margin-top:8px">
+        <div class="badge-cell"><b>🗡️</b>First Blood<br><span class="muted">Finish your first duel</span></div>
+        <div class="badge-cell"><b>💮</b>Flawless Victory<br><span class="muted">Score 100% in a duel</span></div>
+        <div class="badge-cell"><b>🔥</b>Unbroken Meditation<br><span class="muted">7-day streak</span></div>
+        <div class="badge-cell"><b>🗺️</b>Wanderer of Three Realms<br><span class="muted">Duel in 3 subjects</span></div>
+        <div class="badge-cell"><b>📜</b>Library Keeper<br><span class="muted">5 manuals uploaded</span></div>
+        <div class="badge-cell"><b>☯️</b>Elder Slayer<br><span class="muted">Beat a hard rival</span></div>
+        <div class="badge-cell"><b>🧘</b>Diligent Disciple<br><span class="muted">100 meditation reviews</span></div>
+        <div class="badge-cell"><b>⚡</b>Breakthrough<br><span class="muted">Reach Qi Condensation</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <b>Rivals</b> <span class="muted">(one per quiz difficulty; the technique name comes from the quiz topic)</span>
+      <table>
+        <tr><th>Difficulty</th><th>Rival</th><th>Example technique</th></tr>
+        <tr><td>easy</td><td>Outer Sect Brat</td><td>"Brat Lu's Clumsy Cell Fist"</td></tr>
+        <tr><td>medium</td><td>Inner Sect Elder</td><td>"Elder Wei's Acid-Base Palm"</td></tr>
+        <tr><td>hard</td><td>Demonic Cult Master</td><td>"Master Yan's Thermodynamic Heart Sutra"</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <b>Cosmetic unlocks</b> <span class="muted">(one per stage breakthrough)</span>
+      <table>
+        <tr><th>Unlocked at</th><th>Item</th><th>Slot</th></tr>
+        <tr><td>Body Tempering · Early</td><td>Grey outer-disciple robe, wooden sword</td><td>robe, weapon (starter)</td></tr>
+        <tr><td>Body Tempering · Middle</td><td>Cloth headband</td><td>headwear</td></tr>
+        <tr><td>Body Tempering · Late</td><td>Bamboo frame</td><td>frame</td></tr>
+        <tr><td>Qi Condensation · Early</td><td>Jade aura</td><td>aura</td></tr>
+        <tr><td>Qi Condensation · Middle</td><td>Jade inner-disciple robe</td><td>robe</td></tr>
+        <tr><td>Qi Condensation · Late</td><td>Steel sword</td><td>weapon</td></tr>
+        <tr><td>Foundation Establishment · Early</td><td>Azure aura</td><td>aura</td></tr>
+        <tr><td>Foundation Establishment · Middle</td><td>Scholar's hat</td><td>headwear</td></tr>
+        <tr><td>Foundation Establishment · Late</td><td>Cloud frame</td><td>frame</td></tr>
+        <tr><td>Core Formation · Early</td><td>Gold aura</td><td>aura</td></tr>
+        <tr><td>Core Formation · Middle</td><td>Crimson core-disciple robe</td><td>robe</td></tr>
+        <tr><td>Core Formation · Late</td><td>Feather fan</td><td>weapon</td></tr>
+        <tr><td>Nascent Soul · Early</td><td>Violet aura</td><td>aura</td></tr>
+        <tr><td>Nascent Soul · Middle</td><td>Dragon frame</td><td>frame</td></tr>
+        <tr><td>Nascent Soul · Late</td><td>White-gold aura</td><td>aura</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="ui">
+    <h2>6. UI touchpoints</h2>
+    <p class="lead">Low-fi wireframes. 🧑 marks where the layered disciple SVG (§7) appears.</p>
+    <div class="grid wf">
+      <div class="card">
+        <b>A · Sidebar disciple card</b> <span class="muted">AppSidebar footer</span>
+        <div class="frame" style="margin-top:8px">
+          <div class="row"><div class="avatar">🧑</div><div style="flex:1"><b>Jane</b><br><span class="muted">Qi Condensation · Middle</span></div><span class="pill">🔥 7</span></div>
+          <div class="bar" style="--c:var(--jade)"><i style="width:62%"></i></div>
+          <span class="muted">412 / 500 Qi to Late stage</span>
+        </div>
+      </div>
+      <div class="card">
+        <b>B · Dashboard "Sect Hall"</b> <span class="muted">above the stat cards</span>
+        <div class="frame" style="margin-top:8px">
+          <div class="row"><div class="avatar">🧑</div><b style="flex:1">Today's sect missions</b><span class="muted">resets in 6h</span></div>
+          <p style="margin:6px 0 2px">✅ Win 1 duel <span class="pill">+50</span></p>
+          <p style="margin:2px 0">◻️ Meditate on 10 cards (4/10) <span class="pill">+40</span></p>
+          <div class="bar" style="--c:var(--gold)"><i style="width:40%"></i></div>
+          <p style="margin:2px 0">◻️ Score 100% in a duel <span class="pill">+80</span></p>
+        </div>
+      </div>
+      <div class="card">
+        <b>C · Quiz duel</b> <span class="muted">QuizTake, after submit</span>
+        <div class="frame" style="margin-top:8px">
+          <div class="row"><div class="avatar">🧑</div><b style="flex:1;text-align:center">⚔️</b><div class="avatar" style="border-color:var(--crimson);background:var(--crimson-soft)">👺</div></div>
+          <p class="muted" style="margin:6px 0 0;text-align:center">Elder Wei's Acid-Base Palm</p>
+          <div class="bar" style="--c:var(--crimson)"><i style="width:20%"></i></div>
+          <p style="margin:4px 0;text-align:center"><b>Victory!</b> 8/10 · +130 Qi · 💮 loot</p>
+          <p style="margin:0;text-align:center"><span class="btn">Skip</span> <span class="btn primary">Review answers</span></p>
+        </div>
+      </div>
+      <div class="card">
+        <b>D · Meditation</b> <span class="muted">Flashcard, after reveal</span>
+        <div class="frame" style="margin-top:8px">
+          <p style="margin:0 0 4px"><b>Q:</b> What is the pH of a neutral solution?</p>
+          <p style="margin:0 0 8px"><b>A:</b> 7 at 25 °C</p>
+          <p style="margin:0"><span class="btn">↺ Again</span> <span class="btn primary">✓ Know</span> <span class="muted">+2 Qi</span></p>
+        </div>
+      </div>
+      <div class="card">
+        <b>E · Wardrobe and loot</b> <span class="muted">new /wardrobe page</span>
+        <div class="frame" style="margin-top:8px">
+          <div class="row"><div class="avatar" style="width:64px;height:64px;font-size:2rem">🧑</div>
+            <div style="flex:1">Robe: <span class="btn primary">Grey</span> <span class="btn">Jade</span> <span class="btn muted">🔒 Crimson</span><br>
+            Weapon: <span class="btn primary">Wood</span> <span class="btn muted">🔒 Steel</span></div></div>
+          <p style="margin:8px 0 0">🗡️ 💮 🔥 <span class="muted">🔒 🔒 🔒 🔒 🔒</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="assets">
+    <h2>7. Asset inventory</h2>
+    <p class="lead">One layered SVG character. Every layer shares the same 512×512 canvas and anchor, so any combination lines up.
+      The layers are hand-authored and generated by <code>scripts/gen_mascot.py</code>: edit the shapes there, then run
+      <code>python3 scripts/gen_mascot.py src/assets/mascot</code>.</p>
+    <div class="card" style="margin-bottom:12px">
+      <img src="assets/mascot-preview.png" alt="The disciple in five outfit and expression combinations (top row), and the three rivals: Outer Sect Brat, Inner Sect Elder and Demonic Cult Master (bottom row)" style="width:100%;height:auto;border-radius:8px">
+      <p class="muted" style="margin:8px 0 0">Top: grey robe with wooden sword (idle) · jade robe with headband, steel sword, jade aura and bamboo frame (happy) · crimson robe with scholar hat, fan and dragon frame (victory) · hurt · meditating with cloud frame. Bottom: the three rivals.</p>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Folder (<code>src/assets/mascot/</code>)</th><th>Files</th><th>Notes</th></tr>
+        <tr><td><code>base/</code></td><td><code>body.svg</code></td><td>Chibi disciple body with a topknot, skin and hair. No clothes.</td></tr>
+        <tr><td><code>expr/</code></td><td><code>idle, happy, hurt, victory, meditating</code></td><td>Face (and arm pose where needed) drawn on top of the body.</td></tr>
+        <tr><td><code>robe/</code></td><td><code>grey, jade, crimson</code></td><td>Same shape, three palettes, so each file works as a plain <code>&lt;img&gt;</code>.</td></tr>
+        <tr><td><code>weapon/</code></td><td><code>wooden-sword, steel-sword, feather-fan</code></td><td>Held in the right hand at the anchor.</td></tr>
+        <tr><td><code>head/</code></td><td><code>headband, scholar-hat</code></td><td>Fits around the topknot.</td></tr>
+        <tr><td><code>aura/</code></td><td><code>aura.svg</code> (one white shape)</td><td>Used as a CSS <code>mask-image</code> over a realm-coloured background: jade, azure, gold, violet, white-gold.</td></tr>
+        <tr><td><code>frame/</code></td><td><code>bamboo, cloud, dragon</code></td><td>Round avatar frames.</td></tr>
+        <tr><td><code>rival/</code></td><td><code>brat, elder, cult-master</code></td><td>Disciple base with a rival palette and props (beard, cult mask).</td></tr>
+      </table>
+      <p class="muted" style="margin:10px 0 0">Stacking order: aura → body → robe → expression → headwear → weapon → frame. The art is original: no characters or styles copied from specific manhwa or donghua.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
