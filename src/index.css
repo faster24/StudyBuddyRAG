@@ -113,6 +113,11 @@
   --gate-roof: #24302f;
   --gate-stone: #8a8577;
   --lantern: #f59e0b;
+  --grass: #a9c79a;
+  --grass-dark: #7fa36f;
+  --path: #ddd5bf;
+  --cliff-left: #8a7a62;
+  --cliff-right: #6e604c;
 }
 
 /* Night jade temple (default): teal-black lacquer, lantern cream, jade glow, gold. */
@@ -170,6 +175,11 @@
   --gate-roof: #24413d;
   --gate-stone: #2a3533;
   --lantern: #fbbf24;
+  --grass: #1f3d31;
+  --grass-dark: #16301f;
+  --path: #4a5a55;
+  --cliff-left: #2c2621;
+  --cliff-right: #1d1915;
 }
 
 @layer base {

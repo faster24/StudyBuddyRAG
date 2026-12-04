@@ -1,41 +1,47 @@
+import { Link } from "react-router-dom"
 import { CheckCircle2, Circle, Flame } from "@/lib/icons"
-import { motion, useReducedMotion } from "motion/react"
 
 import CultivationBar from "@/components/CultivationBar"
 import Disciple from "@/components/Disciple"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useProgress } from "@/hooks/useProgress"
+import { cn } from "@/lib/utils"
+import type { Progress } from "@/types/type.ts"
 
-/** Dashboard banner: the disciple, their realm, and today's three sect missions. */
-export default function SectHall() {
-    const { progress, error } = useProgress()
-    const reduceMotion = useReducedMotion()
+export type StarterStep = { done: boolean; label: string; href: string }
 
+type SectScrollProps = {
+    progress: Progress | null
+    error: boolean
+    starter?: StarterStep[]
+}
+
+/** The "Sect scroll" beside the map: realm, streak, today's missions, and first steps for new disciples. */
+export default function SectHall({ progress, error, starter = [] }: SectScrollProps) {
     if (error) {
-        return null // The rest of the dashboard still works without the game layer
+        return null // The map still works without the game layer
     }
     if (!progress) {
-        return <Skeleton className="h-[188px] rounded-xl" />
+        return <Skeleton className="h-[420px] rounded-xl" />
     }
 
     const { realm, streak, missions } = progress
+    const showStarter = starter.some((step) => !step.done)
     return (
-        <Card className="overflow-hidden">
-            <CardContent className="grid gap-5 p-4 sm:p-5 md:grid-cols-[auto_1fr_1.3fr] md:items-center">
-                <motion.div
-                    className="mx-auto"
-                    animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                >
-                    <Disciple equipped={progress.equipped} className="size-28 sm:size-32" />
-                </motion.div>
+        <Card>
+            <CardContent className="space-y-5 p-5">
+                <div className="flex items-center gap-3">
+                    <Disciple equipped={progress.equipped} className="size-20" />
+                    <div className="min-w-0 space-y-1">
+                        <p className="text-xs font-semibold uppercase tracking-widest text-gold">Sect scroll</p>
+                        <p className="font-display text-lg font-semibold leading-tight tracking-wide">
+                            {realm.name}
+                            <span className="block text-sm text-muted-foreground">{realm.stage} stage</span>
+                        </p>
+                    </div>
+                </div>
 
-                <div className="space-y-2">
-                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Sect Hall</p>
-                    <p className="font-display text-xl font-semibold tracking-wide">
-                        {realm.name} <span className="text-muted-foreground">· {realm.stage}</span>
-                    </p>
+                <div className="space-y-1.5">
                     <CultivationBar realm={realm} className="h-2" />
                     <p className="text-sm text-muted-foreground">
                         {realm.next_at === null
@@ -51,8 +57,10 @@ export default function SectHall() {
                     </p>
                 </div>
 
-                <div className="space-y-2">
-                    <p className="text-sm font-semibold">Today's sect missions</p>
+                <div className="ornament" aria-hidden="true" />
+
+                <section aria-labelledby="missions-heading" className="space-y-2">
+                    <h2 id="missions-heading" className="text-sm font-semibold">Today's sect missions</h2>
                     <ul className="space-y-2">
                         {missions.map((m) => (
                             <li key={m.key} className="rounded-lg border bg-muted/30 p-2.5 text-sm">
@@ -76,7 +84,30 @@ export default function SectHall() {
                             </li>
                         ))}
                     </ul>
-                </div>
+                </section>
+
+                {showStarter ? (
+                    <section aria-labelledby="starter-heading" className="space-y-2">
+                        <h2 id="starter-heading" className="text-sm font-semibold">First steps on the path</h2>
+                        <ol className="space-y-1">
+                            {starter.map((step) => (
+                                <li key={step.label}>
+                                    <Link
+                                        to={step.href}
+                                        className="flex items-center gap-2 rounded-lg p-2 text-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                    >
+                                        {step.done ? (
+                                            <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Done" />
+                                        ) : (
+                                            <Circle className="size-4 shrink-0 text-muted-foreground" aria-label="To do" />
+                                        )}
+                                        <span className={cn(step.done && "text-muted-foreground line-through")}>{step.label}</span>
+                                    </Link>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                ) : null}
             </CardContent>
         </Card>
     )
