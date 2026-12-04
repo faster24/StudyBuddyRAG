@@ -64,7 +64,7 @@ const PLACES: Place[] = [
         badge: (s) => count(s.notes, "note", "notes"),
     },
     {
-        key: "cave", name: "Meditation Cave", hint: "Flashcards", href: "/flashcards", src: cave, at: [7.7, 1.9], hit: [30, 110, 260, 180], size: [62, 54],
+        key: "cave", name: "Meditation Cave", hint: "Flashcards", href: "/flashcards", src: cave, at: [7.4, 1.6], hit: [30, 110, 260, 180], size: [62, 54],
         badge: (s) => count(s.cards, "card", "cards"),
     },
     {
@@ -72,7 +72,7 @@ const PLACES: Place[] = [
         badge: () => "Post a challenge",
     },
     {
-        key: "tower", name: "Elder's Counsel", hint: "Study with AI", href: "/chat", src: tower, at: [9.6, 5.2], hit: [80, 40, 160, 225], size: [36, 36],
+        key: "tower", name: "Elder's Counsel", hint: "Study with AI", href: "/chat", src: tower, at: [9.8, 6.0], hit: [80, 40, 160, 225], size: [36, 36],
         badge: () => "Ask the Elder",
     },
     {
@@ -90,6 +90,14 @@ const StaticLandscape = memo(Landscape)
 
 const pct = (value: number, of: number) => `${(value / of) * 100}%`
 const TREES: [number, number][] = [[0.6, 4.6], [0.4, 9.4], [9.4, 0.5], [9.6, 8.6], [6.2, 0.4], [0.3, 0.8], [9.5, 6.4], [2.8, 9.7]]
+// Decoration only: the disciple walks past these
+const LANTERNS: [number, number][] = [[3.0, 3.6], [3.6, 3.0], [6.2, 6.7], [6.7, 6.2], [2.9, 6.2], [6.6, 2.6]]
+const ROCKS: [number, number, number][] = [[4.2, 1.0, 1], [8.8, 2.9, 0.8], [0.9, 6.0, 1.1], [5.6, 8.4, 0.7], [1.2, 3.2, 0.6]]
+const TUFTS: [number, number][] = [
+    [1.4, 1.2], [3.2, 0.7], [5.2, 1.6], [8.6, 1.1], [9.2, 3.6], [8.4, 4.9], [7.6, 9.3], [6.4, 9.2],
+    [3.8, 8.6], [1.2, 8.4], [0.8, 5.4], [2.4, 4.2], [4.4, 2.6], [8.9, 7.2], [3.6, 9.4], [6.8, 4.4],
+]
+const POND = iso(1.8, 4.6)
 const PATH_HUB = iso(5, 5)
 const START: GridPos = { gx: 5.8, gy: 5.0 }
 const WALLS: Footprint[] = PLACES.map((p) => ({ gx: p.at[0], gy: p.at[1], a: (p.size[0] * SCALE) / 50, b: (p.size[1] * SCALE) / 50 }))
@@ -180,15 +188,53 @@ const Ground = memo(function Ground() {
             <polygon points={pts([left, bottom, { x: bottom.x, y: bottom.y + 44 }, { x: left.x, y: left.y + 44 }])} style={{ fill: "var(--cliff-left)" }} />
             <polygon points={pts([bottom, right, { x: right.x, y: right.y + 44 }, { x: bottom.x, y: bottom.y + 44 }])} style={{ fill: "var(--cliff-right)" }} />
             <polygon points={pts([top, right, bottom, left])} style={{ fill: "var(--grass)" }} />
-            {/* stone paths from the courtyard to every place */}
-            {PLACES.filter((p) => p.key !== "hall").concat(PLACES[0]).map((p) => {
+            {/* grass tufts */}
+            {TUFTS.map(([gx, gy]) => {
+                const { x, y } = iso(gx, gy)
+                return <path key={`t${gx}-${gy}`} d={`M${x - 6},${y} l3,-9 M${x},${y} l0,-11 M${x + 6},${y} l-3,-9`} strokeWidth={2} strokeLinecap="round" style={{ stroke: "var(--grass-dark)" }} />
+            })}
+            {/* stone paths from the courtyard to every place, edged in darker stone */}
+            {[26, 20].map((width) => PLACES.map((p) => {
                 const end = iso(...p.at)
                 return (
-                    <line key={p.key} x1={PATH_HUB.x} y1={PATH_HUB.y} x2={end.x} y2={end.y}
-                          strokeWidth={22} strokeLinecap="round" style={{ stroke: "var(--path)" }} />
+                    <line key={`${p.key}-${width}`} x1={PATH_HUB.x} y1={PATH_HUB.y} x2={end.x} y2={end.y}
+                          strokeWidth={width} strokeLinecap="round" style={{ stroke: width === 26 ? "var(--path-edge)" : "var(--path)" }} />
+                )
+            }))}
+            <polygon points={pts(court)} style={{ fill: "var(--path)", stroke: "var(--path-edge)", strokeWidth: 4 }} />
+            {/* koi pond */}
+            <ellipse cx={POND.x} cy={POND.y} rx={58} ry={29} fill="#2a8f86" stroke="#1d1712" strokeWidth={2} />
+            <ellipse cx={POND.x - 4} cy={POND.y - 3} rx={44} ry={20} fill="#36a89d" />
+            <ellipse cx={POND.x - 16} cy={POND.y + 2} rx={7} ry={3} fill="#f97316" transform={`rotate(-18 ${POND.x - 16} ${POND.y + 2})`} />
+            <ellipse cx={POND.x + 14} cy={POND.y - 6} rx={6} ry={2.5} fill="#f4efe6" transform={`rotate(24 ${POND.x + 14} ${POND.y - 6})`} />
+            {[[-30, -8], [24, 10], [34, -4]].map(([dx, dy]) => (
+                <ellipse key={`${dx}`} cx={POND.x + dx} cy={POND.y + dy} rx={8} ry={4} fill="#4d9a52" stroke="#1d1712" strokeWidth={1} />
+            ))}
+            {/* rocks */}
+            {ROCKS.map(([gx, gy, k]) => {
+                const { x, y } = iso(gx, gy)
+                return (
+                    <g key={`r${gx}-${gy}`} stroke="#1d1712" strokeWidth={1.5} strokeLinejoin="round">
+                        <polygon points={`${x - 14 * k},${y} ${x - 8 * k},${y - 12 * k} ${x + 4 * k},${y - 14 * k} ${x + 14 * k},${y - 2 * k} ${x + 6 * k},${y + 4 * k}`} style={{ fill: "var(--gate-stone)" }} />
+                        <polygon points={`${x + 4 * k},${y - 14 * k} ${x + 14 * k},${y - 2 * k} ${x + 6 * k},${y + 4 * k} ${x + 2 * k},${y - 6 * k}`} fill="#000" fillOpacity={0.2} stroke="none" />
+                    </g>
                 )
             })}
-            <polygon points={pts(court)} style={{ fill: "var(--path)", stroke: "var(--grass-dark)", strokeWidth: 2 }} />
+            {/* stone lanterns; their light only shows at night */}
+            {LANTERNS.map(([gx, gy]) => {
+                const { x, y } = iso(gx, gy)
+                return (
+                    <g key={`l${gx}-${gy}`}>
+                        <ellipse cx={x} cy={y - 4} rx={26} ry={13} style={{ fill: "var(--lantern)", opacity: "var(--lamp-glow)" }} />
+                        <g stroke="#1d1712" strokeWidth={1.5} strokeLinejoin="round" style={{ fill: "var(--gate-stone)" }}>
+                            <rect x={x - 7} y={y - 5} width={14} height={5} />
+                            <rect x={x - 2.5} y={y - 17} width={5} height={12} />
+                            <rect x={x - 6} y={y - 28} width={12} height={11} style={{ fill: "var(--lantern)" }} />
+                            <polygon points={`${x - 10},${y - 28} ${x},${y - 36} ${x + 10},${y - 28}`} />
+                        </g>
+                    </g>
+                )
+            })}
             {/* pine trees around the edge */}
             {TREES.map(([gx, gy]) => {
                 const { x, y } = iso(gx, gy)

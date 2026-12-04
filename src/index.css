@@ -116,6 +116,8 @@
   --grass: #a9c79a;
   --grass-dark: #7fa36f;
   --path: #ddd5bf;
+  --path-edge: #bfb39a;
+  --lamp-glow: 0;
   --cliff-left: #8a7a62;
   --cliff-right: #6e604c;
 }
@@ -178,6 +180,8 @@
   --grass: #1f3d31;
   --grass-dark: #16301f;
   --path: #4a5a55;
+  --path-edge: #36433f;
+  --lamp-glow: 0.22;
   --cliff-left: #2c2621;
   --cliff-right: #1d1915;
 }
