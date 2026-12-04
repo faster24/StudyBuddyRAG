@@ -6,11 +6,12 @@ import type {
     QuizGenerateRequest,
     QuizListResponse,
 } from "@/types/type.ts";
+import { TIMEZONE } from "@/lib/progress";
 import instance from "./instance";
 
 const QuizService = {
     generate: async (payload: QuizGenerateRequest): Promise<QuizDetail> => {
-        const { data } = await instance.post<QuizDetail>("/quizzes/generate", payload, { silent: true });
+        const { data } = await instance.post<QuizDetail>("/quizzes/generate", { ...payload, tz: TIMEZONE }, { silent: true });
         return data;
     },
 
@@ -28,7 +29,11 @@ const QuizService = {
     },
 
     submitAttempt: async (quizId: string, payload: QuizAttemptRequest): Promise<QuizAttemptResponse> => {
-        const { data } = await instance.post<QuizAttemptResponse>(`/quizzes/${quizId}/attempts`, payload, { silent: true });
+        const { data } = await instance.post<QuizAttemptResponse>(
+            `/quizzes/${quizId}/attempts`,
+            { ...payload, tz: TIMEZONE },
+            { silent: true },
+        );
         return data;
     },
 

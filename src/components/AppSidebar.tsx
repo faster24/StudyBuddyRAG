@@ -5,13 +5,16 @@ import {
     SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
     SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
 } from "@/components/ui/sidebar"
-import { GraduationCap, LogOut } from "lucide-react"
+import { Flame, GraduationCap, LogOut } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";
 import { isNavItemActive, navGroups } from "@/lib/navigation";
 import { PROFILE_UPDATED_EVENT } from "@/lib/events";
 import type { User } from "@/types/type.ts";
+import CultivationBar from "@/components/CultivationBar";
+import Disciple from "@/components/Disciple";
+import { useProgress } from "@/hooks/useProgress";
 
 const getInitials = (user: User | null): string => {
     const source = user?.display_name?.trim() || user?.email || "?"
@@ -23,6 +26,7 @@ export function AppSidebar() {
     const location = useLocation()
     const navigate = useNavigate()
     const [user, setUser] = useState<User | null>(null)
+    const { progress } = useProgress()
 
     useEffect(() => {
         let active = true
@@ -94,6 +98,35 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="gap-1 border-t border-sidebar-border">
+                {progress ? (
+                    <Link
+                        to="/dashboard"
+                        className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                        title={`${progress.realm.name} · ${progress.realm.stage} — ${progress.xp} Qi`}
+                    >
+                        <Disciple
+                            equipped={progress.equipped}
+                            showFrame={false}
+                            className="size-10 rounded-full bg-sidebar-accent group-data-[collapsible=icon]:size-8"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1 leading-tight group-data-[collapsible=icon]:hidden">
+                            <div className="flex items-center justify-between gap-2">
+                                <p className="truncate text-xs font-semibold">{progress.realm.name}</p>
+                                <span
+                                    className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-warning"
+                                    aria-label={`${progress.streak.current}-day meditation streak`}
+                                >
+                                    <Flame className="size-3.5" aria-hidden="true" />
+                                    {progress.streak.current}
+                                </span>
+                            </div>
+                            <CultivationBar realm={progress.realm} />
+                            <p className="truncate text-[11px] text-sidebar-foreground/70">
+                                {progress.realm.stage} stage · {progress.xp} Qi
+                            </p>
+                        </div>
+                    </Link>
+                ) : null}
                 {user ? (
                     <Link
                         to="/settings"

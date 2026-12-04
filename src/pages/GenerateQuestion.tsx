@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
+import { PROGRESS_UPDATED_EVENT } from "@/lib/progress"
 import QuizService from "@/services/quizService"
 import type { QuizDifficulty } from "@/types/type.ts"
 
@@ -49,6 +50,8 @@ function GenerateQuestion() {
                 num_questions: numQuestions,
                 ...(trimmedSubject ? { subject: trimmedSubject } : {}),
             })
+            // A new manual counts toward today's sect missions
+            window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT))
             navigate(`/my-quizzes/${quiz.id}`)
         } catch (err) {
             setError(getErrorMessage(err, "Quiz generation failed. Please try again."))

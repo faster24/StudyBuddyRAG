@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from "lucide-react"
 
+import DuelArena from "@/components/DuelArena"
 import Markdown from "@/components/Markdown"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -11,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
+import { useProgress } from "@/hooks/useProgress"
 import QuizService from "@/services/quizService"
 import type { QuizAttemptResponse, QuizDetail, QuizOption } from "@/types/type.ts"
 
@@ -40,6 +42,7 @@ export default function QuizTake() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [submitError, setSubmitError] = useState<string | null>(null)
+    const { progress } = useProgress()
 
     const loadQuiz = useCallback(async () => {
         try {
@@ -123,6 +126,14 @@ export default function QuizTake() {
                             <span>{quiz.questions.length} questions</span>
                         </div>
                     </header>
+
+                    <DuelArena
+                        key={result?.attempt_id ?? "waiting"}
+                        difficulty={quiz.difficulty}
+                        topic={quiz.topic || quiz.title}
+                        equipped={progress?.equipped}
+                        result={result}
+                    />
 
                     {result ? (
                         <Card className="border-primary/40">

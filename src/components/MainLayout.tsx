@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom"
 
 import { AppSidebar } from "@/components/AppSidebar"
+import Breakthrough from "@/components/Breakthrough"
 import Navbar from "@/components/NavBar"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 
@@ -16,6 +17,7 @@ export default function MainLayout() {
                     </div>
                 </SidebarInset>
             </div>
+            <Breakthrough />
         </SidebarProvider>
     )
 }

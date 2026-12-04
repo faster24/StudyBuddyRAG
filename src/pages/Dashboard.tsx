@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Target } from "lucide-react"
 
 import PageHeader from "@/components/PageHeader"
+import SectHall from "@/components/SectHall"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -106,6 +107,8 @@ export default function Dashboard() {
                 title={data ? `${greeting()}${name ? `, ${name}` : ""}` : "Overview"}
                 description="Pick up where you left off, or start something new."
             />
+
+            <SectHall />
 
             <section aria-label="Your progress" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {data === null ? (

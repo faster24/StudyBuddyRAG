@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
-import { Layers3 } from "lucide-react";
+import { Check, Layers3, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 
 import Markdown from "@/components/Markdown";
 import PageHeader from "@/components/PageHeader";
@@ -12,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/errors";
+import { celebrate, PROGRESS_UPDATED_EVENT } from "@/lib/progress";
 import AuthService from "@/services/authService";
 import FlashcardService from "@/services/flashcardService";
 import type { Flashcard as FlashcardItem } from "@/types/type.ts";
@@ -35,6 +37,8 @@ export default function FlashcardPage() {
 
     const [cards, setCards] = useState<FlashcardItem[]>([]);
     const [revealedCardIds, setRevealedCardIds] = useState<Set<string>>(new Set());
+    const [ratings, setRatings] = useState<Record<string, "know" | "again">>({});
+    const [ratingCardId, setRatingCardId] = useState<string | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
     const [generateError, setGenerateError] = useState<string | null>(null);
 
@@ -78,12 +82,31 @@ export default function FlashcardPage() {
             });
             setCards(response.cards);
             setRevealedCardIds(new Set());
+            setRatings({});
+            // A new manual counts toward today's sect missions
+            window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT));
         } catch (error) {
             setCards([]);
             setRevealedCardIds(new Set());
             setGenerateError(getErrorMessage(error, "Flashcard generation failed. Please try again."));
         } finally {
             setIsGenerating(false);
+        }
+    };
+
+    const rateCard = async (cardId: string, result: "know" | "again") => {
+        if (ratingCardId) {
+            return;
+        }
+        try {
+            setRatingCardId(cardId);
+            const response = await FlashcardService.review(cardId, result);
+            setRatings((current) => ({ ...current, [cardId]: result }));
+            celebrate(response.progress);
+        } catch (error) {
+            toast.error(getErrorMessage(error, "Couldn't save your rating."));
+        } finally {
+            setRatingCardId(null);
         }
     };
 
@@ -265,6 +288,36 @@ export default function FlashcardPage() {
                                                         <Markdown className="text-sm text-muted-foreground">{card.explanation}</Markdown>
                                                     </div>
                                                 ) : null}
+
+                                                <div className="flex flex-wrap items-center gap-2 border-t border-primary/20 pt-3">
+                                                    <p className="mr-auto text-xs font-medium text-muted-foreground">
+                                                        {ratings[card.card_id]
+                                                            ? `Meditation recorded: ${ratings[card.card_id] === "know" ? "you know this" : "practise again"}`
+                                                            : "Meditate: did you know it?"}
+                                                    </p>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant={ratings[card.card_id] === "again" ? "secondary" : "outline"}
+                                                        disabled={ratingCardId !== null}
+                                                        aria-pressed={ratings[card.card_id] === "again"}
+                                                        onClick={() => void rateCard(card.card_id, "again")}
+                                                    >
+                                                        <RotateCcw className="size-4" />
+                                                        Again
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        size="sm"
+                                                        variant={ratings[card.card_id] === "know" ? "default" : "outline"}
+                                                        disabled={ratingCardId !== null}
+                                                        aria-pressed={ratings[card.card_id] === "know"}
+                                                        onClick={() => void rateCard(card.card_id, "know")}
+                                                    >
+                                                        {ratingCardId === card.card_id ? <Spinner className="size-4" /> : <Check className="size-4" />}
+                                                        Know
+                                                    </Button>
+                                                </div>
 
                                                 {card.citations.length > 0 ? (
                                                     <details className="rounded-md border border-border/60 bg-background/70 p-3">

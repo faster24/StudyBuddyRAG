@@ -187,6 +187,7 @@ export interface FlashcardGenerateRequest {
     goal?: string;
     genre: string;
     mode?: string;
+    tz?: string;
 }
 
 export interface FlashcardGenerateResponse {
@@ -268,6 +269,7 @@ export interface QuizGenerateRequest {
     subject?: string | null;
     difficulty: QuizDifficulty;
     num_questions: number;
+    tz?: string;
 }
 
 export interface QuizSummary {
@@ -294,6 +296,7 @@ export interface QuizListResponse {
 
 export interface QuizAttemptRequest {
     answers: Record<string, string>;
+    tz?: string;
 }
 
 export interface QuizQuestionResult {
@@ -315,4 +318,70 @@ export interface QuizAttemptResponse {
     percentage: number;
     results: QuizQuestionResult[];
     created_at: string;
+    progress?: ProgressChange | null;
+}
+
+// --- Gamification ("Path of the Scholar") ---
+
+export type CosmeticSlot = "robe" | "weapon" | "head" | "frame" | "aura";
+
+export interface Realm {
+    index: number;
+    key: string;
+    name: string;
+    stage: "Early" | "Middle" | "Late";
+    xp_into_stage: number;
+    xp_for_stage: number;
+    next_at: number | null;
+}
+
+export interface Mission {
+    key: string;
+    title: string;
+    goal: number;
+    xp: number;
+    progress: number;
+    done: boolean;
+}
+
+export interface Badge {
+    key: string;
+    name: string;
+    earned: boolean;
+}
+
+export interface Cosmetic {
+    slot: CosmeticSlot;
+    id: string;
+    unlocked_at: number;
+    unlocked: boolean;
+}
+
+export type Equipped = Record<CosmeticSlot, string | null>;
+
+export interface Progress {
+    xp: number;
+    day: string;
+    realm: Realm;
+    streak: { current: number; longest: number; today_done: boolean };
+    missions: Mission[];
+    badges: Badge[];
+    cosmetics: Cosmetic[];
+    equipped: Equipped;
+}
+
+export interface ProgressChange {
+    xp_gained: number;
+    breakthrough: Realm | null;
+    badges: Badge[];
+    missions: Mission[];
+    unlocked: Cosmetic[];
+    progress: Progress;
+}
+
+export interface FlashcardReviewResponse {
+    card_id: string;
+    result: "know" | "again";
+    review_count: number;
+    progress?: ProgressChange | null;
 }
