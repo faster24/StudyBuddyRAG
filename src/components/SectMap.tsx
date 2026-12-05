@@ -1,12 +1,12 @@
 import { memo, type RefObject, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { motion, useReducedMotion } from "motion/react"
+import { useReducedMotion } from "motion/react"
 
 import Disciple from "@/components/Disciple"
 import Landscape from "@/components/Landscape"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
-import { direction, type Footprint, type GridPos, isWalkKey, step } from "@/lib/walk"
+import { direction, type Footprint, type GridPos, isWalkKey, step, viewFor } from "@/lib/walk"
 import type { Equipped } from "@/types/type.ts"
 
 import arena from "@/assets/sect/arena.svg"
@@ -105,17 +105,33 @@ const WALLS: Footprint[] = PLACES.map((p) => ({ gx: p.at[0], gy: p.at[1], a: (p.
 const isTyping = (target: EventTarget | null) =>
     target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
 
+const STEP_SECONDS = 0.18 // one footfall; matches the walk-step / walk-dip keyframes in index.css
+const MAX_PUFFS = 8
+type Puff = { id: number; x: number; y: number; size: number; dx: number; dy: number }
+
 /** WASD / arrow-key walking. Keys only count while the map is at least half on screen and nobody is typing. */
-function useWalker(mapRef: RefObject<HTMLElement | null>) {
+function useWalker(mapRef: RefObject<HTMLElement | null>, dust: boolean) {
     const [pos, setPos] = useState<GridPos>(START)
     const [facing, setFacing] = useState<1 | -1>(1)
+    const [view, setView] = useState<"front" | "back">("front")
     const [moving, setMoving] = useState(false)
     const [moved, setMoved] = useState(false)
+    const [puffs, setPuffs] = useState<Puff[]>([])
+    const dustRef = useRef(dust)
+
+    useEffect(() => {
+        dustRef.current = dust
+    }, [dust])
 
     useEffect(() => {
         const keys = new Set<string>()
         let frame = 0
         let last = 0
+        let current = START
+        let stepClock = 0
+        let foot = 1
+        let puffId = 0
+        let turnBack = 0
         let visible = false // stays off when no map is mounted (phone list view)
         const observer = new IntersectionObserver(([entry]) => {
             visible = entry.intersectionRatio >= 0.5
@@ -129,15 +145,41 @@ function useWalker(mapRef: RefObject<HTMLElement | null>) {
             if (dir[0] === 0 && dir[1] === 0) {
                 frame = 0
                 setMoving(false)
+                // Hold the last facing a moment, then turn to face the viewer
+                turnBack = window.setTimeout(() => setView("front"), 600)
                 return
             }
             const seconds = Math.min((now - last) / 1000, 0.25)
             last = now
-            setPos((p) => step(p, dir, seconds, WALLS))
+            current = step(current, dir, seconds, WALLS)
+            setPos(current)
+            setView(viewFor(dir))
             // Screen x grows with gx - gy, so that decides which way the sprite faces
             const screenX = dir[0] - dir[1]
-            if (screenX !== 0) {
+            if (Math.abs(screenX) > 1e-9) {
                 setFacing(screenX > 0 ? 1 : -1)
+            }
+            stepClock += seconds
+            if (stepClock >= STEP_SECONDS) {
+                stepClock -= STEP_SECONDS
+                foot = -foot
+                if (dustRef.current) {
+                    // Kicked up just behind the heel that landed, drifting on against the direction of travel
+                    const heel = iso(current.gx, current.gy)
+                    const sx = screenX * 50
+                    const sy = (dir[0] + dir[1]) * 25
+                    const len = Math.hypot(sx, sy) || 1
+                    const [bx, by] = [-sx / len, -sy / len] // unit vector pointing backwards on screen
+                    const kick = (back: number, side: number, size: number): Puff => ({
+                        id: ++puffId,
+                        x: heel.x + foot * 7 + bx * back - by * side,
+                        y: heel.y - 9 + by * back * 0.6 + bx * side * 0.5,
+                        size,
+                        dx: bx * 12,
+                        dy: by * 6,
+                    })
+                    setPuffs((list) => [...list, kick(10, 0, 12), kick(15, foot * 5, 8)].slice(-MAX_PUFFS))
+                }
             }
             frame = requestAnimationFrame(tick)
         }
@@ -151,6 +193,8 @@ function useWalker(mapRef: RefObject<HTMLElement | null>) {
             }
             keys.add(event.key.toLowerCase())
             if (!frame) {
+                window.clearTimeout(turnBack)
+                stepClock = STEP_SECONDS / 2 // first puff lands half a step in, like the first footfall
                 last = performance.now()
                 setMoving(true)
                 setMoved(true)
@@ -169,10 +213,12 @@ function useWalker(mapRef: RefObject<HTMLElement | null>) {
             window.removeEventListener("blur", onBlur)
             observer.disconnect()
             cancelAnimationFrame(frame)
+            window.clearTimeout(turnBack)
         }
     }, [mapRef])
 
-    return { pos, facing, moving, moved }
+    const clearPuff = (id: number) => setPuffs((list) => list.filter((p) => p.id !== id))
+    return { pos, facing, view, moving, moved, puffs, clearPuff }
 }
 
 const Ground = memo(function Ground() {
@@ -277,7 +323,7 @@ export default function SectMap({ stats, equipped }: { stats: SectStats; equippe
     const reduceMotion = useReducedMotion()
     const [active, setActive] = useState<string | null>(null)
     const mapRef = useRef<HTMLElement>(null)
-    const walker = useWalker(mapRef)
+    const walker = useWalker(mapRef, !reduceMotion)
 
     if (isMobile) {
         return <PlaceList stats={stats} />
@@ -326,25 +372,51 @@ export default function SectMap({ stats, equipped }: { stats: SectStats; equippe
         )
     }
 
+    // Dust farther up-screen than the feet sits behind the sprite, nearer dust in front of it
+    const renderDust = (farther: boolean) => (
+        <>
+            {walker.puffs.map((p) => (p.y < here.y - 12) === farther && (
+                <span
+                    key={p.id}
+                    data-dust=""
+                    onAnimationEnd={() => walker.clearPuff(p.id)}
+                    className="dust pointer-events-none absolute rounded-full opacity-0"
+                    style={{
+                        left: pct(p.x, MAP_W),
+                        top: pct(p.y, MAP_H),
+                        width: pct(p.size, MAP_W),
+                        aspectRatio: "1",
+                        background: "radial-gradient(circle, var(--dust) 35%, transparent 72%)",
+                        ["--dx" as string]: `${p.dx}px`,
+                        ["--dy" as string]: `${p.dy}px`,
+                    }}
+                />
+            ))}
+        </>
+    )
+
     return (
         <nav ref={mapRef} aria-label="Sect map" className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-gold/30 bg-background">
             <StaticLandscape />
             <Ground />
 
             {behind.map(renderBuilding)}
+            {renderDust(true)}
             <div
                 className="pointer-events-none absolute"
                 style={{ left: pct(here.x - 40, MAP_W), top: pct(here.y - 84, MAP_H), width: pct(80, MAP_W) }}
             >
-                <motion.div
-                    key={walker.moving ? "walk" : "idle"}
-                    animate={reduceMotion ? undefined : { y: walker.moving ? [0, -4, 0] : [0, -5, 0] }}
-                    transition={{ duration: walker.moving ? 0.32 : 3, repeat: Infinity, ease: "easeInOut" }}
-                    className={walker.facing < 0 ? "-scale-x-100" : undefined}
+                <div
+                    className={cn(
+                        "transition-transform duration-150",
+                        walker.facing < 0 && "-scale-x-100",
+                        walker.moving && "rotate-[4deg]", // lean into the stride; mirrored with the sprite
+                    )}
                 >
-                    <Disciple equipped={equipped} showFrame={false} className="w-full" label="Your disciple" />
-                </motion.div>
+                    <Disciple equipped={equipped} showFrame={false} className="w-full" label="Your disciple" view={walker.view} walking={walker.moving} />
+                </div>
             </div>
+            {renderDust(false)}
             {front.map(renderBuilding)}
 
             {walker.moved ? null : (

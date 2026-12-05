@@ -118,6 +118,7 @@
   --path: #ddd5bf;
   --path-edge: #bfb39a;
   --lamp-glow: 0;
+  --dust: #a48a5c;
   --cliff-left: #8a7a62;
   --cliff-right: #6e604c;
 }
@@ -182,6 +183,7 @@
   --path: #4a5a55;
   --path-edge: #36433f;
   --lamp-glow: 0.22;
+  --dust: #d9e0dc;
   --cliff-left: #2c2621;
   --cliff-right: #1d1915;
 }
@@ -303,4 +305,40 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+/* Sect map walk cycle: legs step in turn, the body rises mid-stride and dips on each footfall */
+@media (prefers-reduced-motion: no-preference) {
+  .walk-leg-l,
+  .walk-leg-r {
+    animation: walk-step 0.36s linear infinite;
+  }
+  .walk-leg-l {
+    transform-origin: 42.6% 80%;
+  }
+  .walk-leg-r {
+    transform-origin: 57.4% 80%;
+    animation-delay: -0.18s;
+  }
+  .walk-body {
+    animation: walk-dip 0.18s ease-in-out infinite;
+  }
+  .dust {
+    animation: dust 0.45s ease-out forwards;
+  }
+}
+
+/* Scissor step: one foot forward (lower on screen) while the other trails; lifting would hide it under the robe */
+@keyframes walk-step {
+  0%, 100% { transform: translateY(3.5%) rotate(7deg); }
+  50% { transform: translateY(-2.5%) rotate(-7deg); }
+}
+
+@keyframes walk-dip {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5%); }
+}
+
+@keyframes dust {
+  from { opacity: 0.85; transform: translate(-50%, -50%) scale(0.4); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px) - 6px)) scale(1.5); }
 }

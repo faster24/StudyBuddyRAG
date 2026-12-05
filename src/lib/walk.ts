@@ -53,3 +53,6 @@ export function step(pos: GridPos, dir: [number, number], seconds: number, walls
     }
     return next
 }
+
+/** Back view whenever the walk has an upward screen component (screen y shrinks as gx + gy shrinks). */
+export const viewFor = (dir: [number, number]): "front" | "back" => (dir[0] + dir[1] < -1e-9 ? "back" : "front")

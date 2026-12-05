@@ -22,10 +22,13 @@ type DiscipleProps = {
     showFrame?: boolean
     className?: string
     label?: string
+    view?: "front" | "back"
+    // Set on the Sect map only: draws the legs as their own layers so they can step (true = walking now)
+    walking?: boolean
 }
 
-const Layer = ({ src }: { src?: string }) =>
-    src ? <img src={src} alt="" draggable={false} className="absolute inset-0 size-full select-none" /> : null
+const Layer = ({ src, className }: { src?: string; className?: string }) =>
+    src ? <img src={src} alt="" draggable={false} className={cn("absolute inset-0 size-full select-none", className)} /> : null
 
 /** The learner's mascot: base body plus whatever robe, weapon, headwear, aura and frame are equipped. */
 export default function Disciple({
@@ -34,7 +37,11 @@ export default function Disciple({
     showFrame = true,
     className,
     label = "Your disciple",
+    view = "front",
+    walking,
 }: DiscipleProps) {
+    const back = view === "back" ? "back/" : ""
+    const split = walking !== undefined || view === "back"
     const aura = equipped.aura ? AURA_COLORS[equipped.aura] : undefined
     const auraUrl = layer("aura/aura")
     return (
@@ -53,11 +60,29 @@ export default function Disciple({
                     }}
                 />
             ) : null}
-            <Layer src={layer("base/body")} />
-            <Layer src={equipped.robe ? layer(`robe/${equipped.robe}`) : undefined} />
-            <Layer src={layer(`expr/${expression}`)} />
-            <Layer src={equipped.head ? layer(`head/${equipped.head}`) : undefined} />
-            <Layer src={equipped.weapon ? layer(`weapon/${equipped.weapon}`) : undefined} />
+            {split ? (
+                <>
+                    <Layer src={layer("base/leg-left")} className={cn(walking && "walk-leg-l")} />
+                    <Layer src={layer("base/leg-right")} className={cn(walking && "walk-leg-r")} />
+                </>
+            ) : null}
+            <div className={cn("absolute inset-0", walking && "walk-body")}>
+                <Layer src={layer(split ? (back ? "back/body" : "base/torso") : "base/body")} />
+                <Layer src={equipped.robe ? layer(`${back}robe/${equipped.robe}`) : undefined} />
+                {back ? null : <Layer src={layer(`expr/${expression}`)} />}
+                {back ? (
+                    // From behind, the slung weapon sits under the hair and headwear
+                    <>
+                        <Layer src={equipped.weapon ? layer(`back/weapon/${equipped.weapon}`) : undefined} />
+                        <Layer src={equipped.head ? layer(`back/head/${equipped.head}`) : undefined} />
+                    </>
+                ) : (
+                    <>
+                        <Layer src={equipped.head ? layer(`head/${equipped.head}`) : undefined} />
+                        <Layer src={equipped.weapon ? layer(`weapon/${equipped.weapon}`) : undefined} />
+                    </>
+                )}
+            </div>
             {showFrame && equipped.frame ? <Layer src={layer(`frame/${equipped.frame}`)} /> : null}
         </div>
     )

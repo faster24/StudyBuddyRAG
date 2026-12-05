@@ -1,7 +1,7 @@
 // Self-check for src/lib/walk.ts. Run: node scripts/check_walk.ts
 import assert from "node:assert/strict"
 
-import { direction, step } from "../src/lib/walk.ts"
+import { direction, step, viewFor } from "../src/lib/walk.ts"
 
 const walls = [{ gx: 5, gy: 5, a: 1, b: 1 }]
 
@@ -22,5 +22,9 @@ assert.ok(atWall.gx < 5 - 1, `entered wall at ${atWall.gx}`)
 const slide = step({ gx: 3.7, gy: 5 }, [0.707, 0.707], 0.2, walls)
 assert.equal(slide.gx, 3.7)
 assert.ok(slide.gy > 5)
+
+// Back view for up, up-left and up-right; front for everything else
+for (const keys of [["w"], ["w", "a"], ["ArrowUp", "ArrowRight"]]) assert.equal(viewFor(direction(keys)), "back", keys.join("+"))
+for (const keys of [["s"], ["a"], ["d"], ["s", "d"], []]) assert.equal(viewFor(direction(keys)), "front", keys.join("+"))
 
 console.log("walk checks passed")

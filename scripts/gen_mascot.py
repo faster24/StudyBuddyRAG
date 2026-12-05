@@ -19,16 +19,20 @@ def svg(body: str, extra_defs: str = "") -> str:
     )
 
 
-def body(hair=HAIR, skin=SKIN, ribbon="#B91C1C", topknot=True, hair_extra=""):
+# Legs are kept as separate pieces so the map can animate a walk; body() still draws them in the original order
+FOOT_L = f'<ellipse cx="216" cy="462" rx="30" ry="16" fill="{INK}"/>'
+FOOT_R = f'<ellipse cx="296" cy="462" rx="30" ry="16" fill="{INK}"/>'
+TROUSER_L = '<rect x="196" y="410" width="44" height="50" rx="12" fill="#E8E2D6"/>'
+TROUSER_R = '<rect x="272" y="410" width="44" height="50" rx="12" fill="#E8E2D6"/>'
+
+
+def body(hair=HAIR, skin=SKIN, ribbon="#B91C1C", topknot=True, hair_extra="", legs=True):
     knot = f'<circle cx="256" cy="74" r="34" fill="{hair}"/>' if topknot else ""
     # Drawn after the bangs so the ribbon isn't hidden
     tie = f'<path d="M228 104 L284 104" stroke="{ribbon}" stroke-width="12"/>' if topknot else ""
     return (
         # feet and trousers
-        f'<ellipse cx="216" cy="462" rx="30" ry="16" fill="{INK}"/>'
-        f'<ellipse cx="296" cy="462" rx="30" ry="16" fill="{INK}"/>'
-        '<rect x="196" y="410" width="44" height="50" rx="12" fill="#E8E2D6"/>'
-        '<rect x="272" y="410" width="44" height="50" rx="12" fill="#E8E2D6"/>'
+        (FOOT_L + FOOT_R + TROUSER_L + TROUSER_R if legs else "") +
         # undershirt torso
         f'<path d="M186 300 Q256 282 326 300 L340 430 Q256 446 172 430 Z" fill="{SHIRT}"/>'
         # hands
@@ -61,6 +65,41 @@ def robe(main, trim, sash):
         # sash with knot tails
         f'<rect x="168" y="372" width="176" height="26" rx="8" fill="{sash}"/>'
         f'<path d="M300 396 L292 430 M312 396 L320 428" stroke="{sash}" stroke-width="10"/>'
+    )
+
+
+def back_body(skin=SKIN, hair=HAIR, ribbon="#B91C1C"):
+    """The disciple seen from behind: no face, hair covers the head, ribbon bow on the topknot."""
+    return (
+        f'<path d="M186 300 Q256 282 326 300 L340 430 Q256 446 172 430 Z" fill="{SHIRT}"/>'
+        f'<circle cx="146" cy="404" r="22" fill="{skin}"/>'
+        f'<circle cx="366" cy="404" r="22" fill="{skin}"/>'
+        f'<rect x="236" y="274" width="40" height="32" rx="10" fill="{skin}"/>'
+        f'<ellipse cx="140" cy="212" rx="18" ry="24" fill="{skin}"/>'
+        f'<ellipse cx="372" cy="212" rx="18" ry="24" fill="{skin}"/>'
+        f'<ellipse cx="256" cy="200" rx="126" ry="116" fill="{hair}"/>'
+        # nape: hair parts into a short tail at the back of the neck
+        f'<path d="M206 290 Q256 318 306 290 Q290 306 256 310 Q222 306 206 290 Z" fill="{hair}"/>'
+        f'<path d="M200 130 Q256 112 312 130 M190 170 Q256 150 322 170" fill="none" stroke="#4a3a2e" stroke-width="4"/>'
+        f'<circle cx="256" cy="74" r="34" fill="{hair}"/>'
+        f'<path d="M256 100 L224 86 L226 116 Z M256 100 L288 86 L286 116 Z" fill="{ribbon}"/>'
+        f'<path d="M250 104 L238 140 M262 104 L274 140" stroke="{ribbon}" stroke-width="8"/>'
+    )
+
+
+def back_robe(main, trim, sash):
+    return (
+        f'<path d="M190 306 Q140 330 118 392 L172 400 Q186 362 204 340 Z" fill="{main}"/>'
+        f'<path d="M322 306 Q372 330 394 392 L340 400 Q326 362 308 340 Z" fill="{main}"/>'
+        f'<path d="M178 296 Q256 278 334 296 L352 440 Q256 456 160 440 Z" fill="{main}"/>'
+        # collar band and a centre back seam
+        f'<path d="M200 298 Q256 284 312 298" fill="none" stroke="{trim}" stroke-width="16"/>'
+        f'<path d="M256 300 L256 372" fill="none" stroke-width="3"/>'
+        # sash tied in a bow at the back
+        f'<rect x="168" y="372" width="176" height="26" rx="8" fill="{sash}"/>'
+        f'<path d="M256 385 Q222 360 218 388 Q222 412 256 385 Z M256 385 Q290 360 294 388 Q290 412 256 385 Z" fill="{sash}"/>'
+        f'<circle cx="256" cy="385" r="9" fill="{sash}"/>'
+        f'<path d="M250 392 L238 436 M262 392 L274 434" stroke="{sash}" stroke-width="10"/>'
     )
 
 
@@ -147,6 +186,38 @@ HEADWEAR = {
     ),
 }
 
+# From behind: swords are slung across the back, the fan is tucked into the sash
+BACK_WEAPONS = {
+    "wooden-sword": (
+        '<g transform="rotate(-38 256 330)">'
+        '<path d="M248 430 L248 230 L256 206 L264 230 L264 430 Z" fill="#C08A4F"/>'
+        '<rect x="232" y="430" width="48" height="12" rx="5" fill="#7C4A1E"/>'
+        '<rect x="248" y="442" width="16" height="48" rx="6" fill="#7C4A1E"/></g>'
+    ),
+    "steel-sword": (
+        '<g transform="rotate(-38 256 330)">'
+        '<rect x="244" y="214" width="24" height="216" rx="8" fill="#1F2937"/>'
+        '<path d="M244 260 L268 260 M244 380 L268 380" stroke="#D97706" stroke-width="6"/>'
+        '<path d="M226 428 Q256 440 286 428 L280 444 Q256 452 232 444 Z" fill="#D97706"/>'
+        '<rect x="248" y="444" width="16" height="50" rx="6" fill="#7F1D1D"/></g>'
+    ),
+    "feather-fan": (
+        '<g transform="rotate(-24 300 384)">'
+        '<path d="M292 396 L292 300 Q304 288 316 300 L316 396 Z" fill="#FAFAF9"/>'
+        '<path d="M298 392 L298 304 M304 392 L304 298 M310 392 L310 304" fill="none" stroke-width="2" stroke="#A8A29E"/>'
+        '<rect x="294" y="392" width="20" height="30" rx="6" fill="#92400E"/></g>'
+    ),
+}
+
+BACK_HEADWEAR = {
+    "headband": (
+        '<path d="M134 186 Q256 222 378 186" fill="none" stroke="#B91C1C" stroke-width="16"/>'
+        '<circle cx="256" cy="206" r="11" fill="#B91C1C"/>'
+        '<path d="M252 212 L232 270 M260 212 L282 266" fill="none" stroke="#B91C1C" stroke-width="10"/>'
+    ),
+    "scholar-hat": HEADWEAR["scholar-hat"],
+}
+
 AURA = svg(
     '<ellipse cx="256" cy="270" rx="236" ry="230" fill="url(#g)" stroke="none"/>'
     '<path d="M70 360 Q40 260 96 170 Q90 240 130 280 M442 360 Q472 260 416 170 Q422 240 382 280 '
@@ -223,6 +294,16 @@ def write(rel: str, content: str):
 
 
 write("base/body.svg", svg(body()))
+write("base/torso.svg", svg(body(legs=False)))
+write("base/leg-left.svg", svg(FOOT_L + TROUSER_L))
+write("base/leg-right.svg", svg(FOOT_R + TROUSER_R))
+write("back/body.svg", svg(back_body()))
+for name, colors in ROBES.items():
+    write(f"back/robe/{name}.svg", svg(back_robe(*colors)))
+for name, layer in BACK_WEAPONS.items():
+    write(f"back/weapon/{name}.svg", svg(layer))
+for name, layer in BACK_HEADWEAR.items():
+    write(f"back/head/{name}.svg", svg(layer))
 for name, layer in EXPRESSIONS.items():
     write(f"expr/{name}.svg", svg(layer))
 for name, colors in ROBES.items():
