@@ -12,6 +12,8 @@ import {registerSchema, type RegisterSchema} from "@/schemas/authSchemas"
 import AuthLayout from "@/components/AuthLayout"
 import AuthService from "@/services/authService"
 import {Field, FieldError, FieldGroup, FieldLabel} from "@/components/ui/field"
+import {getErrorMessage} from "@/lib/errors"
+import {toast} from "sonner"
 
 export default function Register() {
     const navigate = useNavigate()
@@ -26,6 +28,7 @@ export default function Register() {
             email: "",
             password: "",
             confirm_password: "",
+            invite_code: "",
         },
     })
 
@@ -35,10 +38,16 @@ export default function Register() {
                 email: values.email,
                 password: values.password,
                 display_name: values.display_name,
+                invite_code: values.invite_code,
             })
             navigate("/dashboard", {replace: true})
         } catch (error) {
-            console.error(error)
+            const message = getErrorMessage(error, "Registration failed. Please try again.")
+            if (/invite code/i.test(message)) {
+                form.setError("invite_code", {message})
+            } else {
+                toast.error(message)
+            }
         }
     })
 
@@ -53,11 +62,32 @@ export default function Register() {
                     <CardTitle>
                         <h1 className="text-2xl font-semibold">Create your account</h1>
                     </CardTitle>
-                    <CardDescription>Set up StudyBuddy in a minute.</CardDescription>
+                    <CardDescription>StudyBuddy is in invite-only beta. Use the code you were given.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form id="form-register" onSubmit={onSubmit} className="space-y-2">
                         <FieldGroup className="gap-4">
+                            <Controller
+                                name="invite_code"
+                                control={form.control}
+                                render={({ field, fieldState }) => (
+                                    <Field data-invalid={fieldState.invalid}>
+                                        <FieldLabel htmlFor="form-register-invite_code" isRequired>
+                                            Invite code
+                                        </FieldLabel>
+                                        <Input
+                                            {...field}
+                                            id="form-register-invite_code"
+                                            aria-invalid={fieldState.invalid}
+                                            placeholder="BETA-XXXXXX"
+                                            autoComplete="off"
+                                        />
+                                        {fieldState.invalid && (
+                                            <FieldError errors={[fieldState.error]} />
+                                        )}
+                                    </Field>
+                                )}
+                            />
                             <Controller
                                 name="display_name"
                                 control={form.control}

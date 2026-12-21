@@ -32,7 +32,12 @@ export const registerSchema = z.object({
                 ? "Please confirm your password"
                 : "Enter a valid password"
         })
-        .min(8, "Use at least 8 characters")
+        .min(8, "Use at least 8 characters"),
+    invite_code: z
+        .string()
+        .trim()
+        .min(1, "Enter your invite code")
+        .max(40, "Invite codes are 40 characters or fewer"),
 }).refine((data) => data.password === data.confirm_password, {
     message: "Passwords don't match",
     path: ["confirm_password"],

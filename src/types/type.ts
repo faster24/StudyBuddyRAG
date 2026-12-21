@@ -10,6 +10,7 @@ export interface UserCreate {
     email: string;
     password: string;
     display_name?: string | null;
+    invite_code: string;
 }
 
 export interface UserLogin {

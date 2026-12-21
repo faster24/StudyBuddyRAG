@@ -22,7 +22,7 @@ const AuthService = {
     },
 
     register: async (payload: UserCreate): Promise<LoginResponse> => {
-        const {data} = await instance.post<LoginResponse>("/auth/register", payload);
+        const {data} = await instance.post<LoginResponse>("/auth/register", payload, { silent: true });
         localStorage.setItem("access_token", data.tokens.id_token ?? data.tokens.access_token);
         localStorage.setItem("refresh_token", data.tokens.refresh_token);
         return data;
