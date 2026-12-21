@@ -24,7 +24,6 @@ const MAX_QUESTIONS = 20
 function GenerateQuestion() {
     const navigate = useNavigate()
     const [topic, setTopic] = useState("")
-    const [subject, setSubject] = useState("")
     const [difficulty, setDifficulty] = useState<QuizDifficulty>("medium")
     const [numQuestions, setNumQuestions] = useState(5)
     const [isGenerating, setIsGenerating] = useState(false)
@@ -42,12 +41,10 @@ function GenerateQuestion() {
         try {
             setIsGenerating(true)
             setError(null)
-            const trimmedSubject = subject.trim()
             const quiz = await QuizService.generate({
                 topic: topic.trim(),
                 difficulty,
                 num_questions: numQuestions,
-                ...(trimmedSubject ? { subject: trimmedSubject } : {}),
             })
             navigate(`/my-quizzes/${quiz.id}`)
         } catch (err) {
@@ -84,16 +81,6 @@ function GenerateQuestion() {
                                     placeholder="e.g. Acids and bases"
                                     maxLength={200}
                                     required
-                                />
-                            </label>
-                            <label htmlFor="quiz-subject" className="space-y-2 text-sm font-medium">
-                                Subject (optional)
-                                <Input
-                                    id="quiz-subject"
-                                    value={subject}
-                                    onChange={(event) => setSubject(event.target.value)}
-                                    placeholder="e.g. Chemistry"
-                                    maxLength={100}
                                 />
                             </label>
                         </section>
