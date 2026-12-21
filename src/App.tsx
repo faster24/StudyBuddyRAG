@@ -10,6 +10,7 @@ import GenerateQuestion from "@/pages/GenerateQuestion.tsx";
 import Documents from "@/pages/Documents.tsx";
 import MyQuizzes from "./pages/MyQuizzes";
 import Settings from "./pages/Settings";
+import Admin from "./pages/Admin";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 
@@ -43,6 +44,7 @@ export default function App() {
                         <Route path="/my-quizzes" element={<MyQuizzes/>}/>
                         <Route path="/my-quizzes/:quizId" element={withSuspense(<QuizTake/>)}/>
                         <Route path="/settings" element={<Settings/>}/>
+                        <Route path="/admin" element={<Admin/>}/>
                     </Route>
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace/>}/>

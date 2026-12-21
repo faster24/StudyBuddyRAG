@@ -309,3 +309,40 @@ export interface QuizAttemptResponse {
 export type UsageTask = "chat" | "flashcards" | "quizzes" | "upload";
 
 export type UsageToday = { unlimited: boolean } & Record<UsageTask, { used: number; limit: number }>;
+
+// --- Admin ---
+
+export interface AdminOverview {
+    spend_today: number;
+    cap: number;
+    active_users_today: number;
+    paused: boolean;
+}
+
+export interface InviteCode {
+    code: string;
+    max_uses: number;
+    used: number;
+    expires_at: string | null;
+    disabled: boolean;
+    created_at: string;
+}
+
+export interface InviteCreateRequest {
+    code?: string;
+    max_uses: number;
+    expires_at?: string;
+}
+
+export interface AdminUserRow {
+    uid: string;
+    email: string;
+    display_name: string | null;
+    role: UserRole | null;
+    invite_code: string | null;
+    blocked: boolean;
+    messages: number;
+    sets: number;
+    uploads: number;
+    spend: number;
+}

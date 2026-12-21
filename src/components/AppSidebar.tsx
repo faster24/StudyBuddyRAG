@@ -74,7 +74,7 @@ export function AppSidebar() {
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                         <SidebarGroupContent>
                             <SidebarMenu>
-                                {group.items.map((item) => {
+                                {group.items.filter((item) => !item.adminOnly || user?.role === "admin").map((item) => {
                                     const isActive = isNavItemActive(item, location.pathname)
                                     return (
                                         <SidebarMenuItem key={item.href}>

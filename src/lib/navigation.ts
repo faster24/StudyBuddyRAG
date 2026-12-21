@@ -1,11 +1,13 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings } from "lucide-react"
+import { BookOpenCheck, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, Settings, ShieldCheck } from "lucide-react"
 
 export type NavItem = {
     title: string
     href: string
     icon: ComponentType<{ className?: string }>
     description: string
+    // Shown only to admins in the sidebar
+    adminOnly?: boolean
 }
 
 export type NavGroup = {
@@ -35,6 +37,7 @@ export const navGroups: NavGroup[] = [
         label: "Account",
         items: [
             { title: "Settings", href: "/settings", icon: Settings, description: "Profile and preferences" },
+            { title: "Admin", href: "/admin", icon: ShieldCheck, description: "Beta spend, invites and users", adminOnly: true },
         ],
     },
 ]
