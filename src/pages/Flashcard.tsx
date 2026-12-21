@@ -132,22 +132,20 @@ export default function FlashcardPage() {
                             </label>
                             <label htmlFor="flashcard-mode" className="space-y-2 text-sm font-medium">
                                 Mode
-                                <Input
+                                <select
                                     id="flashcard-mode"
                                     value={mode}
                                     onChange={(event) => setMode(event.target.value)}
-                                    placeholder="adaptive"
-                                    list="flashcard-mode-options"
                                     data-testid="flashcard-mode-input"
-                                />
+                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
+                                >
+                                    <option value="adaptive">Adaptive: mixed, easy to hard</option>
+                                    <option value="quick">Quick: short recall</option>
+                                    <option value="deep">Deep: why and how</option>
+                                    <option value="exam">Exam: facts and common mistakes</option>
+                                </select>
                             </label>
                         </section>
-                        <datalist id="flashcard-mode-options">
-                            <option value="adaptive" />
-                            <option value="quick" />
-                            <option value="deep" />
-                            <option value="exam" />
-                        </datalist>
 
                         <section className="grid gap-4 md:grid-cols-2">
                             <label htmlFor="flashcard-topic" className="space-y-2 text-sm font-medium">
