@@ -1,4 +1,5 @@
 import instance from "./instance";
+import { TIMEZONE, USAGE_UPDATED_EVENT } from "@/lib/events";
 import type {
     FlashcardGenerateRequest,
     FlashcardGenerateResponse,
@@ -7,7 +8,8 @@ import type {
 
 const FlashcardService = {
     generate: async (payload: FlashcardGenerateRequest): Promise<FlashcardGenerateResponse> => {
-        const { data } = await instance.post<FlashcardGenerateResponse>("/flashcards/generate", payload, { silent: true });
+        const { data } = await instance.post<FlashcardGenerateResponse>("/flashcards/generate", { ...payload, tz: TIMEZONE }, { silent: true });
+        window.dispatchEvent(new Event(USAGE_UPDATED_EVENT));
         return data;
     },
 

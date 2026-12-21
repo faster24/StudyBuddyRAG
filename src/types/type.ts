@@ -303,3 +303,9 @@ export interface QuizAttemptResponse {
     results: QuizQuestionResult[];
     created_at: string;
 }
+
+// --- Usage ---
+
+export type UsageTask = "chat" | "flashcards" | "quizzes" | "upload";
+
+export type UsageToday = { unlimited: boolean } & Record<UsageTask, { used: number; limit: number }>;

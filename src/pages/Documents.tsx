@@ -25,6 +25,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import DocumentService from "@/services/documentService";
 import type { DocumentMetadata, DocumentStatus } from "@/types/type";
+import UsageLeft from "@/components/UsageLeft"
 
 // Must match the backend's ALLOWED_FILE_TYPES (pdf, txt, md)
 const allowedExtensions = [".pdf", ".txt", ".md"];
@@ -277,6 +278,7 @@ export default function Documents() {
 								{isUploading ? <Spinner className="size-4" /> : <UploadCloud className="size-4" />}
 								{isUploading ? "Processing…" : "Upload"}
 							</Button>
+							<UsageLeft task="upload" />
 							<output
 								id="documents-status-msg"
 								className={cn(

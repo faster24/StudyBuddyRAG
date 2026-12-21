@@ -11,6 +11,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
 import QuizService from "@/services/quizService"
 import type { QuizDifficulty } from "@/types/type.ts"
+import UsageLeft from "@/components/UsageLeft"
 
 const difficulties: { value: QuizDifficulty; label: string; hint: string }[] = [
     { value: "easy", label: "Easy", hint: "Key facts and definitions" },
@@ -125,6 +126,7 @@ function GenerateQuestion() {
                             {isGenerating ? <Spinner className="h-4 w-4" /> : <FileQuestion className="h-4 w-4" />}
                             {isGenerating ? "Generating quiz..." : "Generate quiz"}
                         </Button>
+                        <UsageLeft task="quizzes" />
                     </form>
                 </CardContent>
             </Card>

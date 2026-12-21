@@ -7,6 +7,7 @@ import type {
     MessageResponse,
 } from "@/types/type.ts";
 import instance from "./instance";
+import { TIMEZONE, USAGE_UPDATED_EVENT } from "@/lib/events";
 
 const ChatService = {
     createSession: async (payload?: ChatSessionCreateRequest): Promise<ChatSessionResponse> => {
@@ -45,9 +46,10 @@ const ChatService = {
     ): Promise<ChatMessageResponse> => {
         const { data } = await instance.post<ChatMessageResponse>(
             `/chat/sessions/${sessionId}/messages`,
-            payload,
+            { ...payload, tz: TIMEZONE },
             { silent: true },
         );
+        window.dispatchEvent(new Event(USAGE_UPDATED_EVENT));
         return data;
     },
 
