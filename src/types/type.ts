@@ -39,19 +39,6 @@ export interface User {
     created_at: string;
     last_sign_in_at?: string | null;
     role?: UserRole | null;
-    llm_provider?: LlmProvider | null;
-}
-
-export type LlmProvider = "claude" | "codex" | "gemini";
-
-export interface LlmProvidersResponse {
-    providers: { id: LlmProvider; installed: boolean }[];
-    active: LlmProvider | null;
-}
-
-export interface LlmTestResponse {
-    ok: boolean;
-    message: string;
 }
 
 export interface LoginTokens {
@@ -90,7 +77,6 @@ export interface PasswordResetConfirm {
 
 export interface UpdateProfileRequest {
     display_name?: string | null;
-    llm_provider?: LlmProvider;
 }
 
 export interface SetRoleRequest {

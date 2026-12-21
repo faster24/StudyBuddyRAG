@@ -2,7 +2,7 @@
 
 An AI study assistant. Upload your course documents, then chat with an AI tutor that answers from them, and generate flashcards and quizzes from the same material.
 
-It uses **RAG (Retrieval-Augmented Generation)**: documents are split into chunks, embedded with a local HuggingFace model, and stored in MongoDB Atlas Vector Search. When you ask a question, the most relevant chunks are retrieved and sent to an LLM (Claude Code, Codex or Gemini CLI, logged in on your machine) together with your question.
+It uses **RAG (Retrieval-Augmented Generation)**: documents are split into chunks, embedded with a local HuggingFace model, and stored in MongoDB Atlas Vector Search. When you ask a question, the most relevant chunks are retrieved and sent to an LLM together with your question: Claude Code logged in on your machine for local development (`LLM_MODE=cli`), or provider APIs through LiteLLM with a model per task (`LLM_MODE=api`).
 
 An interactive diagram of the pipeline is in [`docs/rag-flow.html`](docs/rag-flow.html). Open it in a browser.
 
@@ -22,7 +22,7 @@ An interactive diagram of the pipeline is in [`docs/rag-flow.html`](docs/rag-flo
 | Frontend  | React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui (Radix), React Router 7, React Hook Form + Zod, Axios |
 | Backend   | FastAPI, LangChain, sentence-transformers (`all-MiniLM-L6-v2`), PyJWT, bcrypt |
 | Data      | MongoDB Atlas Vector Search (cloud, or local via Docker), Redis (cache) |
-| LLM       | A local CLI on your subscription: Claude Code, OpenAI Codex or Gemini CLI (picked in Settings) |
+| LLM       | `LLM_MODE=cli`: Claude Code on your subscription (local). `LLM_MODE=api`: any LiteLLM provider, model set per task in `.env` |
 
 ## Repository layout
 
@@ -52,7 +52,7 @@ StuddyBuddyRAG/
 | Node.js | 20.19+ or 22.12+ (required by Vite 7) | Frontend |
 | Python | 3.10+ | Backend |
 | Docker | any recent version | Local MongoDB and Redis (recommended) |
-| Claude Code, Codex or Gemini CLI | any recent version | LLM answers. Install one and log in once (`claude auth login`, `codex login` or `gemini`) |
+| Claude Code | any recent version | LLM answers in local development. Log in once with `claude auth login` |
 
 The first backend start downloads the embedding model (about 90 MB), so you need internet access the first time.
 

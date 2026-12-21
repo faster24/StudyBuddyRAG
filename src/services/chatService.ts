@@ -4,9 +4,6 @@ import type {
     ChatMessageResponse,
     ChatSessionCreateRequest,
     ChatSessionResponse,
-    LlmProvider,
-    LlmProvidersResponse,
-    LlmTestResponse,
     MessageResponse,
 } from "@/types/type.ts";
 import instance from "./instance";
@@ -56,16 +53,6 @@ const ChatService = {
 
     deleteSession: async (sessionId: string): Promise<MessageResponse> => {
         const { data } = await instance.delete<MessageResponse>(`/chat/sessions/${sessionId}`, { silent: true });
-        return data;
-    },
-
-    listProviders: async (): Promise<LlmProvidersResponse> => {
-        const { data } = await instance.get<LlmProvidersResponse>("/chat/llm/providers", { silent: true });
-        return data;
-    },
-
-    testProvider: async (provider: LlmProvider): Promise<LlmTestResponse> => {
-        const { data } = await instance.post<LlmTestResponse>("/chat/llm/test", { provider }, { silent: true });
         return data;
     },
 };
