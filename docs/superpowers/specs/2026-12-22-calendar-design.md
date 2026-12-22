@@ -27,7 +27,7 @@ StudyBuddy knows when exams are, which cards are due and what was studied, but s
 
 - `calendars`: `id, user_id, name, color`. Classes, Personal and Study are created on first use. Up to 10; the last one can't be deleted.
 - `calendar_events`: `id, user_id, calendar_id, title, location, notes, page_id, all_day, start, end, timezone, rrule, skipped_days, series_id, series_day, reminders, version`. Up to 1,000 per account.
-- **Times** are saved as the local clock time plus its time zone, so a 9:00 class stays at 9:00 when the clocks change. All-day events are plain dates. A stored UTC start and last end make range lookups fast.
+- **Times** are saved as the local clock time plus its time zone, so a 9:00 class stays at 9:00 when the clocks change. All-day events are plain dates. The first and last day it can appear on are stored too, for fast range lookups.
 - **Neither collection has a `workspace_id`**, and neither goes in `_content_collections()` or `_delete_contents()`: deleting a workspace must not delete events.
 
 **Repeats**
@@ -71,7 +71,7 @@ New branch `feat/calendar` in both repos, from `feat/notebook` (event links need
 
 1. **Docs.** Save this design as `docs/superpowers/specs/2026-12-22-calendar-design.md`.
 2. **B1. Repeats**, `apps/calendar/recurrence.py`: plain functions, no database, following `apps/plans/pacing.py`. The riskiest part, so it goes first.
-3. **B2. Calendars and events**, `service.py` and `routes.py`: `GET/POST/PATCH/DELETE /calendar/calendars`, `GET /calendar/events?from&to`, `POST /calendar/events`, `PATCH/DELETE /calendar/events/{id}` with `scope` and `day`. Deleting a calendar says whether to move or delete its events. Use `verify_token` and the same 404 for missing and foreign items. Follow the error class and `_run` helper in `apps/notebook/`. Add indexes and routers in `manage.py`, and the new `get_database` targets in `tests/conftest.py`.
+3. **B2. Calendars and events**, `service.py` and `routes.py`: `GET/POST/PATCH/DELETE /calendar/calendars`, `GET /calendar/events?from&to`, `POST /calendar/events`, `PUT/DELETE /calendar/events/{id}` with `scope` and `day`. Deleting a calendar says whether to move or delete its events. Use `verify_token` and the same 404 for missing and foreign items. Follow the error class and `_run` helper in `apps/notebook/`. Add indexes and routers in `manage.py`, and the new `get_database` targets in `tests/conftest.py`.
 4. **B3. Layers and reminders**: `GET /calendar/layers?from&to`, `GET /calendar/reminders?from&to`.
 5. **F1. The page**, `src/pages/Calendar.tsx`, lazy-loaded at `/calendar`: views, drag and resize, calendar list with show/hide, a "New event" button. The view and date stay in the address, so switching workspace keeps your place. Add it to `navGroups` in `src/lib/navigation.ts` after Exam plans.
    - Install `@fullcalendar/{core,react,daygrid,timegrid,list,interaction}` at exactly 6.1.22. Version 7 needs a date polyfill and is newer.
@@ -80,7 +80,7 @@ New branch `feat/calendar` in both repos, from `feat/notebook` (event links need
 7. **F3. Layers** with switches, remembered in this browser. They look different from events and can't be dragged.
 8. **F4. Reminders.**
 
-Everything dragging does can also be done in the form, for keyboard and touch. Phones open in Agenda. Notes and location are shown as plain text, never as HTML.
+Everything dragging does can also be done in the form, for keyboard and touch. Phones open in Agenda. On a full day, exams and events come before due reviews and past study. Notes and location are shown as plain text, never as HTML.
 
 ## Verification
 
