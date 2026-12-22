@@ -203,7 +203,10 @@ export default function AiPanel({ editor, pageId, canAddSubpage, request, pendin
     }, [pending])
 
     const messageCount = thread?.messages.length ?? 0
-    useEffect(() => end.current?.scrollIntoView({ block: "end" }), [messageCount, waiting])
+    useEffect(() => {
+        // In braces: newer browsers return a promise here, which React would try to run as the cleanup
+        end.current?.scrollIntoView({ block: "end" })
+    }, [messageCount, waiting])
 
     const run = async (work: () => Promise<AiThread>) => {
         const mine = ++turn.current

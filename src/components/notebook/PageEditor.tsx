@@ -24,6 +24,14 @@ type PageEditorProps = {
     pageId: string; canAddSubpage: boolean; content: JSONContent; editable: boolean; onChange: (content: JSONContent) => void
 }
 
+// The menu that opened a panel takes focus back as it closes, which would leave it on the panel's Close button
+const focusField = (event: Event) => {
+    const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>("input, textarea")
+    if (!field) return
+    event.preventDefault()
+    field.focus()
+}
+
 export default function PageEditor({ pageId, canAddSubpage, content, editable, onChange }: PageEditorProps) {
     const [menuOpen, setMenuOpen] = useState(false)
     const [picking, setPicking] = useState(false)
@@ -106,7 +114,7 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
             <EditorContent editor={editor} />
             <Sheet open={aiOpen} onOpenChange={setAiOpen}>
                 <SheetContent className="w-full overflow-y-auto sm:max-w-lg" aria-describedby={undefined}
-                    onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
+                    onOpenAutoFocus={focusField} onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
                     <SheetHeader className="mb-4"><SheetTitle>AI</SheetTitle></SheetHeader>
                     <Suspense fallback={<Skeleton className="h-40 w-full" />}>
                         {ai ? <AiPanel key={ai.key} editor={editor} pageId={pageId} canAddSubpage={canAddSubpage} request={ai.request} pending={ai.pending} onClose={() => setAiOpen(false)} /> : null}
@@ -115,7 +123,7 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
             </Sheet>
             <Sheet open={picking} onOpenChange={setPicking}>
                 <SheetContent className="w-full overflow-y-auto sm:max-w-md" aria-describedby={undefined}
-                    onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
+                    onOpenAutoFocus={focusField} onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
                     <SheetHeader className="mb-4"><SheetTitle>Insert a favorite</SheetTitle></SheetHeader>
                     <Suspense fallback={<Skeleton className="h-40 w-full" />}><FavoritesList onInsert={insert} /></Suspense>
                 </SheetContent>
