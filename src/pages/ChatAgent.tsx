@@ -15,6 +15,7 @@ import ChatService from "@/services/chatService"
 import type { ChatMessageCreateRequest, ChatMessageResponse, ChatSource } from "@/types/type.ts"
 import UsageLeft from "@/components/UsageLeft"
 import SourceLink from "@/components/SourceLink"
+import { getWorkspaceId } from "@/lib/workspace"
 
 const initialSessionTitle = "Study with AI"
 const initialMessageLimit = 50
@@ -59,7 +60,7 @@ const getSessionStorageKey = (): string => {
         (typeof payload?.email === "string" && payload.email) ||
         token
 
-    return `${sessionStorageKeyPrefix}:${userScope}`
+    return `${sessionStorageKeyPrefix}:${userScope}:${getWorkspaceId() ?? "default"}`
 }
 
 const isNotFoundError = (error: unknown): boolean => {

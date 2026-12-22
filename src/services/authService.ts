@@ -12,6 +12,7 @@ import type {
     User,
 } from "../types/type.ts";
 import instance from "./instance";
+import { setWorkspaceId } from "@/lib/workspace";
 
 const AuthService = {
     login: async (payload: UserLogin): Promise<LoginResponse> => {
@@ -32,6 +33,7 @@ const AuthService = {
         const {data} = await instance.post<MessageResponse>("/auth/logout");
         localStorage.removeItem("access_token");
         localStorage.removeItem("refresh_token");
+        setWorkspaceId(null, true);
         return data;
     },
 

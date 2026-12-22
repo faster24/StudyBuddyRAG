@@ -104,6 +104,16 @@ export interface DocumentMetadata {
     created_at: string;
     updated_at?: string | null;
     error_message?: string | null;
+    workspace_id?: string | null;
+}
+
+export interface Workspace {
+    id: string;
+    name: string;
+    instructions: string;
+    archived: boolean;
+    is_default: boolean;
+    created_at: string;
 }
 
 export interface DocumentResponse {

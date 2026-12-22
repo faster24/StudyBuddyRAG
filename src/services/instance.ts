@@ -1,6 +1,7 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from "axios";
 import { toast } from "sonner";
 import type {RefreshTokenResponse} from "@/types/type.ts";
+import { getWorkspaceId } from "@/lib/workspace";
 
 const API_PREFIX = (import.meta.env.VITE_API_PREFIX || "/api").trim();
 const NORMALIZED_API_PREFIX = API_PREFIX.startsWith("/") ? API_PREFIX : `/${API_PREFIX}`;
@@ -25,6 +26,10 @@ instance.interceptors.request.use(
         const token = localStorage.getItem('access_token');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+        }
+        const workspaceId = getWorkspaceId();
+        if (workspaceId) {
+            config.headers["X-Workspace-Id"] = workspaceId;
         }
         return config;
     },

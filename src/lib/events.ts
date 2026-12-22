@@ -9,3 +9,6 @@ export const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 // Fired after a card is reviewed, so "due today" counts refresh
 export const REVIEW_UPDATED_EVENT = "studybuddy:review-updated"
+
+// Fired when workspaces are created, renamed, archived or deleted, so the switcher refreshes its list
+export const WORKSPACES_UPDATED_EVENT = "studybuddy:workspaces-updated"

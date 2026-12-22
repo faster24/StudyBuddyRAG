@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";
 import { isNavItemActive, navGroups } from "@/lib/navigation";
 import { PROFILE_UPDATED_EVENT } from "@/lib/events";
+import { setWorkspaceId } from "@/lib/workspace";
+import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import type { User } from "@/types/type.ts";
 
 const getInitials = (user: User | null): string => {
@@ -46,6 +48,7 @@ export function AppSidebar() {
         } catch {
             localStorage.removeItem("access_token")
             localStorage.removeItem("refresh_token")
+            setWorkspaceId(null, true)
         }
 
         navigate("/login", { replace: true })
@@ -66,6 +69,7 @@ export function AppSidebar() {
                         <span className="text-xs text-sidebar-foreground/70">AI study companion</span>
                     </div>
                 </Link>
+                <WorkspaceSwitcher />
             </SidebarHeader>
 
             <SidebarContent>
