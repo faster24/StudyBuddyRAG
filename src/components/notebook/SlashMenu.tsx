@@ -13,7 +13,10 @@ export default function SlashMenu({ items, command, ref }: SlashMenuProps) {
     // The list shrinks while typing, so the old position may be past its end
     const selected = Math.min(index, Math.max(0, items.length - 1))
 
-    useEffect(() => active.current?.scrollIntoView({ block: "nearest" }), [selected])
+    useEffect(() => {
+        // In braces: newer browsers return a promise here, which React would try to run as the cleanup
+        active.current?.scrollIntoView({ block: "nearest" })
+    }, [selected])
 
     useImperativeHandle(ref, () => ({
         onKeyDown: (event) => {
