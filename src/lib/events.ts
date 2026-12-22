@@ -18,3 +18,6 @@ export const NOTEBOOK_UPDATED_EVENT = "studybuddy:notebook-updated"
 
 // Fired when a favorite is saved or deleted, so lists and star buttons refresh
 export const FAVORITES_UPDATED_EVENT = "studybuddy:favorites-updated"
+
+// Fired when calendar events change, so upcoming reminders are looked up again
+export const CALENDAR_UPDATED_EVENT = "studybuddy:calendar-updated"

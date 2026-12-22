@@ -1,0 +1,54 @@
+/* Colours a student can give a calendar; the same names are checked by the backend */
+.cal-violet { --cal: oklch(0.58 0.22 293); }
+.cal-blue { --cal: oklch(0.6 0.17 250); }
+.cal-teal { --cal: oklch(0.62 0.11 190); }
+.cal-green { --cal: oklch(0.62 0.16 150); }
+.cal-amber { --cal: oklch(0.76 0.16 80); }
+.cal-orange { --cal: oklch(0.67 0.18 45); }
+.cal-rose { --cal: oklch(0.62 0.21 12); }
+.cal-slate { --cal: oklch(0.55 0.03 260); }
+.cal-layer { --cal: var(--muted-foreground); }
+
+.cal-dot { background: var(--cal); }
+
+.study-calendar {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--card);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-today-bg-color: color-mix(in oklab, var(--primary) 8%, transparent);
+  --fc-highlight-color: color-mix(in oklab, var(--primary) 16%, transparent);
+  --fc-now-indicator-color: var(--destructive);
+  --fc-list-event-hover-bg-color: var(--accent);
+  --fc-event-text-color: var(--foreground);
+  --fc-button-text-color: var(--foreground);
+  --fc-button-bg-color: var(--background);
+  --fc-button-border-color: var(--input);
+  --fc-button-hover-bg-color: var(--accent);
+  --fc-button-hover-border-color: var(--input);
+  --fc-button-active-bg-color: var(--secondary);
+  --fc-button-active-border-color: var(--input);
+}
+
+.study-calendar .fc-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+.study-calendar .fc-toolbar-title { font-size: 1.125rem; font-weight: 600; }
+.study-calendar .fc-button { padding: 0.35rem 0.75rem; font-size: 0.875rem; font-weight: 500; }
+.study-calendar .fc-button-primary:not(:disabled).fc-button-active { color: var(--secondary-foreground); }
+.study-calendar .fc-button:focus-visible,
+.study-calendar .fc-button-primary:not(:disabled).fc-button-active:focus-visible,
+.study-calendar .fc-event:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; box-shadow: none; }
+
+/* Pale fill and a coloured edge, so text keeps the page's own contrast in light and dark */
+.study-calendar .fc-daygrid-event,
+.study-calendar .fc-timegrid-event {
+  background: color-mix(in oklab, var(--cal) 20%, var(--card));
+  border: 0;
+  border-left: 3px solid var(--cal);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.study-calendar .fc-list-event { cursor: pointer; }
+.study-calendar .fc-list-event-dot { border-color: var(--cal); }
+.study-calendar .fc-daygrid-event.cal-layer,
+.study-calendar .fc-timegrid-event.cal-layer { background: transparent; border: 1px dashed var(--cal); }
+.study-calendar .cal-plain { cursor: default; }
+.study-calendar .fc-daygrid-event .cal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

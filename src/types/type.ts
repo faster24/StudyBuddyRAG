@@ -482,3 +482,66 @@ export interface ExamPlanCreateRequest {
     exam_date: string;
     doc_ids: string[];
 }
+
+// --- Calendar ---
+
+export type CalendarColor = "violet" | "blue" | "teal" | "green" | "amber" | "orange" | "rose" | "slate";
+
+export interface StudentCalendar {
+    id: string;
+    name: string;
+    color: CalendarColor;
+}
+
+export interface CalendarRepeat {
+    freq: "daily" | "weekly" | "monthly";
+    interval: number;
+    weekdays: number[]; // 0 is Monday
+    until: string | null;
+    count: number | null;
+}
+
+// Times are local to `timezone`: "2026-12-21T09:00", or "2026-12-21" for an all-day event, whose end is the day after its last one
+export interface CalendarEventFields {
+    calendar_id: string;
+    title: string;
+    location: string;
+    notes: string;
+    page_id: string | null;
+    all_day: boolean;
+    start: string;
+    end: string;
+    timezone: string;
+    repeat: CalendarRepeat | null;
+    reminders: number[];
+}
+
+// One occurrence of an event
+export interface CalendarEvent extends CalendarEventFields {
+    id: string;
+    day: string;
+    version: number;
+    series_id: string | null;
+    starts_at: string;
+    ends_at: string;
+    page: { id: string; title: string; workspace_id: string; workspace_name: string } | null;
+}
+
+export type ChangeScope = "this" | "following" | "all";
+
+export interface CalendarLayers {
+    exams: { day: string; name: string }[];
+    due: { day: string; count: number }[];
+    quizzes: { day: string; quiz_id: string; title: string; percentage: number }[];
+    reviewed: { day: string; count: number }[];
+}
+
+export interface EventReminder {
+    key: string;
+    at: string;
+    title: string;
+    location: string;
+    all_day: boolean;
+    starts_at: string;
+    day: string;
+}

@@ -23,6 +23,8 @@ const QuizTake = lazy(() => import("@/pages/QuizTake.tsx"));
 const Notebook = lazy(() => import("@/pages/Notebook.tsx"));
 const NotebookPage = lazy(() => import("@/pages/NotebookPage.tsx"));
 const Review = lazy(() => import("@/pages/Review.tsx"));
+// The calendar library is only needed here
+const Calendar = lazy(() => import("@/pages/Calendar.tsx"));
 
 const withSuspense = (page: ReactNode) => (
     <Suspense fallback={<div className="flex justify-center py-12"><Spinner className="h-6 w-6"/></div>}>
@@ -47,6 +49,7 @@ export default function App() {
                         <Route path="/notebook/:pageId" element={withSuspense(<NotebookPage/>)}/>
                         <Route path="/review" element={withSuspense(<Review/>)}/>
                         <Route path="/plans" element={<ExamPlans/>}/>
+                        <Route path="/calendar" element={withSuspense(<Calendar/>)}/>
                         <Route path="/flashcards" element={withSuspense(<FlashcardPage/>)}/>
                         <Route path="/knowledge-base" element={<Documents/>}/>
                         <Route path="/knowledge-base/:docId" element={<DocumentView/>}/>
