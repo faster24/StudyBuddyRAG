@@ -1,9 +1,10 @@
 import type { Editor } from "@tiptap/core"
-import { ArrowDown, ArrowUp, Copy, Replace, Trash2 } from "lucide-react"
+import { ArrowDown, ArrowUp, Copy, Replace, Sparkles, Trash2 } from "lucide-react"
 
 import {
     DropdownMenuItem, DropdownMenuPortal, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu"
+import AiMenuItems from "./AiMenuItems"
 import { canTurnInto, deleteBlock, duplicateBlock, moveBlock, turnInto } from "./blockActions"
 import { insertItems } from "./insertItems"
 
@@ -28,6 +29,12 @@ export default function BlockMenuItems({ editor, getPos }: { editor: Editor; get
                     </DropdownMenuPortal>
                 </DropdownMenuSub>
             ) : null}
+            <DropdownMenuSub>
+                <DropdownMenuSubTrigger className="gap-2"><Sparkles className="size-4" /> AI</DropdownMenuSubTrigger>
+                <DropdownMenuPortal>
+                    <DropdownMenuSubContent><AiMenuItems editor={editor} getPos={getPos} /></DropdownMenuSubContent>
+                </DropdownMenuPortal>
+            </DropdownMenuSub>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => deleteBlock(editor, getPos())}><Trash2 className="size-4" /> Delete</DropdownMenuItem>
         </>

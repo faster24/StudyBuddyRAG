@@ -1,6 +1,8 @@
 import type { ComponentType } from "react"
-import type { ChainedCommands } from "@tiptap/core"
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Star, Table } from "lucide-react"
+import type { ChainedCommands, Editor } from "@tiptap/core"
+import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Sparkles, Star, Table } from "lucide-react"
+
+import { askAi } from "./askAi"
 
 export type InsertItem = {
     title: string
@@ -33,6 +35,13 @@ export const insertItems: InsertItem[] = [
         run: (c) => c.command(({ editor, dispatch }) => {
             // After this command finishes, so the picker opens on the page as it then is
             if (dispatch) queueMicrotask(() => editor.view.dom.dispatchEvent(new Event(PICK_FAVORITE_EVENT)))
+            return true
+        }),
+    },
+    {
+        title: "Write with AI", keywords: "ask generate draft", icon: Sparkles,
+        run: (c) => c.command(({ editor, dispatch }) => {
+            if (dispatch) queueMicrotask(() => askAi(editor as Editor, { view: "write", target: null }))
             return true
         }),
     },

@@ -1,12 +1,13 @@
 import type { ComponentType } from "react"
 import type { Editor } from "@tiptap/core"
 import { useEditorState } from "@tiptap/react"
-import { Bold, ChevronDown, Code, Italic, Link, Plus, Redo2, Undo2 } from "lucide-react"
+import { Bold, ChevronDown, Code, Italic, Link, Plus, Redo2, Sparkles, Undo2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
+import AiMenuItems from "./AiMenuItems"
 import { currentBlock } from "./blockActions"
 import BlockMenuItems from "./BlockMenuItems"
 import { insertItems } from "./insertItems"
@@ -76,6 +77,14 @@ export default function EditorToolbar({ editor }: { editor: Editor }) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" onCloseAutoFocus={backToPage}>
                     <BlockMenuItems editor={editor} getPos={() => currentBlock(editor)} />
+                </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button type="button" variant="ghost" size="sm" className="h-8 gap-1 px-2"><Sparkles className="size-4" /> AI</Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" onCloseAutoFocus={backToPage}>
+                    <AiMenuItems editor={editor} />
                 </DropdownMenuContent>
             </DropdownMenu>
             <ToolButton label="Bold" icon={Bold} active={state.bold} onClick={() => editor.chain().focus().toggleBold().run()} />

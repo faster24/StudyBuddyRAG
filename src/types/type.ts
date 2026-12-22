@@ -265,6 +265,34 @@ export interface Favorite extends FavoriteSummary {
     text: string;
 }
 
+export type AiAction = "explain" | "rewrite" | "shorten" | "example" | "translate" | "quiz" | "ask" | "write";
+
+// `label` is set for a saved chat answer, which has no document to open
+export type AiSource = Partial<Pick<ChatSource, "doc_id" | "filename" | "page" | "chunk_index">> & { label?: string; quote?: string };
+
+export interface AiMessage {
+    id: string;
+    role: "user" | "assistant";
+    content: string;
+    sources: AiSource[];
+    // New text for these blocks, to accept or dismiss; null for ordinary replies
+    suggestion: { block_ids: string[]; original: string; status: "open" | "accepted" | "dismissed" } | null;
+    created_at: string;
+}
+
+export interface AiThreadSummary {
+    id: string;
+    page_id: string;
+    block_id: string | null;
+    action: AiAction;
+    about: string;
+    updated_at: string;
+}
+
+export interface AiThread extends AiThreadSummary {
+    messages: AiMessage[];
+}
+
 export interface ChatSessionCreateRequest {
     title?: string | null;
     message?: string | null;
@@ -384,7 +412,7 @@ export interface QuizAttemptResponse {
 
 // --- Usage ---
 
-export type UsageTask = "chat" | "flashcards" | "quizzes" | "upload";
+export type UsageTask = "chat" | "flashcards" | "quizzes" | "notebook" | "upload";
 
 export type UsageToday = { unlimited: boolean } & Record<UsageTask, { used: number; limit: number }>;
 

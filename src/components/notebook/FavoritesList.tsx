@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils"
 import FavoriteService from "@/services/favoriteService"
 import type { ChatSource, Favorite, FavoriteSummary } from "@/types/type.ts"
 
-function FavoriteCard({ favorite, onInsert }: { favorite: FavoriteSummary; onInsert?: (favorite: Favorite) => void }) {
+type FavoritesListProps = { onInsert?: (favorite: Favorite) => void; picked?: string[]; onPick?: (id: string) => void }
+
+function FavoriteCard({ favorite, onInsert, picked, onPick }: { favorite: FavoriteSummary; picked?: boolean } & Pick<FavoritesListProps, "onInsert" | "onPick">) {
     const [full, setFull] = useState<Favorite | null>(null)
     const [open, setOpen] = useState(false)
     const [busy, setBusy] = useState(false)
@@ -59,9 +61,12 @@ function FavoriteCard({ favorite, onInsert }: { favorite: FavoriteSummary; onIns
                 {onInsert ? (
                     <Button size="sm" disabled={busy} onClick={() => void run(async () => onInsert(await load()))}><Plus className="size-4" /> Insert</Button>
                 ) : null}
-                <Button size="sm" variant="outline" disabled={busy} aria-expanded={open}
+                {onPick ? (
+                    <Button type="button" size="sm" variant={picked ? "default" : "outline"} aria-pressed={picked} onClick={() => onPick(favorite.id)}>{picked ? "Added" : "Add"}</Button>
+                ) : null}
+                <Button type="button" size="sm" variant="outline" disabled={busy} aria-expanded={open}
                     onClick={() => void run(async () => { await load(); setOpen(!open) })}>{open ? "Show less" : "Show all"}</Button>
-                {onInsert ? null : (
+                {onInsert || onPick ? null : (
                     <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => {
                         if (window.confirm("Delete this favorite? If its chat or document is gone, this copy can't be recovered.")) {
                             void run(() => FavoriteService.remove(favorite.id))
@@ -73,8 +78,8 @@ function FavoriteCard({ favorite, onInsert }: { favorite: FavoriteSummary; onIns
     )
 }
 
-/** Saved chat answers and passages: to browse (with Delete), or to pick from (with Insert). */
-export default function FavoritesList({ onInsert }: { onInsert?: (favorite: Favorite) => void }) {
+/** Saved chat answers and passages: to browse (with Delete), insert one (`onInsert`), or choose several (`onPick`). */
+export default function FavoritesList({ onInsert, picked, onPick }: FavoritesListProps) {
     const [query, setQuery] = useState("")
     const [found, setFound] = useState<{ q: string; list: FavoriteSummary[] } | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -103,6 +108,8 @@ export default function FavoritesList({ onInsert }: { onInsert?: (favorite: Favo
         <div className="space-y-4">
             {none && !found.q && !q ? null : (
                 <Input type="search" autoFocus={Boolean(onInsert)} value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100}
+                    // Enter would submit the form this list can sit in
+                    onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault() }}
                     placeholder="Search favorites" aria-label="Search favorites" />
             )}
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p>
@@ -114,8 +121,8 @@ export default function FavoritesList({ onInsert }: { onInsert?: (favorite: Favo
                             </div>
                         )
                     ) : (
-                        <ul aria-label="Favorites" className={cn("grid gap-3", !onInsert && "md:grid-cols-2")}>
-                            {found.list.map((favorite) => <FavoriteCard key={favorite.id} favorite={favorite} onInsert={onInsert} />)}
+                        <ul aria-label="Favorites" className={cn("grid gap-3", !onInsert && !onPick && "md:grid-cols-2")}>
+                            {found.list.map((favorite) => <FavoriteCard key={favorite.id} favorite={favorite} onInsert={onInsert} picked={picked?.includes(favorite.id)} onPick={onPick} />)}
                         </ul>
                     )}
         </div>

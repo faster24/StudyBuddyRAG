@@ -7,7 +7,9 @@ import { GripVertical } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Favorite } from "@/types/type.ts"
+import NotebookAiService from "@/services/notebookAiService"
+import type { AiThread, Favorite } from "@/types/type.ts"
+import { ASK_AI_EVENT, needsInput, startBody, type AiRequest } from "./askAi"
 import BlockMenuItems from "./BlockMenuItems"
 import EditorToolbar from "./EditorToolbar"
 import { extensions } from "./extensions"
@@ -15,13 +17,18 @@ import { insertFavorite } from "./insertFavorite"
 import { PICK_FAVORITE_EVENT } from "./insertItems"
 import "./editor.css"
 
+const AiPanel = lazy(() => import("./AiPanel"))
 const FavoritesList = lazy(() => import("./FavoritesList"))
 
-type PageEditorProps = { content: JSONContent; editable: boolean; onChange: (content: JSONContent) => void }
+type PageEditorProps = {
+    pageId: string; canAddSubpage: boolean; content: JSONContent; editable: boolean; onChange: (content: JSONContent) => void
+}
 
-export default function PageEditor({ content, editable, onChange }: PageEditorProps) {
+export default function PageEditor({ pageId, canAddSubpage, content, editable, onChange }: PageEditorProps) {
     const [menuOpen, setMenuOpen] = useState(false)
     const [picking, setPicking] = useState(false)
+    const [ai, setAi] = useState<{ key: number; request: AiRequest; pending: Promise<AiThread> | null } | null>(null)
+    const [aiOpen, setAiOpen] = useState(false)
     const hovered = useRef(-1)
     const editor = useEditor({
         extensions,
@@ -33,6 +40,15 @@ export default function PageEditor({ content, editable, onChange }: PageEditorPr
             handleDOMEvents: {
                 [PICK_FAVORITE_EVENT]: () => {
                     setPicking(true)
+                    return true
+                },
+                [ASK_AI_EVENT]: (_view: unknown, event: Event) => {
+                    const request = (event as CustomEvent<AiRequest>).detail
+                    const { view, target } = request
+                    const pending = view === "threads" || needsInput(view) ? null : NotebookAiService.start(pageId, startBody(view, target))
+                    pending?.catch(() => {}) // the panel shows it
+                    setAi((last) => ({ key: (last?.key ?? 0) + 1, request, pending }))
+                    setAiOpen(true)
                     return true
                 },
             },
@@ -88,6 +104,15 @@ export default function PageEditor({ content, editable, onChange }: PageEditorPr
                 </DragHandle>
             ) : null}
             <EditorContent editor={editor} />
+            <Sheet open={aiOpen} onOpenChange={setAiOpen}>
+                <SheetContent className="w-full overflow-y-auto sm:max-w-lg" aria-describedby={undefined}
+                    onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
+                    <SheetHeader className="mb-4"><SheetTitle>AI</SheetTitle></SheetHeader>
+                    <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+                        {ai ? <AiPanel key={ai.key} editor={editor} pageId={pageId} canAddSubpage={canAddSubpage} request={ai.request} pending={ai.pending} onClose={() => setAiOpen(false)} /> : null}
+                    </Suspense>
+                </SheetContent>
+            </Sheet>
             <Sheet open={picking} onOpenChange={setPicking}>
                 <SheetContent className="w-full overflow-y-auto sm:max-w-md" aria-describedby={undefined}
                     onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>

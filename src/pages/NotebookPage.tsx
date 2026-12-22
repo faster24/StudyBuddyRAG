@@ -256,7 +256,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
                 aria-label="Page title"
                 className="w-full bg-transparent pb-2 text-3xl font-bold outline-none placeholder:text-muted-foreground/60 md:pl-7"
             />
-            <PageEditor content={content ?? (start.content as object)} editable={readable} onChange={(next) => change({ content: next })} />
+            <PageEditor pageId={page.id} canAddSubpage={levelOf(pages, page.id) < MAX_LEVELS} content={content ?? (start.content as object)} editable={readable} onChange={(next) => change({ content: next })} />
         </article>
     )
 }

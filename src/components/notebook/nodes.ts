@@ -48,6 +48,7 @@ const mathNode = (name: string, inline: boolean) =>
             },
         },
         parseMarkdown: (token) => ({ type: name, attrs: { latex: token.latex as string } }),
+        renderMarkdown: (node) => (inline ? `$${node.attrs?.latex}$` : `$$\n${node.attrs?.latex}\n$$`),
     })
 
 export const inlineMath = mathNode("inlineMath", true)

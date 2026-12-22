@@ -9,6 +9,7 @@ const NOUNS: Record<UsageTask, [string, string]> = {
     chat: ["message", "messages"],
     flashcards: ["flashcard set", "flashcard sets"],
     quizzes: ["quiz", "quizzes"],
+    notebook: ["AI request", "AI requests"],
     upload: ["upload", "uploads"],
 }
 
