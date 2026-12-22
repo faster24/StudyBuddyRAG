@@ -15,3 +15,6 @@ export const WORKSPACES_UPDATED_EVENT = "studybuddy:workspaces-updated"
 
 // Fired when notebook pages are added, renamed, moved, trashed or restored, so the page tree refreshes
 export const NOTEBOOK_UPDATED_EVENT = "studybuddy:notebook-updated"
+
+// Fired when a favorite is saved or deleted, so lists and star buttons refresh
+export const FAVORITES_UPDATED_EVENT = "studybuddy:favorites-updated"

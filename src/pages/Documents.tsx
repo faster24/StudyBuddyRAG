@@ -196,7 +196,7 @@ export default function Documents() {
 	};
 
 	const handleDelete = async (document: DocumentMetadata) => {
-		if (!window.confirm(`Delete "${document.filename}"? The tutor will no longer use it.`)) {
+		if (!window.confirm(`Delete "${document.filename}"? The tutor will no longer use it. Passages you saved to Favorites are kept.`)) {
 			return;
 		}
 

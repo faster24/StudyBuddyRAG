@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
 import { ArrowLeft, FileText } from "lucide-react"
 
+import SaveFavoriteButton from "@/components/notebook/SaveFavoriteButton"
 import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useSavedFavorites } from "@/hooks/use-saved-favorites"
 import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import DocumentService from "@/services/documentService"
@@ -19,6 +21,7 @@ export default function DocumentView() {
     const [filename, setFilename] = useState<string | null>(null)
     const [chunks, setChunks] = useState<DocumentChunk[] | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const saved = useSavedFavorites()
     const targetRef = useRef<HTMLElement | null>(null)
 
     useEffect(() => {
@@ -79,6 +82,10 @@ export default function DocumentView() {
                                 >
                                     {chunk.content}
                                 </section>
+                                <SaveFavoriteButton
+                                    item={{ doc_id: docId, chunk_index: chunk.chunk_index }}
+                                    favoriteId={saved?.get(`passage:${docId}:${chunk.chunk_index}`)}
+                                />
                             </li>
                         )
                     })}

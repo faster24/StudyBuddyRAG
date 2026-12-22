@@ -4,22 +4,8 @@ import remarkGfm from "remark-gfm"
 import remarkMath from "remark-math"
 import "katex/dist/katex.min.css"
 
+import { normalizeMathDelimiters } from "@/lib/markdownMath"
 import { cn } from "@/lib/utils"
-
-// remark-math only understands $...$ and $$...$$, but models often emit \(...\) and \[...\].
-// Code blocks are left untouched.
-const normalizeMathDelimiters = (text: string): string =>
-    text
-        .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
-        .map((part, index) => {
-            if (index % 2 === 1) {
-                return part
-            }
-            return part
-                .replace(/\\\[([\s\S]*?)\\\]/g, (_, math: string) => `\n$$\n${math.trim()}\n$$\n`)
-                .replace(/\\\(([\s\S]*?)\\\)/g, (_, math: string) => `$${math.trim()}$`)
-        })
-        .join("")
 
 // AI output can carry injected links: only http(s) becomes clickable, and its real host is shown.
 // Images are never loaded, since an auto-loading image URL can leak data with no click at all.

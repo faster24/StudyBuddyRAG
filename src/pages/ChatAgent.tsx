@@ -12,9 +12,12 @@ import { Textarea } from "@/components/ui/textarea"
 import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import ChatService from "@/services/chatService"
-import type { ChatMessageCreateRequest, ChatMessageResponse, ChatSource } from "@/types/type.ts"
+import type { ChatMessageCreateRequest, ChatMessageResponse } from "@/types/type.ts"
 import UsageLeft from "@/components/UsageLeft"
 import SourceLink from "@/components/SourceLink"
+import SaveFavoriteButton from "@/components/notebook/SaveFavoriteButton"
+import { useSavedFavorites } from "@/hooks/use-saved-favorites"
+import { describeSource } from "@/lib/sources"
 import { getWorkspaceId } from "@/lib/workspace"
 
 const initialSessionTitle = "Study with AI"
@@ -71,11 +74,6 @@ const isNotFoundError = (error: unknown): boolean => {
 const formatTime = (value: string): string =>
     new Date(value).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
 
-const describeSource = (source: ChatSource): string =>
-    source.subject === "Your notes"
-        ? `Your notes · ${source.topic_path.join(", ")}`
-        : [source.subject, ...source.topic_path.filter((part) => part !== source.subject)].join(" › ")
-
 type ChatError = { message: string; kind: "load" | "send" }
 
 function Avatar({ role }: { role: ChatMessageResponse["role"] }) {
@@ -121,7 +119,7 @@ function CopyButton({ text }: { text: string }) {
     )
 }
 
-function MessageBubble({ message }: { message: ChatMessageResponse }) {
+function MessageBubble({ message, favoriteId }: { message: ChatMessageResponse; favoriteId?: string | null }) {
     const isUser = message.role === "user"
     const sources = message.sources ?? []
 
@@ -152,6 +150,7 @@ function MessageBubble({ message }: { message: ChatMessageResponse }) {
                 {!isUser ? (
                     <div className="flex w-full flex-wrap items-start gap-2">
                         <CopyButton text={message.content} />
+                        <SaveFavoriteButton item={{ message_id: message.id }} favoriteId={favoriteId} />
                         {sources.length > 0 ? (
                             <details className="min-w-0 flex-1 rounded-md border border-border/60 bg-background/70 px-2 py-1">
                                 <summary className="cursor-pointer py-0.5 text-xs font-medium text-muted-foreground">
@@ -220,6 +219,7 @@ export default function ChatAgent() {
     const [isBootstrapping, setIsBootstrapping] = useState(true)
     const [chatError, setChatError] = useState<ChatError | null>(null)
     const [elapsedSeconds, setElapsedSeconds] = useState(0)
+    const saved = useSavedFavorites()
     const sendInFlightRef = useRef(false)
     const scrollAreaRef = useRef<HTMLDivElement>(null)
     const composerRef = useRef<HTMLTextAreaElement>(null)
@@ -387,7 +387,7 @@ export default function ChatAgent() {
         if (messages.length === 0 || isSending || isClearing) {
             return
         }
-        if (!window.confirm("Clear this conversation? StudyBuddy will also forget it.")) {
+        if (!window.confirm("Clear this conversation? StudyBuddy will also forget it. Answers you saved to Favorites are kept.")) {
             return
         }
 
@@ -502,7 +502,7 @@ export default function ChatAgent() {
                     ) : null}
 
                     {messages.map((message) => (
-                        <MessageBubble key={message.id} message={message} />
+                        <MessageBubble key={message.id} message={message} favoriteId={saved?.get(`chat:${message.id}`)} />
                     ))}
 
                     {isSending ? <ThinkingBubble elapsedSeconds={elapsedSeconds} /> : null}

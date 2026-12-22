@@ -246,6 +246,25 @@ export interface ChatSource {
     chunk_index?: number | null;
 }
 
+// `available` is false once the student's document is deleted; unset for other sources
+export type FavoriteSource = Partial<ChatSource> & { available?: boolean };
+
+export interface FavoriteSummary {
+    id: string;
+    workspace_id: string;
+    kind: "chat" | "passage";
+    // "chat:<message id>" or "passage:<doc id>:<chunk index>"
+    source_key: string;
+    question: string | null;
+    preview: string;
+    sources: FavoriteSource[];
+    created_at: string;
+}
+
+export interface Favorite extends FavoriteSummary {
+    text: string;
+}
+
 export interface ChatSessionCreateRequest {
     title?: string | null;
     message?: string | null;
