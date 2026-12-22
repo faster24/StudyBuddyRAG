@@ -20,6 +20,8 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 const ChatAgent = lazy(() => import("@/pages/ChatAgent.tsx"));
 const FlashcardPage = lazy(() => import("@/pages/Flashcard.tsx"));
 const QuizTake = lazy(() => import("@/pages/QuizTake.tsx"));
+const Notebook = lazy(() => import("@/pages/Notebook.tsx"));
+const NotebookPage = lazy(() => import("@/pages/NotebookPage.tsx"));
 const Review = lazy(() => import("@/pages/Review.tsx"));
 
 const withSuspense = (page: ReactNode) => (
@@ -41,6 +43,8 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
                         <Route path="/dashboard" element={<Dashboard/>}/>
                         <Route path="/generate-questions" element={<GenerateQuestion/>}/>
+                        <Route path="/notebook" element={withSuspense(<Notebook/>)}/>
+                        <Route path="/notebook/:pageId" element={withSuspense(<NotebookPage/>)}/>
                         <Route path="/review" element={withSuspense(<Review/>)}/>
                         <Route path="/plans" element={<ExamPlans/>}/>
                         <Route path="/flashcards" element={withSuspense(<FlashcardPage/>)}/>

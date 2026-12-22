@@ -43,7 +43,7 @@ function WorkspaceRow({ workspace }: { workspace: Workspace }) {
 
     const remove = () => {
         const typed = window.prompt(
-            `Permanently delete "${workspace.name}" and everything in it: its documents, chats, flashcards, quizzes and exam plans? This can't be undone.\n\nType the workspace name to confirm.`,
+            `Permanently delete "${workspace.name}" and everything in it: its documents, chats, flashcards, quizzes, exam plans and notebook pages? This can't be undone.\n\nType the workspace name to confirm.`,
         )
         if (typed === null) return
         if (typed.trim() !== workspace.name) {

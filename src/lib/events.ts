@@ -12,3 +12,6 @@ export const REVIEW_UPDATED_EVENT = "studybuddy:review-updated"
 
 // Fired when workspaces are created, renamed, archived or deleted, so the switcher refreshes its list
 export const WORKSPACES_UPDATED_EVENT = "studybuddy:workspaces-updated"
+
+// Fired when notebook pages are added, renamed, moved, trashed or restored, so the page tree refreshes
+export const NOTEBOOK_UPDATED_EVENT = "studybuddy:notebook-updated"

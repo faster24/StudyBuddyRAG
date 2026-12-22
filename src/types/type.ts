@@ -116,6 +116,25 @@ export interface Workspace {
     created_at: string;
 }
 
+export interface NotebookPageSummary {
+    id: string;
+    workspace_id: string;
+    parent_id: string | null;
+    title: string;
+    preview: string;
+    icon: string | null;
+    cover: string | null;
+    pinned: boolean;
+    version: number;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+}
+
+export interface NotebookPage extends NotebookPageSummary {
+    content: unknown;
+}
+
 export interface DocumentResponse {
     id: string;
     message: string;
