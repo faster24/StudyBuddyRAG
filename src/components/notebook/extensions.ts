@@ -1,46 +1,15 @@
-import { Extension, getSchema, InputRule, mergeAttributes, Node, type JSONContent } from "@tiptap/core"
-import { TaskItem, TaskList } from "@tiptap/extension-list"
-import { TableKit } from "@tiptap/extension-table"
+import { Extension, getSchema, type JSONContent } from "@tiptap/core"
 import { generateUniqueIds, UniqueID } from "@tiptap/extension-unique-id"
 import { Placeholder } from "@tiptap/extensions"
 import { ReactNodeViewRenderer, ReactRenderer } from "@tiptap/react"
-import StarterKit from "@tiptap/starter-kit"
 import { Suggestion } from "@tiptap/suggestion"
 
 import { currentBlock, moveBlock } from "./blockActions"
 import { searchInsertItems, type InsertItem } from "./insertItems"
 import MathView from "./MathView"
+import { blockMath, inlineMath, sourceNote, textExtensions } from "./nodes"
 import SlashMenu, { type SlashMenuHandle } from "./SlashMenu"
-
-// Own math nodes: @tiptap/extension-mathematics doesn't support the KaTeX version used here
-const mathNode = (name: string, inline: boolean) =>
-    Node.create({
-        name,
-        group: inline ? "inline" : "block",
-        inline,
-        atom: true,
-        addAttributes: () => ({
-            latex: {
-                default: "",
-                parseHTML: (element: HTMLElement) => element.getAttribute("data-latex") ?? "",
-                renderHTML: (attributes: Record<string, unknown>) => ({ "data-latex": attributes.latex }),
-            },
-        }),
-        parseHTML: () => [{ tag: `${inline ? "span" : "div"}[data-type="${name}"]` }],
-        renderHTML: ({ node, HTMLAttributes }) =>
-            [inline ? "span" : "div", mergeAttributes(HTMLAttributes, { "data-type": name }), String(node.attrs.latex)],
-        renderText: ({ node }) => (inline ? `$${node.attrs.latex}$` : `$$${node.attrs.latex}$$`),
-        addNodeView: () => ReactNodeViewRenderer(MathView),
-        addInputRules() {
-            // $x^2$ becomes a formula. No space just inside the signs, so "$5 and $10" stays text
-            return inline ? [new InputRule({
-                find: /\$([^\s$](?:[^$\n]*[^\s$])?)\$$/,
-                handler: ({ state, range, match }) => {
-                    state.tr.replaceWith(range.from, range.to, this.type.create({ latex: match[1] }))
-                },
-            })] : []
-        },
-    })
+import SourceNoteView from "./SourceNoteView"
 
 const SlashCommand = Extension.create({
     name: "slashCommand",
@@ -79,28 +48,16 @@ const SlashCommand = Extension.create({
     },
 })
 
-const HTTP_URL = /^https?:\/\//i
-
-// No image node: pasted images are dropped, because loading a remote image can leak data
 export const extensions = [
-    StarterKit.configure({
-        link: {
-            openOnClick: false,
-            defaultProtocol: "https",
-            isAllowedUri: (url, { defaultValidate }) => HTTP_URL.test(url) && defaultValidate(url),
-            HTMLAttributes: { rel: "noopener noreferrer", target: "_blank" },
-        },
-    }),
-    TaskList,
-    TaskItem.configure({ nested: true }),
-    TableKit,
-    mathNode("inlineMath", true),
-    mathNode("blockMath", false),
+    ...textExtensions,
+    inlineMath.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) }),
+    blockMath.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) }),
+    sourceNote.extend({ addNodeView: () => ReactNodeViewRenderer(SourceNoteView) }),
     Placeholder.configure({ placeholder: "Write, or type / for blocks" }),
     // Page AI will attach conversations to these ids
     UniqueID.configure({
         types: ["paragraph", "heading", "blockquote", "codeBlock", "bulletList", "orderedList", "taskList", "listItem",
-            "taskItem", "table", "horizontalRule", "blockMath"],
+            "taskItem", "table", "horizontalRule", "blockMath", "sourceNote"],
     }),
     SlashCommand,
 ]

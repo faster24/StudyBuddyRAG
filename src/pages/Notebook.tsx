@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { FileText, NotebookPen, Pin, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -16,6 +16,8 @@ import { NOTEBOOK_UPDATED_EVENT } from "@/lib/events"
 import { pageTitle } from "@/lib/pageTree"
 import NotebookService from "@/services/notebookService"
 import type { NotebookPageSummary } from "@/types/type.ts"
+
+const FavoritesList = lazy(() => import("@/components/notebook/FavoritesList"))
 
 const RECENT = 6
 
@@ -134,6 +136,7 @@ export default function Notebook() {
             <Tabs defaultValue="pages" className="space-y-6">
                 <TabsList>
                     <TabsTrigger value="pages">Pages</TabsTrigger>
+                    <TabsTrigger value="favorites">Favorites</TabsTrigger>
                     <TabsTrigger value="trash">Trash</TabsTrigger>
                 </TabsList>
                 <TabsContent value="pages" className="space-y-6">
@@ -169,6 +172,9 @@ export default function Notebook() {
                             )}
                         </>
                     )}
+                </TabsContent>
+                <TabsContent value="favorites">
+                    <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}><FavoritesList /></Suspense>
                 </TabsContent>
                 <TabsContent value="trash"><Trash /></TabsContent>
             </Tabs>

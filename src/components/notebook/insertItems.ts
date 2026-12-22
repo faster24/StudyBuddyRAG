@@ -1,6 +1,6 @@
 import type { ComponentType } from "react"
 import type { ChainedCommands } from "@tiptap/core"
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Table } from "lucide-react"
+import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Star, Table } from "lucide-react"
 
 export type InsertItem = {
     title: string
@@ -10,6 +10,9 @@ export type InsertItem = {
     // Offered in "Turn into" as well as when inserting
     turnInto?: boolean
 }
+
+// The editor's DOM fires this when "Favorite" is chosen; PageEditor opens the picker
+export const PICK_FAVORITE_EVENT = "notebook:pick-favorite"
 
 // One list for the slash menu, the Insert button and "Turn into"
 export const insertItems: InsertItem[] = [
@@ -25,6 +28,14 @@ export const insertItems: InsertItem[] = [
     { title: "Table", keywords: "grid rows columns", icon: Table, run: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }) },
     { title: "Formula", keywords: "math latex equation", icon: Sigma, run: (c) => c.insertContent({ type: "blockMath", attrs: { latex: "" } }) },
     { title: "Formula in text", keywords: "inline math latex equation", icon: Sigma, run: (c) => c.insertContent({ type: "inlineMath", attrs: { latex: "" } }) },
+    {
+        title: "Favorite", keywords: "saved answer passage source star", icon: Star,
+        run: (c) => c.command(({ editor, dispatch }) => {
+            // After this command finishes, so the picker opens on the page as it then is
+            if (dispatch) queueMicrotask(() => editor.view.dom.dispatchEvent(new Event(PICK_FAVORITE_EVENT)))
+            return true
+        }),
+    },
     { title: "Divider", keywords: "line rule separator", icon: Minus, run: (c) => c.setHorizontalRule() },
 ]
 
