@@ -121,6 +121,7 @@ export interface DocumentChunk {
     document_id: string;
     chunk_index: number;
     content: string;
+    page?: number | null;
     embedding?: number[] | null;
 }
 
@@ -154,6 +155,10 @@ export interface FlashcardCitation {
     chunk_id: string;
     doc_id?: string | null;
     quote?: string | null;
+    // Where a note citation came from; null/absent for the exam question bank
+    filename?: string | null;
+    page?: number | null;
+    chunk_index?: number | null;
 }
 
 export interface Flashcard {
@@ -205,6 +210,11 @@ export interface ChatSource {
     subject: string;
     topic_path: string[];
     content: string;
+    doc_id?: string | null;
+    // Where a note citation came from; null/absent for the exam question bank
+    filename?: string | null;
+    page?: number | null;
+    chunk_index?: number | null;
 }
 
 export interface ChatSessionCreateRequest {
@@ -253,6 +263,10 @@ export interface QuizCitation {
     chunk_id: string;
     doc_id?: string | null;
     quote?: string | null;
+    // Where a note citation came from; null/absent for the exam question bank
+    filename?: string | null;
+    page?: number | null;
+    chunk_index?: number | null;
 }
 
 export interface QuizOption {

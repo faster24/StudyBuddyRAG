@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
 import FlashcardService from "@/services/flashcardService"
 import type { Flashcard, FlashcardReviewResult } from "@/types/type.ts"
+import SourceLink from "@/components/SourceLink"
 
 export default function Review() {
     const [queue, setQueue] = useState<Flashcard[] | null>(null)
@@ -105,6 +106,13 @@ export default function Review() {
                                             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why</p>
                                             <Markdown className="text-sm text-muted-foreground">{card.explanation}</Markdown>
                                         </div>
+                                    ) : null}
+                                    {card.citations.some((c) => c.doc_id) ? (
+                                        <ul className="space-y-0.5 text-xs text-muted-foreground">
+                                            {card.citations.filter((c) => c.doc_id).map((c, i) => (
+                                                <li key={`${c.chunk_id}-${i}`}><SourceLink source={c} /></li>
+                                            ))}
+                                        </ul>
                                     ) : null}
                                 </section>
                                 <div className="grid grid-cols-2 gap-3">

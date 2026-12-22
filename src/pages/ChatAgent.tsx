@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import ChatService from "@/services/chatService"
 import type { ChatMessageCreateRequest, ChatMessageResponse, ChatSource } from "@/types/type.ts"
 import UsageLeft from "@/components/UsageLeft"
+import SourceLink from "@/components/SourceLink"
 
 const initialSessionTitle = "Study with AI"
 const initialMessageLimit = 50
@@ -160,7 +161,11 @@ function MessageBubble({ message }: { message: ChatMessageResponse }) {
                                         <li key={`${message.id}-source-${index}`} className="flex gap-2">
                                             <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                                             <div className="min-w-0 space-y-0.5">
-                                                <p className="font-medium text-foreground">{describeSource(source)}</p>
+                                                {source.doc_id ? (
+                                                    <SourceLink source={source} />
+                                                ) : (
+                                                    <p className="font-medium text-foreground">{describeSource(source)}</p>
+                                                )}
                                                 <p className="break-words">{source.content}</p>
                                             </div>
                                         </li>

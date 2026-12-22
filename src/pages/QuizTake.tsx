@@ -13,6 +13,7 @@ import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import QuizService from "@/services/quizService"
 import type { QuizAttemptResponse, QuizDetail, QuizOption } from "@/types/type.ts"
+import SourceLink from "@/components/SourceLink"
 
 const optionStateClass = (
     option: QuizOption,
@@ -196,10 +197,16 @@ export default function QuizTake() {
                                                     <p className="text-xs font-semibold uppercase tracking-wide text-primary">Explanation</p>
                                                     <Markdown>{questionResult.explanation}</Markdown>
                                                     {questionResult.citations.length > 0 ? (
-                                                        <p className="pt-1 text-xs text-muted-foreground">
-                                                            Based on{" "}
-                                                            {questionResult.citations.some((c) => c.doc_id) ? "your uploaded notes" : "the exam question bank"}
-                                                        </p>
+                                                        <div className="space-y-1 pt-1 text-xs text-muted-foreground">
+                                                            <p>Based on:</p>
+                                                            <ul className="space-y-0.5">
+                                                                {questionResult.citations.map((c, i) => (
+                                                                    <li key={`${c.chunk_id}-${i}`}>
+                                                                        {c.doc_id ? <SourceLink source={c} /> : "The exam question bank"}
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        </div>
                                                     ) : null}
                                                 </div>
                                             ) : null}

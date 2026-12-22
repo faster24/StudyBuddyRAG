@@ -43,7 +43,7 @@ const DocumentService = {
     },
 
     getById: async (documentId: string): Promise<DocumentResponse> => {
-        const {data} = await instance.get<DocumentResponse>(`/documents/${documentId}`);
+        const {data} = await instance.get<DocumentResponse>(`/documents/${documentId}`, {silent: true});
         return data;
     },
 
@@ -52,7 +52,7 @@ const DocumentService = {
     },
 
     getChunks: async (documentId: string): Promise<DocumentChunksResponse> => {
-        const {data} = await instance.get<DocumentChunksResponse>(`/documents/${documentId}/chunks`);
+        const {data} = await instance.get<DocumentChunksResponse>(`/documents/${documentId}/chunks`, {silent: true});
         return data;
     },
 

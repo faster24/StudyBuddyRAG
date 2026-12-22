@@ -16,6 +16,7 @@ import AuthService from "@/services/authService";
 import FlashcardService from "@/services/flashcardService";
 import type { Flashcard as FlashcardItem } from "@/types/type.ts";
 import UsageLeft from "@/components/UsageLeft"
+import SourceLink from "@/components/SourceLink"
 
 const initialFormState = {
     genre: "",
@@ -274,9 +275,11 @@ export default function FlashcardPage() {
                                                         <ul className="mt-2 space-y-2 text-xs text-muted-foreground">
                                                             {card.citations.map((citation, index) => (
                                                                 <li key={`${card.card_id}-${citation.chunk_id}-${index}`} className="space-y-0.5">
-                                                                    <p className="font-medium text-foreground">
-                                                                        {citation.doc_id ? "Your uploaded notes" : "Exam question bank"}
-                                                                    </p>
+                                                                    {citation.doc_id ? (
+                                                                        <SourceLink source={citation} />
+                                                                    ) : (
+                                                                        <p className="font-medium text-foreground">Exam question bank</p>
+                                                                    )}
                                                                     {citation.quote ? <p className="break-words italic">&ldquo;{citation.quote}&rdquo;</p> : null}
                                                                 </li>
                                                             ))}
