@@ -1,4 +1,4 @@
-import { FileText, Library, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
+import { FileText, FolderInput, Library, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
 import {
 	type ChangeEvent,
 	type DragEvent,
@@ -26,6 +26,16 @@ import { cn } from "@/lib/utils";
 import DocumentService from "@/services/documentService";
 import type { DocumentMetadata, DocumentStatus } from "@/types/type";
 import UsageLeft from "@/components/UsageLeft"
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { getWorkspaceId } from "@/lib/workspace";
+import WorkspaceService from "@/services/workspaceService";
+import type { Workspace } from "@/types/type";
 
 // Must match the backend's ALLOWED_FILE_TYPES (pdf, txt, md)
 const allowedExtensions = [".pdf", ".txt", ".md"];
@@ -80,7 +90,16 @@ export default function Documents() {
 	const [isListLoading, setIsListLoading] = useState(true);
 	const [listError, setListError] = useState<string | null>(null);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
+	const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
 	const fileInputRef = useRef<HTMLInputElement>(null);
+	// The page remounts on a workspace switch, so reading the current one at render is enough
+	const currentId = getWorkspaceId();
+	const current = workspaces.find((w) => w.id === currentId) ?? workspaces.find((w) => w.is_default);
+	const moveTargets = workspaces.filter((w) => !w.archived && w.id !== current?.id);
+
+	useEffect(() => {
+		WorkspaceService.list().then(setWorkspaces).catch(() => setWorkspaces([]));
+	}, []);
 
 	const fetchDocuments = useCallback(async () => {
 		setIsListLoading(true);
@@ -193,6 +212,16 @@ export default function Documents() {
 		}
 	};
 
+	const handleMove = async (document: DocumentMetadata, target: Workspace) => {
+		try {
+			await WorkspaceService.moveDocument(document.id, target.id);
+			setDocuments((items) => items.filter((item) => item.id !== document.id));
+			toast.success(`Moved "${document.filename}" to ${target.name}`);
+		} catch (error) {
+			toast.error(getErrorMessage(error, "Couldn't move that document."));
+		}
+	};
+
 	const readyCount = documents.filter((doc) => doc.status === "completed").length;
 
 	return (
@@ -207,6 +236,7 @@ export default function Documents() {
 				<CardHeader>
 					<CardTitle>Upload materials</CardTitle>
 					<CardDescription>
+						{current ? <>Files go into <span className="font-medium text-foreground">{current.name}</span>. </> : null}
 						{acceptedTypesLabel}, up to {maxFileSizeMb} MB. Scanned PDFs (images of text) can&apos;t be read yet.
 					</CardDescription>
 				</CardHeader>
@@ -337,7 +367,7 @@ export default function Documents() {
 					) : documents.length === 0 ? (
 						<div className="flex flex-col items-center gap-2 rounded-lg border border-dashed px-6 py-10 text-center">
 							<FileText className="size-8 text-muted-foreground" aria-hidden="true" />
-							<p className="font-medium">No files yet</p>
+							<p className="font-medium">{current ? `No files in ${current.name} yet` : "No files yet"}</p>
 							<p className="max-w-sm text-sm text-muted-foreground">
 								Upload class notes or practice questions, then ask the tutor about them or turn them into a quiz.
 							</p>
@@ -378,6 +408,29 @@ export default function Documents() {
 										>
 											{statusLabel[document.status]}
 										</span>
+										{moveTargets.length > 0 ? (
+											<DropdownMenu>
+												<DropdownMenuTrigger asChild>
+													<Button
+														type="button"
+														variant="ghost"
+														size="icon"
+														className="size-9 text-muted-foreground"
+														aria-label={`Move ${document.filename} to another workspace`}
+													>
+														<FolderInput className="size-4" />
+													</Button>
+												</DropdownMenuTrigger>
+												<DropdownMenuContent align="end">
+													<DropdownMenuLabel>Move to…</DropdownMenuLabel>
+													{moveTargets.map((target) => (
+														<DropdownMenuItem key={target.id} onSelect={() => void handleMove(document, target)}>
+															{target.name}
+														</DropdownMenuItem>
+													))}
+												</DropdownMenuContent>
+											</DropdownMenu>
+										) : null}
 										<Button
 											type="button"
 											variant="ghost"

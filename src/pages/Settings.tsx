@@ -3,6 +3,7 @@ import { Settings2 } from "lucide-react"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"
+import WorkspacesSettings from "@/components/WorkspacesSettings"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -128,6 +129,7 @@ export default function Settings() {
                 </CardContent>
             </Card>
 
+            <WorkspacesSettings />
         </main>
     )
 }
