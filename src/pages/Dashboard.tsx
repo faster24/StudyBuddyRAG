@@ -1,6 +1,6 @@
 import { type ComponentType, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Target } from "lucide-react"
+import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Repeat, Target } from "lucide-react"
 
 import PageHeader from "@/components/PageHeader"
 import { Badge } from "@/components/ui/badge"
@@ -20,6 +20,7 @@ type OverviewData = {
     documents: DocumentMetadata[] | null
     quizzes: QuizSummary[] | null
     flashcardTotal: number | null
+    dueTotal: number | null
 }
 
 const quickActionHrefs = ["/chat", "/generate-questions", "/flashcards", "/knowledge-base"]
@@ -67,7 +68,8 @@ export default function Dashboard() {
             DocumentService.list(),
             QuizService.list(),
             FlashcardService.list(1),
-        ]).then(([user, documents, quizzes, flashcards]) => {
+            FlashcardService.due(1),
+        ]).then(([user, documents, quizzes, flashcards, due]) => {
             if (!active) {
                 return
             }
@@ -76,6 +78,7 @@ export default function Dashboard() {
                 documents: valueOf(documents)?.documents ?? null,
                 quizzes: valueOf(quizzes)?.quizzes ?? null,
                 flashcardTotal: valueOf(flashcards)?.total ?? null,
+                dueTotal: valueOf(due)?.due_total ?? null,
             })
         })
         return () => {
@@ -106,6 +109,19 @@ export default function Dashboard() {
                 title={data ? `${greeting()}${name ? `, ${name}` : ""}` : "Overview"}
                 description="Pick up where you left off, or start something new."
             />
+
+            {data?.dueTotal ? (
+                <Link
+                    to="/review"
+                    className="flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                    <span className="flex items-center gap-3">
+                        <Repeat className="size-5 text-primary" aria-hidden="true" />
+                        <span className="font-medium">{data.dueTotal} {data.dueTotal === 1 ? "card" : "cards"} due for review today</span>
+                    </span>
+                    <span className="text-sm font-medium text-primary">Start review →</span>
+                </Link>
+            ) : null}
 
             <section aria-label="Your progress" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                 {data === null ? (

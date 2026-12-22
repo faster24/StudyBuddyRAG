@@ -18,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner.tsx";
 const ChatAgent = lazy(() => import("@/pages/ChatAgent.tsx"));
 const FlashcardPage = lazy(() => import("@/pages/Flashcard.tsx"));
 const QuizTake = lazy(() => import("@/pages/QuizTake.tsx"));
+const Review = lazy(() => import("@/pages/Review.tsx"));
 
 const withSuspense = (page: ReactNode) => (
     <Suspense fallback={<div className="flex justify-center py-12"><Spinner className="h-6 w-6"/></div>}>
@@ -38,6 +39,7 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/dashboard" replace/>}/>
                         <Route path="/dashboard" element={<Dashboard/>}/>
                         <Route path="/generate-questions" element={<GenerateQuestion/>}/>
+                        <Route path="/review" element={withSuspense(<Review/>)}/>
                         <Route path="/flashcards" element={withSuspense(<FlashcardPage/>)}/>
                         <Route path="/knowledge-base" element={<Documents/>}/>
                         <Route path="/chat" element={withSuspense(<ChatAgent/>)}/>

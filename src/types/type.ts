@@ -166,6 +166,22 @@ export interface Flashcard {
     concept_tags: string[];
     citations: FlashcardCitation[];
     created_at: string;
+    // Local day this card is next due for review; null for cards made before scheduling (due now)
+    due_day?: string | null;
+}
+
+export interface FlashcardDueResponse {
+    cards: Flashcard[];
+    due_total: number;
+}
+
+export type FlashcardReviewResult = "know" | "again";
+
+export interface FlashcardReviewResponse {
+    card_id: string;
+    result: FlashcardReviewResult;
+    review_count: number;
+    due_day: string;
 }
 
 export interface FlashcardGenerateRequest {

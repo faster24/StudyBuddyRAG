@@ -1,6 +1,9 @@
 import instance from "./instance";
-import { TIMEZONE, USAGE_UPDATED_EVENT } from "@/lib/events";
+import { REVIEW_UPDATED_EVENT, TIMEZONE, USAGE_UPDATED_EVENT } from "@/lib/events";
 import type {
+    FlashcardDueResponse,
+    FlashcardReviewResponse,
+    FlashcardReviewResult,
     FlashcardGenerateRequest,
     FlashcardGenerateResponse,
     FlashcardListResponse,
@@ -18,6 +21,19 @@ const FlashcardService = {
             params: limit !== undefined ? { limit } : undefined,
             silent: true,
         });
+        return data;
+    },
+
+    due: async (limit = 50): Promise<FlashcardDueResponse> => {
+        const { data } = await instance.get<FlashcardDueResponse>("/flashcards/due", { params: { limit }, silent: true });
+        return data;
+    },
+
+    review: async (cardId: string, result: FlashcardReviewResult): Promise<FlashcardReviewResponse> => {
+        const { data } = await instance.post<FlashcardReviewResponse>(
+            `/flashcards/${encodeURIComponent(cardId)}/review`, { result, tz: TIMEZONE }, { silent: true },
+        );
+        window.dispatchEvent(new Event(REVIEW_UPDATED_EVENT));
         return data;
     },
 };

@@ -6,3 +6,6 @@ export const USAGE_UPDATED_EVENT = "studybuddy:usage-updated"
 
 // The browser's IANA timezone. The backend stores it once, so daily limits follow the student's calendar day
 export const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+
+// Fired after a card is reviewed, so "due today" counts refresh
+export const REVIEW_UPDATED_EVENT = "studybuddy:review-updated"
