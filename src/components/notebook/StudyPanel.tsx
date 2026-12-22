@@ -58,14 +58,14 @@ export default function StudyPanel({ request, making, error, onMake }: StudyPane
             ) : (
                 <div className="space-y-2">
                     <Label htmlFor="study-topic">Topic</Label>
-                    <Input id="study-topic" value={topic} maxLength={quiz ? 200 : 100} placeholder="e.g. Acids and bases" onChange={(event) => setTopic(event.target.value)} />
+                    <Input id="study-topic" autoFocus value={topic} maxLength={quiz ? 200 : 100} placeholder="e.g. Acids and bases" onChange={(event) => setTopic(event.target.value)} />
                 </div>
             )}
             {quiz ? (
                 <>
                     <div className="space-y-2">
                         <Label htmlFor="study-count">Number of questions</Label>
-                        <Input id="study-count" type="number" className="w-24" min={MIN_QUESTIONS} max={MAX_QUESTIONS} value={Number.isNaN(count) ? "" : count} onChange={(event) => setCount(event.target.valueAsNumber)} />
+                        <Input id="study-count" type="number" autoFocus={Boolean(request.text)} className="w-24" min={MIN_QUESTIONS} max={MAX_QUESTIONS} value={Number.isNaN(count) ? "" : count} onChange={(event) => setCount(event.target.valueAsNumber)} />
                         {countOk ? null : <p className="text-xs text-destructive">Choose between {MIN_QUESTIONS} and {MAX_QUESTIONS} questions.</p>}
                     </div>
                     <Choice legend="Difficulty" options={difficulties} value={difficulty} onChange={setDifficulty} />

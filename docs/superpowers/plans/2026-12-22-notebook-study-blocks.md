@@ -110,7 +110,7 @@ Tests go in `tests/notebookAi.test.ts`.
 |---|---|---|
 | Remote image in a diagram | **fetched it** | not fetched |
 | Scripts, `javascript:` links, injected styles | blocked | blocked |
-| Downloaded for the first flowchart | 542 KB | 70 KB |
+| Downloaded for the first flowchart | not measured in the app | 189 KB, compressed (measured in our build) |
 | Burmese labels | not looked at | fit their boxes |
 
 - **Show the result as an image**, never as live SVG in the page: `<img src="data:image/svg+xml,…">`. An image can't run scripts, fetch anything or be clicked. This protects the finished drawing only: Mermaid itself still runs in the page, which is where 12.4.1 fetched the image. So V1 step 7 must watch the network, and be repeated at every Mermaid upgrade. Its size comes from the SVG's `viewBox`.
