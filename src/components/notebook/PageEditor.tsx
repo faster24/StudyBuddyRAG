@@ -53,6 +53,7 @@ export default function PageEditor({ content, editable, onChange }: PageEditorPr
     }
 
     const insert = (favorite: Favorite) => {
+        if (!picking) return // a second press while the panel slides away
         insertFavorite(editor, favorite)
         setPicking(false)
     }
