@@ -23,12 +23,14 @@ export type AiTarget = {
 export type Suggestion = { block_ids: string[]; original: string }
 
 const textOf = (doc: Node, from: number, to: number) =>
-    doc.textBetween(from, to, "\n", (leaf) => (leaf.attrs.latex ? `$${leaf.attrs.latex}$` : "")).trim()
+    doc.textBetween(from, to, "\n", (leaf) => (leaf.attrs.latex ? `$${leaf.attrs.latex}$` : String(leaf.attrs.code ?? ""))).trim()
 
 // Half of an emoji cut in two isn't valid text, and the server would refuse the request
 const whole = (text: string) => text.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g, "")
 
-const isEmpty = (node: Node) => !node.isAtom && !node.textContent.trim() && !node.content.size
+// A quiz or set of cards has no text on the page for AI to read
+const isEmpty = (node: Node) =>
+    ["quizBlock", "flashcardsBlock"].includes(node.type.name) || (!node.isAtom && !node.textContent.trim() && !node.content.size)
 
 /** The top-level blocks touched by the selection, or by the block at `pos`. Null if there's no content there. */
 export function aiTarget({ doc, selection }: EditorState, extensions: Extensions, pos?: number): AiTarget | null {

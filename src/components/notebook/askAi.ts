@@ -15,9 +15,10 @@ export const askAi = (editor: Editor, request: AiRequest) =>
 export const actionLabels: Record<AiAction, string> = {
     explain: "Explain", rewrite: "Rewrite", shorten: "Make shorter", example: "Give an example", translate: "Translate",
     quiz: "Quiz me", ask: "Ask about this", write: "Write with AI",
+    diagram: "Make a diagram", fix: "Fix diagram",
 }
 
-export const changesText = (action: AiAction) => ["rewrite", "shorten", "translate"].includes(action)
+export const changesText = (action: AiAction) => ["rewrite", "shorten", "translate", "fix"].includes(action)
 
 // These need something from the student before AI can be asked
 export const needsInput = (view: AiRequest["view"]) => ["ask", "write", "translate", "threads"].includes(view)

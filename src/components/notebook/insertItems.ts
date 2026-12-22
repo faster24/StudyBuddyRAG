@@ -1,8 +1,9 @@
 import type { ComponentType } from "react"
 import type { ChainedCommands, Editor } from "@tiptap/core"
-import { Code, Heading1, Heading2, Heading3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Sparkles, Star, Table } from "lucide-react"
+import { Code, Heading1, Heading2, Heading3, Layers3, List, ListChecks, ListOrdered, Minus, Pilcrow, Quote, Sigma, Sparkles, Star, Table, Workflow } from "lucide-react"
 
 import { askAi } from "./askAi"
+import { makeStudy, type StudyKind } from "./study"
 
 export type InsertItem = {
     title: string
@@ -15,6 +16,15 @@ export type InsertItem = {
 
 // The editor's DOM fires this when "Favorite" is chosen; PageEditor opens the picker
 export const PICK_FAVORITE_EVENT = "notebook:pick-favorite"
+
+// Asks for a topic; what's made goes where the cursor is now, however far it has moved by then
+const study = (kind: StudyKind) => (c: ChainedCommands) => c.command(({ editor, dispatch }) => {
+    if (dispatch) queueMicrotask(() => {
+        const { $from } = editor.state.selection
+        makeStudy(editor as Editor, { kind, text: "", belowId: ($from.depth ? $from.node(1) : $from.nodeAfter)?.attrs.id ?? null })
+    })
+    return true
+})
 
 // One list for the slash menu, the Insert button and "Turn into"
 export const insertItems: InsertItem[] = [
@@ -45,6 +55,9 @@ export const insertItems: InsertItem[] = [
             return true
         }),
     },
+    { title: "Quiz", keywords: "test questions multiple choice", icon: ListChecks, run: study("quiz") },
+    { title: "Flashcards", keywords: "cards review memorise", icon: Layers3, run: study("flashcards") },
+    { title: "Diagram", keywords: "mermaid flowchart mindmap chart", icon: Workflow, run: (c) => c.insertContent({ type: "diagram", attrs: { code: "" } }) },
     { title: "Divider", keywords: "line rule separator", icon: Minus, run: (c) => c.setHorizontalRule() },
 ]
 

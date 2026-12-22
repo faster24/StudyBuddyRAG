@@ -219,11 +219,13 @@ export interface FlashcardReviewResponse {
 }
 
 export interface FlashcardGenerateRequest {
-    user_id: string;
+    user_id?: string;
     topic?: string;
     goal?: string;
     genre: string;
     mode?: string;
+    // Notebook text the cards must be about
+    text?: string;
 }
 
 export interface FlashcardGenerateResponse {
@@ -265,7 +267,7 @@ export interface Favorite extends FavoriteSummary {
     text: string;
 }
 
-export type AiAction = "explain" | "rewrite" | "shorten" | "example" | "translate" | "quiz" | "ask" | "write";
+export type AiAction = "explain" | "rewrite" | "shorten" | "example" | "translate" | "quiz" | "ask" | "write" | "diagram" | "fix";
 
 // `label` is set for a saved chat answer, which has no document to open
 export type AiSource = Partial<Pick<ChatSource, "doc_id" | "filename" | "page" | "chunk_index">> & { label?: string; quote?: string };
@@ -290,6 +292,8 @@ export interface AiThreadSummary {
 }
 
 export interface AiThread extends AiThreadSummary {
+    // All of the text it's about; `about` is only its start
+    text: string;
     messages: AiMessage[];
 }
 
@@ -361,6 +365,8 @@ export interface QuizGenerateRequest {
     subject?: string | null;
     difficulty: QuizDifficulty;
     num_questions: number;
+    // Notebook text the questions must be about
+    text?: string;
 }
 
 export interface QuizSummary {

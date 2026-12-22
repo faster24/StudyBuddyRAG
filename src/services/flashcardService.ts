@@ -13,6 +13,19 @@ const FlashcardService = {
     generate: async (payload: FlashcardGenerateRequest): Promise<FlashcardGenerateResponse> => {
         const { data } = await instance.post<FlashcardGenerateResponse>("/flashcards/generate", { ...payload, tz: TIMEZONE }, { silent: true });
         window.dispatchEvent(new Event(USAGE_UPDATED_EVENT));
+        window.dispatchEvent(new Event(REVIEW_UPDATED_EVENT));
+        return data;
+    },
+
+    another: async (cardIds: string[]): Promise<FlashcardGenerateResponse> => {
+        const { data } = await instance.post<FlashcardGenerateResponse>("/flashcards/another", { card_ids: cardIds, tz: TIMEZONE }, { silent: true });
+        window.dispatchEvent(new Event(USAGE_UPDATED_EVENT));
+        window.dispatchEvent(new Event(REVIEW_UPDATED_EVENT));
+        return data;
+    },
+
+    set: async (cardIds: string[]): Promise<FlashcardGenerateResponse> => {
+        const { data } = await instance.get<FlashcardGenerateResponse>("/flashcards/set", { params: { ids: cardIds.join(",") }, silent: true });
         return data;
     },
 

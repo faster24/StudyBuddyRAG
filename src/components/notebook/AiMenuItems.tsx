@@ -1,20 +1,22 @@
 import type { Editor } from "@tiptap/core"
-import { FoldVertical, HelpCircle, Languages, Lightbulb, ListChecks, MessageCircleQuestion, MessagesSquare, PenLine } from "lucide-react"
+import { FoldVertical, HelpCircle, Languages, Layers3, Lightbulb, ListChecks, ListTodo, MessageCircleQuestion, MessagesSquare, PenLine, Workflow } from "lucide-react"
 
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu"
 import type { AiAction } from "@/types/type.ts"
 import { aiTarget, MAX_SELECTED } from "./aiTarget"
 import { actionLabels, askAi, changesText } from "./askAi"
 import { extensions } from "./extensions"
+import { makeStudyFrom } from "./study"
 
 const actions: { action: AiAction; icon: typeof PenLine }[] = [
     { action: "explain", icon: Lightbulb },
     { action: "example", icon: HelpCircle },
-    { action: "quiz", icon: ListChecks },
+    { action: "quiz", icon: ListTodo },
     { action: "ask", icon: MessageCircleQuestion },
     { action: "rewrite", icon: PenLine },
     { action: "shorten", icon: FoldVertical },
     { action: "translate", icon: Languages },
+    { action: "diagram", icon: Workflow },
 ]
 
 /** AI actions for the selection, or for the block at `getPos`. Rendered only while a menu is open. */
@@ -31,6 +33,8 @@ export default function AiMenuItems({ editor, getPos }: { editor: Editor; getPos
                     <Icon className="size-4" /> {actionLabels[action]}
                 </DropdownMenuItem>
             ))}
+            <DropdownMenuItem disabled={!usable} onSelect={() => target && makeStudyFrom(editor, "quiz", target)}><ListChecks className="size-4" /> Make a quiz</DropdownMenuItem>
+            <DropdownMenuItem disabled={!usable} onSelect={() => target && makeStudyFrom(editor, "flashcards", target)}><Layers3 className="size-4" /> Make flashcards</DropdownMenuItem>
             {reason ? <p className="max-w-56 px-2 py-1.5 text-xs text-muted-foreground">{reason}</p> : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => askAi(editor, { view: "threads", target: null })}><MessagesSquare className="size-4" /> Conversations</DropdownMenuItem>

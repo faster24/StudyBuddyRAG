@@ -5,9 +5,12 @@ import { ReactNodeViewRenderer, ReactRenderer } from "@tiptap/react"
 import { Suggestion } from "@tiptap/suggestion"
 
 import { currentBlock, moveBlock } from "./blockActions"
+import DiagramView from "./DiagramView"
+import FlashcardsBlockView from "./FlashcardsBlockView"
 import { searchInsertItems, type InsertItem } from "./insertItems"
 import MathView from "./MathView"
-import { blockMath, inlineMath, sourceNote, textExtensions } from "./nodes"
+import { blockMath, blockTypes, diagram, flashcardsBlock, inlineMath, quizBlock, sourceNote, textExtensions } from "./nodes"
+import QuizBlockView from "./QuizBlockView"
 import SlashMenu, { type SlashMenuHandle } from "./SlashMenu"
 import SourceNoteView from "./SourceNoteView"
 
@@ -48,17 +51,23 @@ const SlashCommand = Extension.create({
     },
 })
 
+// Keys and clicks on a block's own controls stay there. Left to the editor, Enter on a link would type into the page
+const ownControls = {
+    stopEvent: ({ event }: { event: Event }) =>
+        !/^(drag|drop)/.test(event.type) && Boolean((event.target as Element | null)?.closest?.("button, a, input, textarea")),
+}
+
 export const extensions = [
     ...textExtensions,
     inlineMath.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) }),
     blockMath.extend({ addNodeView: () => ReactNodeViewRenderer(MathView) }),
-    sourceNote.extend({ addNodeView: () => ReactNodeViewRenderer(SourceNoteView) }),
+    sourceNote.extend({ addNodeView: () => ReactNodeViewRenderer(SourceNoteView, ownControls) }),
+    quizBlock.extend({ addNodeView: () => ReactNodeViewRenderer(QuizBlockView, ownControls) }),
+    flashcardsBlock.extend({ addNodeView: () => ReactNodeViewRenderer(FlashcardsBlockView, ownControls) }),
+    diagram.extend({ addNodeView: () => ReactNodeViewRenderer(DiagramView, ownControls) }),
     Placeholder.configure({ placeholder: "Write, or type / for blocks" }),
     // Page AI will attach conversations to these ids
-    UniqueID.configure({
-        types: ["paragraph", "heading", "blockquote", "codeBlock", "bulletList", "orderedList", "taskList", "listItem",
-            "taskItem", "table", "horizontalRule", "blockMath", "sourceNote"],
-    }),
+    UniqueID.configure({ types: blockTypes }),
     SlashCommand,
 ]
 

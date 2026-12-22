@@ -5,11 +5,12 @@ import { UniqueID } from "@tiptap/extension-unique-id"
 import { EditorState, TextSelection } from "@tiptap/pm/state"
 
 import { aiTarget, applySuggestion, findBlocks } from "../src/components/notebook/aiTarget.ts"
-import { blockMath, inlineMath, sourceNote, textExtensions } from "../src/components/notebook/nodes.ts"
+import { blockMath, blockTypes, diagram, flashcardsBlock, inlineMath, quizBlock, readCardIds, sourceNote, textExtensions } from "../src/components/notebook/nodes.ts"
+import { isDue } from "../src/components/notebook/study.ts"
 import { blocksToMarkdown, canRewrite } from "../src/lib/blocksToMarkdown.ts"
+import { markdownToBlocks } from "../src/lib/markdownToBlocks.ts"
 
-const types = ["paragraph", "heading", "blockquote", "codeBlock", "bulletList", "orderedList", "taskList", "table", "horizontalRule", "blockMath", "sourceNote"]
-const extensions = [...textExtensions, inlineMath, blockMath, sourceNote, UniqueID.configure({ types })]
+const extensions = [...textExtensions, inlineMath, blockMath, sourceNote, quizBlock, flashcardsBlock, diagram, UniqueID.configure({ types: blockTypes })]
 const schema = getSchema(extensions)
 
 const t = (text: string, ...marks: (string | object)[]): JSONContent =>
@@ -48,6 +49,8 @@ test("ordinary content survives the trip to Markdown and back", () => {
         rule: [p(t("a")), { type: "horizontalRule" }, p(), p(t("b"))],
         lineBreak: [p(t("a"), { type: "hardBreak" }, t("b"))],
         spaces: [p(t("bold ", "bold"), t("x  y "))],
+        diagram: [p(t("a")), { type: "diagram", attrs: { code: 'flowchart TD\n  A["x $5"] --> B[y]\n\n  B --> C' } }, p(t("b"))],
+        diagramInList: [list("bulletList", li(p(t("a")), { type: "diagram", attrs: { code: "mindmap\n  root\n    b" } }))],
         burmese: [p(t("မြန်မာ "), t("စာ", "bold"), t("သား"))],
     }
     for (const [name, blocks] of Object.entries(cases)) assert.ok(canRewrite(blocks, extensions), name)
@@ -57,6 +60,8 @@ test("content Markdown would damage can't be rewritten", () => {
     const cases: Record<string, JSONContent[]> = {
         source: [p(t("a")), { type: "sourceNote", attrs: { sources: [{ label: "A.pdf" }] } }],
         merged: [list("table", row(cell("tableHeader", { colspan: 2 }, "h")), row(cell("tableCell", {}, "1"), cell("tableCell", {}, "2")))],
+        quiz: [p(t("a")), { type: "quizBlock", attrs: { quizId: "quiz_1" } }],
+        cards: [{ type: "flashcardsBlock", attrs: { cardIds: ["card_1"] } }],
         likeHeading: [p(t("# not a heading"))],
         likeList: [p(t("1. not a list"))],
         likeMath: [p(t("from $5 to $6$ odd"))],
@@ -89,6 +94,27 @@ test("one list item targets its list; a formula or the block menu works without 
     assert.equal(aiTarget(state, extensions, state.doc.child(0).nodeSize)!.selected, "$$\nx^2\n$$")
 })
 
+test("only a mermaid block becomes a diagram", () => {
+    const kinds = (text: string) => markdownToBlocks(text, extensions).map((b) => b.type)
+    assert.deepEqual(kinds("Here:\n\n```mermaid\nmindmap\n  root((A))\n```\n\nand\n\n```js\nx\n```"), ["paragraph", "diagram", "paragraph", "codeBlock"])
+    assert.deepEqual(kinds("```mermaidx\na\n```"), ["codeBlock"])
+})
+
+test("AI isn't asked about a quiz or cards alone, and reads a diagram as its text", () => {
+    const state = page(p(t("first")), { type: "quizBlock", attrs: { quizId: "quiz_1" } }, p(t("last")))
+    assert.equal(aiTarget(state, extensions, state.doc.child(0).nodeSize), null)
+    const over = aiTarget(select(state, "first", "last"), extensions)!
+    assert.deepEqual([over.blockIds.length, over.rewritable], [3, false])
+    const drawn = aiTarget(page({ type: "diagram", attrs: { code: "flowchart TD\n A --> B" } }), extensions, 0)!
+    assert.deepEqual([drawn.selected, drawn.focus, drawn.rewritable], ["```mermaid\nflowchart TD\n A --> B\n```", "", true])
+})
+
+test("card ids from pasted content are checked", () => {
+    assert.deepEqual(readCardIds(["a", 1, "", null, "b"]), ["a", "b"])
+    assert.deepEqual(readCardIds("a"), [])
+    assert.equal(readCardIds(Array(50).fill("a")).length, 12)
+})
+
 const suggestion = { block_ids: ["b1", "b2"], original: "one\n\n**two**" }
 const start = () => page(p(t("zero")), p(t("one")), p(t("two", "bold")), p(t("end")))
 
@@ -110,4 +136,9 @@ test("a suggestion is refused once its text was edited, formatted, moved or dele
     refused((s) => s.apply(s.tr.insert(block("b2").from, schema.nodes.paragraph.create({ id: "new" }))))
     refused((s) => s.apply(s.tr.delete(block("b2").from, block("b2").to).insert(0, block("b2").nodes[0])))
     assert.ok(applySuggestion(state, suggestion, "x", extensions))
+})
+
+test("a card can be rated on its day or after, by the student's own calendar", () => {
+    const evening = new Date(2026, 11, 22, 23, 30)
+    assert.deepEqual([null, undefined, "2026-12-21", "2026-12-22", "2026-12-23"].map((day) => isDue(day, evening)), [true, true, true, true, false])
 })

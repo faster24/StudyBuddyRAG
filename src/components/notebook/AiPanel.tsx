@@ -2,10 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
 import type { Editor, JSONContent } from "@tiptap/core"
 import { closeHistory } from "@tiptap/pm/history"
-import { ArrowLeft, Check, FilePlus2, MessageCircle, Plus, RefreshCw, Send, Trash2, X } from "lucide-react"
+import { ArrowLeft, Check, FilePlus2, ListChecks, MessageCircle, Plus, RefreshCw, Send, Trash2, X } from "lucide-react"
 import { toast } from "sonner"
 
-import Markdown from "@/components/Markdown"
 import SourceLink from "@/components/SourceLink"
 import UsageLeft from "@/components/UsageLeft"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -22,11 +21,13 @@ import { sourceLabel } from "@/lib/sources"
 import NotebookAiService, { type FollowUp, type StartThread } from "@/services/notebookAiService"
 import NotebookService from "@/services/notebookService"
 import type { AiAction, AiMessage, AiSource, AiThread, AiThreadSummary } from "@/types/type.ts"
+import AiText from "./AiText"
 import { applySuggestion, findBlocks } from "./aiTarget"
 import { actionLabels, needsInput, startBody, type AiRequest } from "./askAi"
 import { extensions } from "./extensions"
 import FavoritesList from "./FavoritesList"
 import { insertBlocks, sourceNoteBlock } from "./insertBlocks"
+import { makeStudy } from "./study"
 
 const MAX_FAVORITES = 5
 const LANGUAGE_KEY = "notebook_language"
@@ -136,8 +137,8 @@ function Message({ message, editor, waiting, onAccept, onDismiss, onDiscuss, onA
         const fresh = open && applySuggestion(editor.state, suggestion, message.content, extensions) !== null
         return (
             <li className="space-y-3 rounded-xl border p-3 text-sm">
-                <section aria-label="Current text" className="rounded-md bg-muted/60 p-2 text-muted-foreground"><p className="mb-1 text-xs font-medium">Before</p><Markdown>{suggestion.original}</Markdown></section>
-                <section aria-label="Suggested text" className="rounded-md border border-primary/40 p-2"><p className="mb-1 text-xs font-medium">After</p><Markdown>{message.content}</Markdown></section>
+                <section aria-label="Current text" className="rounded-md bg-muted/60 p-2 text-muted-foreground"><p className="mb-1 text-xs font-medium">Before</p><AiText>{suggestion.original}</AiText></section>
+                <section aria-label="Suggested text" className="rounded-md border border-primary/40 p-2"><p className="mb-1 text-xs font-medium">After</p><AiText>{message.content}</AiText></section>
                 {!open ? <p className="text-xs text-muted-foreground">{suggestion.status === "accepted" ? "Accepted" : "Dismissed"}</p> : (
                     <>
                         {fresh ? null : (
@@ -158,7 +159,7 @@ function Message({ message, editor, waiting, onAccept, onDismiss, onDiscuss, onA
     }
     return (
         <li className="space-y-2 rounded-xl border p-3 text-sm">
-            <Markdown>{message.content}</Markdown>
+            <AiText>{message.content}</AiText>
             {message.sources.length ? (
                 <ul aria-label="Sources" className="space-y-1 border-t pt-2 text-xs text-muted-foreground">
                     {message.sources.map((source, i) => <li key={i}><SourceLink source={source} label={aiSourceLabel(source, i)} /></li>)}
@@ -310,6 +311,9 @@ export default function AiPanel({ editor, pageId, canAddSubpage, request, pendin
                             <Textarea ref={input} rows={2} value={draft} maxLength={4000} aria-label="Message" placeholder={thread.action === "quiz" ? "Your answers, or a question" : "Ask a follow-up"} onChange={(e) => setDraft(e.target.value)} />
                             <div className="flex flex-wrap gap-2">
                                 <Button type="submit" size="sm" disabled={!draft.trim() || waiting}><Send className="size-4" /> Send</Button>
+                                {thread.action === "quiz" ? (
+                                    <Button type="button" size="sm" variant="outline" onClick={() => { onClose(); makeStudy(editor, { kind: "quiz", text: thread.text, belowId: thread.block_id }) }}><ListChecks className="size-4" /> Make a quiz</Button>
+                                ) : null}
                                 {suggestAgain ? <Button type="button" size="sm" variant="outline" disabled={waiting} onClick={suggestAgain}><RefreshCw className="size-4" /> New suggestion</Button> : null}
                             </div>
                         </form>

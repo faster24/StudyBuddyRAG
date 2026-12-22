@@ -37,3 +37,6 @@
   height: 0;
   pointer-events: none;
 }
+
+/* Quizzes, cards and diagrams bring their own styles, not the ones for writing */
+.notebook-content [data-study] :is(h1, h2, h3, ul, ol, li, a, code, pre, blockquote, hr, table, th, td) { all: revert-layer; }

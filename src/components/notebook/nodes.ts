@@ -92,6 +92,87 @@ export const sourceNote = Node.create({
     renderText: ({ node }) => `Source: ${readSources(node.attrs.sources).map((s) => s.label).join("; ") || "saved chat answer"}`,
 })
 
+const MAX_CARDS = 12
+
+/** Only text ids, and no more than one request may ask for: this can come from pasted HTML. */
+export const readCardIds = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && id !== "").slice(0, MAX_CARDS) : []
+
+const parseCardIds = (json: string | null): string[] => {
+    try {
+        return readCardIds(JSON.parse(json ?? "[]"))
+    } catch {
+        return []
+    }
+}
+
+// Quizzes and cards stay ordinary ones, with their scores and reviews; the page only points at them.
+// Neither has a Markdown form, so AI can't rewrite the text around one and lose it
+export const quizBlock = Node.create({
+    name: "quizBlock",
+    group: "block",
+    atom: true,
+    addAttributes: () => ({
+        quizId: {
+            default: "",
+            parseHTML: (element: HTMLElement) => element.getAttribute("data-quiz-id") ?? "",
+            renderHTML: (attributes: Record<string, unknown>) => ({ "data-quiz-id": attributes.quizId }),
+        },
+    }),
+    parseHTML: () => [{ tag: 'div[data-type="quizBlock"]' }],
+    renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "quizBlock" })],
+})
+
+export const flashcardsBlock = Node.create({
+    name: "flashcardsBlock",
+    group: "block",
+    atom: true,
+    addAttributes: () => ({
+        cardIds: {
+            default: [],
+            parseHTML: (element: HTMLElement) => parseCardIds(element.getAttribute("data-card-ids")),
+            renderHTML: (attributes: Record<string, unknown>) => ({ "data-card-ids": JSON.stringify(attributes.cardIds) }),
+        },
+    }),
+    parseHTML: () => [{ tag: 'div[data-type="flashcardsBlock"]' }],
+    renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "flashcardsBlock" })],
+})
+
+const DIAGRAM_FENCE = /^```mermaid[ \t]*\n([\s\S]*?)\n?```[ \t]*(?:\n|$)/
+
+// A Mermaid diagram, kept as its text. In Markdown it's a ```mermaid block, which is how AI writes and changes one
+export const diagram = Node.create({
+    name: "diagram",
+    group: "block",
+    atom: true,
+    addAttributes: () => ({
+        code: {
+            default: "",
+            parseHTML: (element: HTMLElement) => element.getAttribute("data-code") ?? "",
+            renderHTML: (attributes: Record<string, unknown>) => ({ "data-code": attributes.code }),
+        },
+    }),
+    parseHTML: () => [{ tag: 'div[data-type="diagram"]' }],
+    renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "diagram" })],
+    renderText: ({ node }) => String(node.attrs.code),
+    markdownTokenName: "diagram",
+    markdownTokenizer: {
+        name: "diagram",
+        level: "block",
+        start: (text: string) => text.indexOf("```mermaid"),
+        tokenize: (text: string) => {
+            const match = DIAGRAM_FENCE.exec(text)
+            return match ? { type: "diagram", raw: match[0], code: match[1] } : undefined
+        },
+    },
+    parseMarkdown: (token) => ({ type: "diagram", attrs: { code: token.code as string } }),
+    renderMarkdown: (node) => "```mermaid\n" + node.attrs?.code + "\n```",
+})
+
+// Every kind of block that gets a stable id
+export const blockTypes = ["paragraph", "heading", "blockquote", "codeBlock", "bulletList", "orderedList", "taskList", "listItem",
+    "taskItem", "table", "horizontalRule", "blockMath", "sourceNote", "quizBlock", "flashcardsBlock", "diagram"]
+
 // No image node: pasted images are dropped, because loading a remote image can leak data
 export const textExtensions = [
     StarterKit.configure({

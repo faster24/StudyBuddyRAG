@@ -1,27 +1,36 @@
-import { lazy, Suspense, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import DragHandle from "@tiptap/extension-drag-handle-react"
 import type { JSONContent } from "@tiptap/core"
 import { EditorContent, useEditor } from "@tiptap/react"
 import { GripVertical } from "lucide-react"
+import { toast } from "sonner"
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getErrorMessage } from "@/lib/errors"
+import FlashcardService from "@/services/flashcardService"
 import NotebookAiService from "@/services/notebookAiService"
+import QuizService from "@/services/quizService"
 import type { AiThread, Favorite } from "@/types/type.ts"
 import { ASK_AI_EVENT, needsInput, startBody, type AiRequest } from "./askAi"
 import BlockMenuItems from "./BlockMenuItems"
 import EditorToolbar from "./EditorToolbar"
 import { extensions } from "./extensions"
+import { insertBlocks } from "./insertBlocks"
 import { insertFavorite } from "./insertFavorite"
 import { PICK_FAVORITE_EVENT } from "./insertItems"
+import { MAKE_STUDY_EVENT, type StudyRequest } from "./study"
+import type { StudyOptions } from "./StudyPanel"
 import "./editor.css"
 
 const AiPanel = lazy(() => import("./AiPanel"))
 const FavoritesList = lazy(() => import("./FavoritesList"))
+const StudyPanel = lazy(() => import("./StudyPanel"))
 
 type PageEditorProps = {
-    pageId: string; canAddSubpage: boolean; content: JSONContent; editable: boolean; onChange: (content: JSONContent) => void
+    pageId: string; title: string; canAddSubpage: boolean; content: JSONContent; editable: boolean; onChange: (content: JSONContent) => void
 }
 
 // The menu that opened a panel takes focus back as it closes, which would leave it on the panel's Close button
@@ -32,11 +41,17 @@ const focusField = (event: Event) => {
     field.focus()
 }
 
-export default function PageEditor({ pageId, canAddSubpage, content, editable, onChange }: PageEditorProps) {
+export default function PageEditor({ pageId, title, canAddSubpage, content, editable, onChange }: PageEditorProps) {
+    const navigate = useNavigate()
     const [menuOpen, setMenuOpen] = useState(false)
     const [picking, setPicking] = useState(false)
     const [ai, setAi] = useState<{ key: number; request: AiRequest; pending: Promise<AiThread> | null } | null>(null)
     const [aiOpen, setAiOpen] = useState(false)
+    const [study, setStudy] = useState<{ key: number; request: StudyRequest } | null>(null)
+    const [studyOpen, setStudyOpen] = useState(false)
+    const [making, setMaking] = useState(false)
+    const [studyError, setStudyError] = useState<string | null>(null)
+    const busy = useRef(false)
     const hovered = useRef(-1)
     const editor = useEditor({
         extensions,
@@ -48,6 +63,17 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
             handleDOMEvents: {
                 [PICK_FAVORITE_EVENT]: () => {
                     setPicking(true)
+                    return true
+                },
+                [MAKE_STUDY_EVENT]: (_view: unknown, event: Event) => {
+                    if (busy.current) {
+                        toast.info("Still making the last one. Try again when it's done.")
+                        return true
+                    }
+                    const request = (event as CustomEvent<StudyRequest>).detail
+                    setStudy((last) => ({ key: (last?.key ?? 0) + 1, request }))
+                    setStudyError(null)
+                    setStudyOpen(true)
                     return true
                 },
                 [ASK_AI_EVENT]: (_view: unknown, event: Event) => {
@@ -70,6 +96,15 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
         },
     })
 
+    // Whether the panel is there to show an error by the time one arrives
+    const studyShown = useRef(false)
+    useEffect(() => {
+        studyShown.current = studyOpen
+        return () => {
+            studyShown.current = false
+        }
+    }, [studyOpen])
+
     const toggleMenu = (open: boolean) => {
         setMenuOpen(open)
         // Hold the handle still while its menu is open
@@ -80,6 +115,37 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
         if (!picking) return // a second press while the panel slides away
         insertFavorite(editor, favorite)
         setPicking(false)
+    }
+
+    const make = async ({ kind, text, belowId }: StudyRequest, { topic, count, difficulty, mode }: StudyOptions) => {
+        if (busy.current) return // a second press would use up another of today's few
+        const quiz = kind === "quiz"
+        // By character, so an emoji at the end isn't cut in half
+        const about = [...(topic || title.trim() || text.split("\n")[0])].slice(0, quiz ? 200 : 100).join("")
+        try {
+            busy.current = true
+            setMaking(true)
+            setStudyError(null)
+            const block = quiz
+                ? { type: "quizBlock", attrs: { quizId: (await QuizService.generate({ topic: about, difficulty, num_questions: count, text })).id } }
+                : { type: "flashcardsBlock", attrs: { cardIds: (await FlashcardService.generate({ genre: about, mode, text })).cards.map((c) => c.card_id) } }
+            if (editor.isDestroyed) {
+                toast.success(quiz ? "Your quiz is ready in My Quizzes" : "Your flashcards are ready in Review", {
+                    description: "The page was closed before they could be added.", action: { label: "Open", onClick: () => void navigate(quiz ? "/my-quizzes" : "/review") },
+                })
+                return
+            }
+            insertBlocks(editor, [block], belowId)
+            setStudyOpen(false)
+            toast.success(quiz ? "Quiz added to the page" : "Flashcards added to the page")
+        } catch (err) {
+            const message = getErrorMessage(err, quiz ? "The quiz couldn't be made. Please try again." : "The flashcards couldn't be made. Please try again.")
+            setStudyError(message)
+            if (!studyShown.current) toast.error(message)
+        } finally {
+            busy.current = false
+            setMaking(false)
+        }
     }
 
     return (
@@ -118,6 +184,15 @@ export default function PageEditor({ pageId, canAddSubpage, content, editable, o
                     <SheetHeader className="mb-4"><SheetTitle>AI</SheetTitle></SheetHeader>
                     <Suspense fallback={<Skeleton className="h-40 w-full" />}>
                         {ai ? <AiPanel key={ai.key} editor={editor} pageId={pageId} canAddSubpage={canAddSubpage} request={ai.request} pending={ai.pending} onClose={() => setAiOpen(false)} /> : null}
+                    </Suspense>
+                </SheetContent>
+            </Sheet>
+            <Sheet open={studyOpen} onOpenChange={setStudyOpen}>
+                <SheetContent className="w-full overflow-y-auto sm:max-w-md" aria-describedby={undefined}
+                    onOpenAutoFocus={focusField} onCloseAutoFocus={(event) => { event.preventDefault(); editor.view.focus() }}>
+                    <SheetHeader className="mb-4"><SheetTitle>{study?.request.kind === "flashcards" ? "Make flashcards" : "Make a quiz"}</SheetTitle></SheetHeader>
+                    <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+                        {study ? <StudyPanel key={study.key} request={study.request} making={making} error={studyError} onMake={(options) => void make(study.request, options)} /> : null}
                     </Suspense>
                 </SheetContent>
             </Sheet>

@@ -16,6 +16,12 @@ const QuizService = {
         return data;
     },
 
+    another: async (quizId: string): Promise<QuizDetail> => {
+        const { data } = await instance.post<QuizDetail>("/quizzes/" + encodeURIComponent(quizId) + "/another", { tz: TIMEZONE }, { silent: true });
+        window.dispatchEvent(new Event(USAGE_UPDATED_EVENT));
+        return data;
+    },
+
     list: async (limit?: number): Promise<QuizListResponse> => {
         const { data } = await instance.get<QuizListResponse>("/quizzes", {
             params: limit !== undefined ? { limit } : undefined,
@@ -25,7 +31,7 @@ const QuizService = {
     },
 
     get: async (quizId: string): Promise<QuizDetail> => {
-        const { data } = await instance.get<QuizDetail>(`/quizzes/${quizId}`, { silent: true });
+        const { data } = await instance.get<QuizDetail>(`/quizzes/${encodeURIComponent(quizId)}`, { silent: true });
         return data;
     },
 

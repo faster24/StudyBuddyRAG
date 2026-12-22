@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { CheckCircle2, Repeat } from "lucide-react"
 
+import FlashcardAnswer from "@/components/FlashcardAnswer"
 import Markdown from "@/components/Markdown"
 import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -12,7 +13,6 @@ import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
 import FlashcardService from "@/services/flashcardService"
 import type { Flashcard, FlashcardReviewResult } from "@/types/type.ts"
-import SourceLink from "@/components/SourceLink"
 
 export default function Review() {
     const [queue, setQueue] = useState<Flashcard[] | null>(null)
@@ -96,25 +96,7 @@ export default function Review() {
 
                         {revealed ? (
                             <>
-                                <section className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Answer</p>
-                                        <Markdown className="text-sm font-medium">{card.answer}</Markdown>
-                                    </div>
-                                    {card.explanation ? (
-                                        <div className="space-y-1">
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why</p>
-                                            <Markdown className="text-sm text-muted-foreground">{card.explanation}</Markdown>
-                                        </div>
-                                    ) : null}
-                                    {card.citations.some((c) => c.doc_id) ? (
-                                        <ul className="space-y-0.5 text-xs text-muted-foreground">
-                                            {card.citations.filter((c) => c.doc_id).map((c, i) => (
-                                                <li key={`${c.chunk_id}-${i}`}><SourceLink source={c} /></li>
-                                            ))}
-                                        </ul>
-                                    ) : null}
-                                </section>
+                                <FlashcardAnswer card={card} />
                                 <div className="grid grid-cols-2 gap-3">
                                     <Button type="button" variant="outline" disabled={isRating} onClick={() => void rate("again")}>
                                         Again
