@@ -11,6 +11,7 @@ import Documents from "@/pages/Documents.tsx";
 import MyQuizzes from "./pages/MyQuizzes";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
+import ExamPlans from "./pages/ExamPlans";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 
@@ -40,6 +41,7 @@ export default function App() {
                         <Route path="/dashboard" element={<Dashboard/>}/>
                         <Route path="/generate-questions" element={<GenerateQuestion/>}/>
                         <Route path="/review" element={withSuspense(<Review/>)}/>
+                        <Route path="/plans" element={<ExamPlans/>}/>
                         <Route path="/flashcards" element={withSuspense(<FlashcardPage/>)}/>
                         <Route path="/knowledge-base" element={<Documents/>}/>
                         <Route path="/chat" element={withSuspense(<ChatAgent/>)}/>

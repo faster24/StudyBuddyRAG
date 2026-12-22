@@ -362,3 +362,27 @@ export interface AdminUserRow {
     uploads: number;
     spend: number;
 }
+
+// --- Exam plans ---
+
+export interface ExamPlan {
+    id: string;
+    name: string;
+    exam_date: string;
+    doc_ids: string[];
+    total_sections: number;
+    covered_sections: number;
+    days_left: number;
+    todays_share: number;
+    behind: boolean;
+    done_today: boolean;
+    finished: boolean;
+    exam_passed: boolean;
+    due_today: number;
+}
+
+export interface ExamPlanCreateRequest {
+    name: string;
+    exam_date: string;
+    doc_ids: string[];
+}
