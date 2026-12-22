@@ -27,13 +27,14 @@ const VIEWS = { month: "dayGridMonth", week: "timeGridWeek", day: "timeGridDay",
 const LAYERS = { exams: "Exams", due: "Due reviews", past: "Past study" }
 const HIDDEN_KEY = "calendar_hidden"
 const HOUR = 3_600_000
+const CLOCK = { hour: "numeric", minute: "2-digit" } as const
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 function layerEvents(layers: CalendarLayers, isShown: (key: string) => boolean): EventInput[] {
     const item = (key: string, day: string, title: string, link: string | null): EventInput => ({
         id: `layer:${key}:${day}`, title, start: day, allDay: true, editable: false, interactive: link !== null,
-        classNames: ["cal-layer", ...(link ? [] : ["cal-plain"])], extendedProps: { link },
+        classNames: ["cal-layer", ...(link ? [] : ["cal-plain"])], extendedProps: { link, rank: key.startsWith("exam") ? 0 : 2 },
     })
     return [
         ...(isShown("exams") ? layers.exams.map((e, i) => item(`exam${i}`, e.day, `Exam: ${e.name}`, "/plans")) : []),
@@ -101,7 +102,7 @@ export default function Calendar() {
             ...events.filter((e) => isShown(e.calendar_id)).map((e) => ({
                 id: `${e.id}:${e.day}`, title: e.title, start: e.starts_at, end: e.ends_at, allDay: e.all_day,
                 classNames: [`cal-${byId.get(e.calendar_id)?.color ?? "slate"}`],
-                extendedProps: { event: e, calendar: byId.get(e.calendar_id)?.name },
+                extendedProps: { rank: 1, event: e, calendar: byId.get(e.calendar_id)?.name },
             })),
             ...(layers ? layerEvents(layers, isShown) : []),
         ]
@@ -187,8 +188,12 @@ export default function Calendar() {
                         buttonText={{ today: "Today", month: "Month", week: "Week", day: "Day", list: "Agenda" }}
                         locale={navigator.language}
                         firstDay={1} // "every 2 weeks" counts whole weeks from Monday
-                        height="auto"
-                        dayMaxEvents={4}
+                        height="max(75vh, 32rem)" // fixed, so the hours can open at 7:00
+                        eventTimeFormat={CLOCK}
+                        slotLabelFormat={CLOCK}
+                        allDayText="All day"
+                        dayMaxEvents
+                        eventOrder="rank,start,-duration,allDay,title" // a full day folds its last items away, never an exam
                         scrollTime="07:00:00"
                         nowIndicator
                         navLinks
@@ -203,7 +208,7 @@ export default function Calendar() {
                         eventDrop={(arg) => void onMoved(arg)}
                         eventResize={(arg) => void onMoved(arg)}
                         eventContent={({ event, timeText, view }) => (
-                            <span className="cal-title">
+                            <span className="cal-title" title={event.title}>
                                 {timeText && !view.type.startsWith("list") ? <span className="text-muted-foreground">{timeText} </span> : null}
                                 {event.title}
                                 {event.extendedProps.calendar ? <span className="sr-only">, {event.extendedProps.calendar as string}</span> : null}

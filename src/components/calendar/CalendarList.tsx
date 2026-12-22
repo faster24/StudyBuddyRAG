@@ -38,7 +38,7 @@ function CalendarForm({ calendar, onDone }: { calendar: StudentCalendar | null; 
             <fieldset className="flex flex-wrap gap-2">
                 <legend className="sr-only">Colour</legend>
                 {COLORS.map((c) => (
-                    <label key={c} className={cn("cal-dot size-6 cursor-pointer rounded-full ring-offset-2 ring-offset-card has-checked:ring-2 has-checked:ring-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring", `cal-${c}`)}>
+                    <label key={c} className={cn("cal-dot relative size-6 cursor-pointer rounded-full ring-offset-2 ring-offset-card has-checked:ring-2 has-checked:ring-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring", `cal-${c}`)}>
                         <input type="radio" name="calendar-color" className="sr-only" aria-label={c} checked={color === c} onChange={() => setColor(c)} />
                     </label>
                 ))}

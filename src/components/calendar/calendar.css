@@ -51,4 +51,5 @@
 .study-calendar .fc-daygrid-event.cal-layer,
 .study-calendar .fc-timegrid-event.cal-layer { background: transparent; border: 1px dashed var(--cal); }
 .study-calendar .cal-plain { cursor: default; }
-.study-calendar .fc-daygrid-event .cal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.study-calendar .fc-daygrid-event .fc-event-main { min-width: 0; }
+.study-calendar .fc-daygrid-event .cal-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
