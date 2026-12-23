@@ -28,3 +28,7 @@ dist-ssr
 
 # Backend lives in its own repository
 nerd-RAG-backend/
+
+# Google OAuth client (holds a secret)
+google_client.json
+client_secret_*.json
