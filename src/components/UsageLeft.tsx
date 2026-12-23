@@ -10,6 +10,8 @@ const NOUNS: Record<UsageTask, [string, string]> = {
     flashcards: ["flashcard set", "flashcard sets"],
     quizzes: ["quiz", "quizzes"],
     notebook: ["AI request", "AI requests"],
+    mail: ["mail request", "mail requests"],
+    mail_check: ["mail check", "mail checks"],
     upload: ["upload", "uploads"],
 }
 

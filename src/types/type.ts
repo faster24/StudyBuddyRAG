@@ -418,7 +418,7 @@ export interface QuizAttemptResponse {
 
 // --- Usage ---
 
-export type UsageTask = "chat" | "flashcards" | "quizzes" | "notebook" | "upload";
+export type UsageTask = "chat" | "flashcards" | "quizzes" | "notebook" | "mail" | "mail_check" | "upload";
 
 export type UsageToday = { unlimited: boolean } & Record<UsageTask, { used: number; limit: number }>;
 
@@ -544,4 +544,59 @@ export interface EventReminder {
     all_day: boolean;
     starts_at: string;
     day: string;
+}
+
+// --- Integrations and mail ---
+
+export interface IntegrationPermissions {
+    find_events: boolean;
+    organise: boolean;
+    send: boolean;
+}
+
+export interface Integration {
+    provider: "gmail";
+    // False when this server has no Google settings
+    available: boolean;
+    status: "disconnected" | "connected" | "reconnect";
+    address: string | null;
+    permissions: IntegrationPermissions;
+    // Whether Google has allowed changing mail
+    can_organise: boolean;
+}
+
+export interface MailFinding {
+    id: string;
+    title: string;
+    kind: "exam" | "deadline" | "class" | "event";
+    // The mail moves or cancels something
+    change: boolean;
+    day: string;
+    start: string | null;
+    end: string | null;
+    location: string;
+    quote: string;
+    sender: string;
+    subject: string;
+    in_calendar: boolean;
+    in_knowledge_base: boolean;
+}
+
+export interface MailAction {
+    id: string;
+    kind: "archive" | "mark_read" | "mark_unread" | "label" | "reply" | "new_mail";
+    status: "done" | "undoing" | "undone" | "pending" | "sending" | "sent" | "drafted" | "discarded" | "unknown";
+    count: number | null;
+    label: string | null;
+    to: string | null;
+    subject: string | null;
+    body: string | null;
+    created_at: string;
+}
+
+export interface MailAnswer {
+    answer: string;
+    looked_at: number;
+    actions: MailAction[];
+    notes: string[];
 }

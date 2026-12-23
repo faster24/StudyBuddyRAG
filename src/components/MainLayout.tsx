@@ -4,11 +4,13 @@ import { AppSidebar } from "@/components/AppSidebar"
 import Navbar from "@/components/NavBar"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { useEventReminders } from "@/hooks/use-event-reminders"
+import { useMailCheck } from "@/hooks/use-mail-check"
 import { useWorkspaceKey } from "@/lib/workspace"
 
 export default function MainLayout() {
     const workspaceKey = useWorkspaceKey()
     useEventReminders()
+    useMailCheck()
     return (
         <SidebarProvider>
             <div className="flex min-h-screen w-full bg-muted/20 transition-colors duration-300">

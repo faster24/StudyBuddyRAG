@@ -21,3 +21,6 @@ export const FAVORITES_UPDATED_EVENT = "studybuddy:favorites-updated"
 
 // Fired when calendar events change, so upcoming reminders are looked up again
 export const CALENDAR_UPDATED_EVENT = "studybuddy:calendar-updated"
+
+// Fired when a mail check finds something, so the Mail page refreshes
+export const MAIL_UPDATED_EVENT = "studybuddy:mail-updated"

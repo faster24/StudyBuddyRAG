@@ -13,6 +13,9 @@ import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import ExamPlans from "./pages/ExamPlans";
 import DocumentView from "./pages/DocumentView";
+import Integrations from "./pages/Integrations";
+import IntegrationCallback from "./pages/IntegrationCallback";
+import Mail from "./pages/Mail";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 
@@ -56,6 +59,9 @@ export default function App() {
                         <Route path="/chat" element={withSuspense(<ChatAgent/>)}/>
                         <Route path="/my-quizzes" element={<MyQuizzes/>}/>
                         <Route path="/my-quizzes/:quizId" element={withSuspense(<QuizTake/>)}/>
+                        <Route path="/mail" element={<Mail/>}/>
+                        <Route path="/integrations" element={<Integrations/>}/>
+                        <Route path="/integrations/callback" element={<IntegrationCallback/>}/>
                         <Route path="/settings" element={<Settings/>}/>
                         <Route path="/admin" element={<Admin/>}/>
                     </Route>

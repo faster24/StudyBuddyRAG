@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, MessageSquareText, NotebookPen, Repeat, Settings, ShieldCheck } from "lucide-react"
+import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, Mail, MessageSquareText, NotebookPen, Plug, Repeat, Settings, ShieldCheck } from "lucide-react"
 
 export type NavItem = {
     title: string
@@ -26,6 +26,7 @@ export const navGroups: NavGroup[] = [
             { title: "Review", href: "/review", icon: Repeat, description: "Cards due today, spaced over time" },
             { title: "Exam plans", href: "/plans", icon: CalendarClock, description: "Pace your notes to an exam date" },
             { title: "Calendar", href: "/calendar", icon: CalendarDays, description: "Classes, study time, exams and reviews" },
+            { title: "Mail", href: "/mail", icon: Mail, description: "Dates found in your mail, and help with replies" },
             { title: "Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas" },
             { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic" },
             { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
@@ -40,6 +41,7 @@ export const navGroups: NavGroup[] = [
     {
         label: "Account",
         items: [
+            { title: "Integrations", href: "/integrations", icon: Plug, description: "Connect your mail and other services" },
             { title: "Settings", href: "/settings", icon: Settings, description: "Profile and preferences" },
             { title: "Admin", href: "/admin", icon: ShieldCheck, description: "Beta spend, invites and users", adminOnly: true },
         ],
