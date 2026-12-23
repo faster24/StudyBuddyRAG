@@ -253,7 +253,7 @@ export async function sync(options: SyncOptions): Promise<Problem[]> {
                 if (!(error instanceof ApiError) || error.status === 401 || error.status === 429 || error.status >= 500) throw error
                 // Something changed while we worked: look again. A new page can't be out of date, so there it means "no room"
                 if (error.status === 404 || (error.status === 409 && action.type !== "createPage")) break
-                skip.add(action.type === "createPage" ? action.path : "id" in action ? action.id : action.path)
+                skip.add(action.type === "createPage" ? action.path : action.id)
                 failures.push({ path: action.path, reason: error.message })
             }
         }

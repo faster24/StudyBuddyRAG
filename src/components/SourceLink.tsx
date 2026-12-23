@@ -4,11 +4,12 @@ import { sourceLabel, type SourceLocation } from "@/lib/sources"
 import { cn } from "@/lib/utils"
 
 const sourceHref = (source: SourceLocation): string | null =>
-    source.doc_id && source.chunk_index !== null && source.chunk_index !== undefined
+    // A note synced from Obsidian is a notebook page
+    source.doc_id?.startsWith("page_") ? `/notebook/${encodeURIComponent(source.doc_id)}` : source.doc_id && source.chunk_index !== null && source.chunk_index !== undefined
         ? `/knowledge-base/${encodeURIComponent(source.doc_id)}?chunk=${source.chunk_index}`
         : null
 
-// The source's name and page, with an "Open" link to the passage in the Knowledge Base
+// The source's name and page, with an "Open" link to the passage in the Knowledge Base, or to the notebook page
 export default function SourceLink({ source, available = true, label = sourceLabel(source), className }: {
     source: SourceLocation; available?: boolean; label?: string; className?: string
 }) {

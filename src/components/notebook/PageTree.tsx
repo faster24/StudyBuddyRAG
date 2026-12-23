@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { ChevronRight, FileText, Plus } from "lucide-react"
+import { ChevronRight, FileText, Gem, Plus } from "lucide-react"
 
 import { childrenByParent, MAX_LEVELS, pageTitle } from "@/lib/pageTree"
 import { cn } from "@/lib/utils"
@@ -36,6 +36,7 @@ export default function PageTree({ pages, currentId, onAdd, onNavigate }: PageTr
                                 className="flex min-w-0 flex-1 items-center gap-2 py-1.5">
                                 {page.icon ? <span aria-hidden="true">{page.icon}</span> : <FileText className="size-4 shrink-0 text-muted-foreground" />}
                                 <span className="truncate">{pageTitle(page)}</span>
+                                {page.obsidian ? <span title="Synced with Obsidian"><Gem className="size-3 shrink-0 text-muted-foreground" role="img" aria-label="Synced with Obsidian" /></span> : null}
                             </Link>
                             {level < MAX_LEVELS ? (
                                 <button type="button" onClick={() => onAdd(page.id)} aria-label={`Add a subpage to ${pageTitle(page)}`}

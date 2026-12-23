@@ -64,6 +64,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
     const start = draft ?? page
     const content = useMemo(() => prepareContent(start.content), [start])
     const readable = content !== null
+    const editable = readable && !page.read_only_reason
     const [title, setTitle] = useState(start.title)
     const [state, setState] = useState<SaveState>({ status: "saved", error: null, backupOff: false })
     const [copying, setCopying] = useState(false)
@@ -169,7 +170,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <div className="ml-auto flex items-center gap-1">
-                    {readable ? <SaveLabel state={state} /> : null}
+                    {editable ? <SaveLabel state={state} /> : null}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" aria-label="Page options"><MoreHorizontal className="size-5" /></Button>
@@ -221,6 +222,12 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
                         <AlertDescription>Part of it was made with a different version of StudyBuddy and can't be shown here. Editing is off so nothing is lost. Try reloading.</AlertDescription>
                     </Alert>
                 ) : null}
+                {readable && page.read_only_reason ? (
+                    <Alert>
+                        <AlertTitle>Edit this page in Obsidian</AlertTitle>
+                        <AlertDescription>{page.read_only_reason} Saving it here would lose that, so it's read-only. Changes you make in Obsidian still show up.</AlertDescription>
+                    </Alert>
+                ) : null}
                 {state.status === "conflict" ? (
                     <Alert variant="destructive">
                         <AlertTitle>This page was changed somewhere else</AlertTitle>
@@ -246,7 +253,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
 
             <input
                 value={title}
-                readOnly={!readable}
+                readOnly={!editable}
                 maxLength={MAX_TITLE}
                 onChange={(event) => {
                     setTitle(event.target.value)
@@ -256,7 +263,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
                 aria-label="Page title"
                 className="w-full bg-transparent pb-2 text-3xl font-bold outline-none placeholder:text-muted-foreground/60 md:pl-7"
             />
-            <PageEditor pageId={page.id} title={title} canAddSubpage={levelOf(pages, page.id) < MAX_LEVELS} content={content ?? (start.content as object)} editable={readable} onChange={(next) => change({ content: next })} />
+            <PageEditor pageId={page.id} title={title} canAddSubpage={levelOf(pages, page.id) < MAX_LEVELS} content={content ?? (start.content as object)} editable={editable} onChange={(next) => change({ content: next })} />
         </article>
     )
 }

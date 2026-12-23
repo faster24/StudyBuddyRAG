@@ -129,6 +129,22 @@ export interface NotebookPageSummary {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    // Kept the same as a note in Obsidian
+    obsidian: boolean;
+    // Why it can only be edited in Obsidian
+    read_only_reason: string | null;
+}
+
+export interface ObsidianLink {
+    id: string;
+    workspace_id: string;
+    workspace_name: string;
+    vault: string;
+    folder: string;
+    tutor: boolean;
+    notes: number;
+    last_sync: string | null;
+    problems: { path: string; reason: string }[];
 }
 
 export interface NotebookPage extends NotebookPageSummary {

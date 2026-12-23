@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { Mail, Plug } from "lucide-react"
 import { toast } from "sonner"
 
+import ObsidianCard from "@/components/ObsidianCard"
 import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -147,6 +148,7 @@ export default function Integrations() {
                     <GmailCard key={item.provider} gmail={item}
                                onChange={(next) => { if (next) setItems([next]); else void load() }} />
                 ))}
+                <ObsidianCard />
             </div>
         </main>
     )

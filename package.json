@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run build:obsidian && tsc && vite build",
     "preview": "vite preview",
+    "build:obsidian": "tsc -p obsidian-plugin && esbuild obsidian-plugin/src/main.ts --bundle --minify --format=cjs --target=es2022 --external:obsidian --external:electron --outfile=public/obsidian-plugin/main.js && cp obsidian-plugin/manifest.json public/obsidian-plugin/",
     "test": "node --test tests/*.test.ts",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0"
   },
@@ -75,6 +76,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "obsidian": "^1.16.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.18",
     "typescript": "~5.9.3",

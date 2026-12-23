@@ -1,0 +1,9 @@
+{
+    "id": "studybuddy-sync",
+    "name": "StudyBuddy Sync",
+    "version": "0.1.0",
+    "minAppVersion": "1.8.7",
+    "description": "Keeps a folder of notes and a StudyBuddy notebook the same, in both directions.",
+    "author": "StudyBuddy",
+    "isDesktopOnly": false
+}
