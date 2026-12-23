@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'public/obsidian-plugin']),
+  // The backend is its own repository. Linting its venv takes gigabytes and has frozen a 7 GB computer
+  globalIgnores(['dist', 'public/obsidian-plugin', 'nerd-RAG-backend']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
