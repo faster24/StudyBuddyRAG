@@ -1,6 +1,7 @@
 // The linked folder, as the sync sees it: paths from that folder, without ".md".
-import { normalizePath, TFile, TFolder, type App } from "obsidian"
+import { normalizePath, Notice, TFile, TFolder, type App, type TAbstractFile } from "obsidian"
 
+import { nameOf } from "./plan.ts"
 import { hashOf, type Vault } from "./sync.ts"
 
 export class FolderVault implements Vault {
@@ -87,9 +88,30 @@ export class FolderVault implements Vault {
         const [file, folder] = [this.note(from), this.folder(from)]
         const at = to.lastIndexOf("/")
         await this.createFolder(at > 0 ? to.slice(0, at) : "")
-        // Through the file manager, which also updates links to the note
-        if (folder) await this.app.fileManager.renameFile(folder, this.full(to))
-        if (file) await this.app.fileManager.renameFile(file, `${this.full(to)}.md`)
+        // The file manager also updates links to the note. But unless the student has set that to happen by itself, it asks
+        // first, and until the answer comes no other rename in Obsidian can go on
+        const { vault, fileManager } = this.app
+        const updates = (vault as { getConfig?: (name: string) => unknown }).getConfig?.("alwaysUpdateLinks") === true
+        const broken = updates ? 0 : this.linksBroken(from, to)
+        const move = (item: TAbstractFile, path: string) => (updates ? fileManager.renameFile(item, path) : vault.rename(item, path))
+        if (folder) await move(folder, this.full(to))
+        if (file) await move(file, `${this.full(to)}.md`)
+        if (broken) {
+            new Notice(`StudyBuddy renamed "${from}" to "${to}". Links to it in ${broken === 1 ? "1 note" : `${broken} notes`} weren't updated. `
+                + "To have that done, turn on \"Automatically update internal links\" in Obsidian's settings, under Files and links.", 15_000)
+        }
+    }
+
+    /** How many notes have a link that this rename breaks. A link by name alone still works after a move. */
+    private linksBroken(from: string, to: string): number {
+        const [note, inside] = [`${this.full(from)}.md`, `${this.full(from)}/`]
+        const renamed = nameOf(from) !== nameOf(to)
+        const { resolvedLinks } = this.app.metadataCache
+        return Object.keys(resolvedLinks).filter((source) => {
+            const targets = Object.keys(resolvedLinks[source])
+            const byPath = () => this.app.metadataCache.getCache(source)?.links?.some((l) => l.link.includes("/")) ?? false
+            return (renamed && targets.includes(note)) || (targets.some((t) => t === note || t.startsWith(inside)) && byPath())
+        }).length
     }
 
     async trash(path: string) {
