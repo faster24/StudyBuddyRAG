@@ -163,8 +163,9 @@ export async function sync(options: SyncOptions): Promise<Problem[]> {
         const keepBoth = async (id: string, path: string, page: RemotePage, text: string) => {
             const note = noteToPage(text)
             const theirs = pageToNote(page.content)
-            if (pageToNote(note.content) === theirs && !note.lost) return pullText(id, path, page, text)
-            if (theirs) await vault.create(freePath(path + COPY, taken()), theirs)
+            const same = pageToNote(note.content) === theirs
+            if (same && !note.lost) return pullText(id, path, page, text)
+            if (theirs && !same) await vault.create(freePath(path + COPY, taken()), theirs)
             await pushText(id, path, page.version, text)
         }
 

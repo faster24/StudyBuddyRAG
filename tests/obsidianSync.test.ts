@@ -246,6 +246,19 @@ test("deleted on one side: trashed on the other, unless it was changed there", a
     await quiet(s)
 })
 
+test("connecting the same folder again makes no copies, and changes no file", async () => {
+    const files = { A: "* a\n", Pic: "![x](https://a.example/i.png) text", "Bio/Cells": "cells" }
+    const s = setup(files)
+    await s.run()
+    s.local.clear()
+    s.server.records.clear()
+    await s.run()
+    assert.deepEqual(Object.fromEntries(s.disk.notes), files)
+    assert.deepEqual(s.server.tree(), ["A", "Bio", "Bio/Cells", "Pic"])
+    assert.equal(s.server.find("Pic").read_only_reason, "It has images.")
+    await quiet(s)
+})
+
 test("moved and renamed, on each side and while Obsidian was closed", async () => {
     const s = setup({ "Bio/Cells": "cells", "Bio/Genes": "genes", "Chem/pH": "ph", "Loose": "loose" })
     await s.run()
