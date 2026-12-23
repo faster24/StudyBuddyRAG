@@ -44,7 +44,7 @@ Exam changes and deadlines arrive by mail and get missed. Students will be able 
 
 ### Storage (account-level: no `workspace_id`, not in `_content_collections()`)
 - `integrations`: user, provider, address, encrypted token, granted scopes, switches, status, check position. Unique per user and provider.
-- `mail_findings`: message id, title, kind, date/time, sender, subject, short quote, status, `event_id`, `doc_id`.
+- `mail_findings`: message id, title, kind, date/time, sender, subject, short quote, whether it's in the calendar or dismissed, `doc_id`.
 - `mail_actions`: what was done, for Undo and for pending replies; kept 30 days.
 - Full mail text is never stored.
 
@@ -66,7 +66,7 @@ Checks, all in code:
 - An action must be of a kind found in step 1, on a mail from step 2, and permitted by the switches. So a mail can't introduce a new kind of action.
 - Replies go only to people already in that conversation. A new mail goes only to an address the student typed.
 - Organising runs straight away, is listed, and has **Undo**.
-- Replies appear as an editable card showing To, Subject and text. **Send** sends exactly what's on screen. Without the Send switch, the button is "Save to Gmail drafts".
+- Replies appear as a card showing To, Subject and text. Subject and text can be edited; To can't, so the address is always one the app has checked. **Send** sends exactly what's on screen. Without the Send switch, the button is "Save to Gmail drafts".
 - A reply can be sent once, even on a double click. If Google's answer is lost, it says "Check your Sent folder" and doesn't retry.
 - Mail is shown as plain text, never HTML or remote images.
 
