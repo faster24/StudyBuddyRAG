@@ -71,8 +71,9 @@ const meaning = (blocks: JSONContent[]): string => {
     return JSON.stringify(blocks.map((b) => schema.nodeFromJSON(b).toJSON() as JSONContent).flatMap(tidy).map(strip))
 }
 
+const writer = new MarkdownManager({ extensions: noteExtensions })
 const serialize = (blocks: JSONContent[]): string =>
-    new MarkdownManager({ extensions: noteExtensions }).serialize({ type: "doc", content: blocks })
+    writer.serialize({ type: "doc", content: blocks })
 
 const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" }
 const decode = (text: string) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (e) => ENTITIES[e])

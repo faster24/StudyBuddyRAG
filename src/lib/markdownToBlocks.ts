@@ -18,13 +18,24 @@ function clean(node: JSONContent): JSONContent {
     return { ...node, ...(marks && { marks }), ...(node.content && { content: node.content.map(clean) }) }
 }
 
+// Building a converter takes longer than using it, and an Obsidian sync converts hundreds of notes
+const converters = new WeakMap<Extensions, { schema: ReturnType<typeof getSchema>; manager: MarkdownManager }>()
+
+function converterFor(extensions: Extensions) {
+    let converter = converters.get(extensions)
+    if (!converter) {
+        // Raw HTML stays visible text, as it does in chat
+        const marked = new Marked({ tokenizer: { html: () => undefined, tag: () => undefined } })
+        converter = { schema: getSchema(extensions), manager: new MarkdownManager({ marked: marked as never, extensions }) }
+        converters.set(extensions, converter)
+    }
+    return converter
+}
+
 /** Blocks the editor is sure to accept; plain paragraphs if the Markdown can't be converted. */
 export function markdownToBlocks(markdown: string, extensions: Extensions): JSONContent[] {
     try {
-        const schema = getSchema(extensions)
-        // Raw HTML stays visible text, as it does in chat
-        const marked = new Marked({ tokenizer: { html: () => undefined, tag: () => undefined } })
-        const manager = new MarkdownManager({ marked: marked as never, extensions })
+        const { schema, manager } = converterFor(extensions)
         const blocks: JSONContent[] = []
         let loose: JSONContent | null = null
         for (const node of clean(manager.parse(normalizeMathDelimiters(markdown))).content ?? []) {
