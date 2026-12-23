@@ -1,6 +1,6 @@
 # Obsidian: two-way sync with the Notebook
 
-Date: 2026-12-24 · Status: approved · Builds on the Notebook (`2026-12-22-notebook-design.md`) and the Integrations page (`2026-12-24-mail-integration-design.md`)
+Date: 2026-12-24 · Status: built · Builds on the Notebook (`2026-12-22-notebook-design.md`) and the Integrations page (`2026-12-24-mail-integration-design.md`)
 
 ## Context
 
@@ -47,7 +47,7 @@ Students who take notes in Obsidian would have to copy them into StudyBuddy by h
 - Hidden folders (`.obsidian`, `.trash`) and other file types are ignored.
 
 ### Never losing a note
-- For each note the server remembers what both sides looked like at the last sync: file hash, path and page version. This lives on the server, so two computers with the plugin agree.
+- For each note the server remembers what both sides looked like at the last sync: file hash, path and page version. Each computer also remembers what it last saw itself; the server's record is the fallback. Without that, a second computer with old copies would look like the student had edited them, and old text would replace new.
 
 | Since last sync | Result |
 |---|---|
@@ -78,6 +78,15 @@ A few seconds after a note is saved, when Obsidian opens, every minute while it'
 
 ### Privacy
 Before starting, the plugin says that notes in the chosen folder are copied to StudyBuddy, and go to its AI service if the tutor switch is on. The student can exclude subfolders. Note text never goes in logs.
+
+## Changed while building
+
+- **Links after a rename.** If Obsidian's "Automatically update internal links" is off (its default), a rename from StudyBuddy doesn't update links to the note, and says so. Obsidian would otherwise ask first and hold up every rename until answered.
+- **A folder's note deleted, its folder kept:** the page stays for its subpages, and its text goes to Trash as a page of its own.
+- **Moved on both sides:** Obsidian's place wins.
+- Folders to leave out are chosen when connecting and can't be changed while connected.
+- The build puts the plugin in `public/obsidian-plugin/`, and the Obsidian card offers it for download.
+- The mass-delete guard also asks when every note of a small link disappears.
 
 ## Build order
 
