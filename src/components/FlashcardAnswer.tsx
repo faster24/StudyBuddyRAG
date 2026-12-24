@@ -5,15 +5,15 @@ import type { Flashcard } from "@/types/type.ts"
 /** A card's answer, reasoning and sources, as shown once it's revealed. */
 export default function FlashcardAnswer({ card }: { card: Flashcard }) {
     return (
-        <section className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <section className="space-y-4">
             <div className="space-y-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Answer</p>
-                <Markdown className="text-sm font-medium">{card.answer}</Markdown>
+                <p className="text-sm text-muted-foreground">Answer</p>
+                <Markdown className="text-base font-medium">{card.answer}</Markdown>
             </div>
             {card.explanation ? (
                 <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why</p>
-                    <Markdown className="text-sm text-muted-foreground">{card.explanation}</Markdown>
+                    <p className="text-sm text-muted-foreground">Why</p>
+                    <Markdown className="text-base">{card.explanation}</Markdown>
                 </div>
             ) : null}
             {card.citations.some((c) => c.doc_id) ? (

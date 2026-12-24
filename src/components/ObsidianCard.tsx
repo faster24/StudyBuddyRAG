@@ -133,7 +133,7 @@ export default function ObsidianCard() {
                             <li className="space-y-2">
                                 <Label htmlFor="obsidian-workspace">Choose the workspace to sync with, and get a code.</Label>
                                 <div className="flex flex-wrap gap-2">
-                                    <select id="obsidian-workspace" value={workspace.id} className="h-9 min-w-0 max-w-full rounded-md border bg-background px-3 text-sm"
+                                    <select id="obsidian-workspace" value={workspace.id} className="h-9 min-w-0 max-w-full rounded-md border border-input bg-card px-3 text-sm"
                                             onChange={(e) => { setChosen(e.target.value); setCode(null) }}>
                                         {free.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                                     </select>

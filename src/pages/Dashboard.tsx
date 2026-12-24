@@ -1,7 +1,8 @@
-import { type ComponentType, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { ArrowRight, BookOpenCheck, CheckCircle2, Circle, FileText, Layers3, LayoutDashboard, Repeat, Target } from "lucide-react"
+import { CheckCircle2, Circle } from "lucide-react"
 
+import IndexCard from "@/components/IndexCard"
 import PageHeader from "@/components/PageHeader"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,7 +14,10 @@ import AuthService from "@/services/authService"
 import DocumentService from "@/services/documentService"
 import FlashcardService from "@/services/flashcardService"
 import QuizService from "@/services/quizService"
-import type { DocumentMetadata, QuizSummary, User } from "@/types/type.ts"
+import type { DocumentMetadata, Flashcard, QuizSummary, User } from "@/types/type.ts"
+
+// Loaded on demand, so the overview does not wait for the markdown + KaTeX bundle
+const Markdown = lazy(() => import("@/components/Markdown"))
 
 type OverviewData = {
     user: User | null
@@ -21,6 +25,7 @@ type OverviewData = {
     quizzes: QuizSummary[] | null
     flashcardTotal: number | null
     dueTotal: number | null
+    dueCard: Flashcard | null
 }
 
 const quickActionHrefs = ["/chat", "/generate-questions", "/flashcards", "/knowledge-base"]
@@ -35,25 +40,47 @@ const greeting = (): string => {
 
 const valueOf = <T,>(result: PromiseSettledResult<T>): T | null => (result.status === "fulfilled" ? result.value : null)
 
-function StatCard({ label, value, hint, icon: Icon }: {
-    label: string
-    value: string
-    hint: string
-    icon: ComponentType<{ className?: string }>
-}) {
+function Progress({ label, value, hint }: { label: string; value: string; hint?: string }) {
     return (
-        <Card>
-            <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
-                <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">{label}</p>
-                    <p className="text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl">{value}</p>
-                    <p className="text-xs text-muted-foreground">{hint}</p>
-                </div>
-                <div className="hidden size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex" aria-hidden="true">
-                    <Icon className="size-5" />
-                </div>
-            </CardContent>
-        </Card>
+        <div className="flex items-baseline justify-between gap-4 py-3">
+            <dt>
+                {label}
+                {hint ? <span className="block text-sm text-muted-foreground">{hint}</span> : null}
+            </dt>
+            <dd className="text-xl font-bold">{value}</dd>
+        </div>
+    )
+}
+
+function TodayCard({ card, dueTotal, hasCards }: { card: Flashcard | null; dueTotal: number | null; hasCards: boolean }) {
+    if (card && dueTotal) {
+        return (
+            <IndexCard
+                under={dueTotal - 1}
+                top={<><span>{card.concept_tags[0] ?? "Flashcard"}</span><span>Due today</span></>}
+                question={
+                    <Suspense fallback={<p>{card.question}</p>}>
+                        <Markdown className="space-y-0">{card.question}</Markdown>
+                    </Suspense>
+                }
+            >
+                <Button asChild size="lg">
+                    <Link to="/review">Review {dueTotal} {dueTotal === 1 ? "card" : "cards"}</Link>
+                </Button>
+            </IndexCard>
+        )
+    }
+    // null means the request failed, which is not the same as nothing due
+    const failed = dueTotal === null
+    return (
+        <IndexCard
+            top="Today"
+            question={failed ? "Your review cards didn't load." : hasCards ? "Nothing due today." : "Your first flashcards go here."}
+        >
+            <Button asChild size="lg">
+                <Link to={failed ? "/review" : "/flashcards"}>{failed ? "Open Review" : "Make flashcards"}</Link>
+            </Button>
+        </IndexCard>
     )
 }
 
@@ -79,6 +106,7 @@ export default function Dashboard() {
                 quizzes: valueOf(quizzes)?.quizzes ?? null,
                 flashcardTotal: valueOf(flashcards)?.total ?? null,
                 dueTotal: valueOf(due)?.due_total ?? null,
+                dueCard: valueOf(due)?.cards[0] ?? null,
             })
         })
         return () => {
@@ -103,87 +131,48 @@ export default function Dashboard() {
     const name = data?.user?.display_name?.trim().split(/\s+/)[0]
 
     return (
-        <main className="w-full space-y-6">
+        <main className="mx-auto w-full max-w-6xl space-y-8">
             <PageHeader
-                icon={LayoutDashboard}
                 title={data ? `${greeting()}${name ? `, ${name}` : ""}` : "Overview"}
-                description="Pick up where you left off, or start something new."
             />
 
-            {data?.dueTotal ? (
-                <Link
-                    to="/review"
-                    className="flex items-center justify-between gap-4 rounded-xl border border-primary/30 bg-primary/5 p-4 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                    <span className="flex items-center gap-3">
-                        <Repeat className="size-5 text-primary" aria-hidden="true" />
-                        <span className="font-medium">{data.dueTotal} {data.dueTotal === 1 ? "card" : "cards"} due for review today</span>
-                    </span>
-                    <span className="text-sm font-medium text-primary">Start review →</span>
-                </Link>
-            ) : null}
-
-            <section aria-label="Your progress" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <section className="grid items-start gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 {data === null ? (
-                    [0, 1, 2, 3].map((key) => <Skeleton key={key} className="h-[116px] rounded-xl" />)
+                    <>
+                        <Skeleton className="h-64" />
+                        <Skeleton className="h-64" />
+                    </>
                 ) : (
                     <>
-                        <StatCard
-                            icon={FileText}
-                            label="Notes ready"
-                            value={readyDocuments === undefined ? "—" : String(readyDocuments)}
-                            hint="Documents the tutor can use"
-                        />
-                        <StatCard
-                            icon={BookOpenCheck}
-                            label="Quizzes"
-                            value={data.quizzes ? String(data.quizzes.length) : "—"}
-                            hint={`${attemptedQuizzes.length} attempted`}
-                        />
-                        <StatCard
-                            icon={Target}
-                            label="Average best score"
-                            value={averageBest === null ? "—" : `${averageBest}%`}
-                            hint={averageBest === null ? "Take a quiz to see this" : "Across attempted quizzes"}
-                        />
-                        <StatCard
-                            icon={Layers3}
-                            label="Flashcards"
-                            value={data.flashcardTotal === null ? "—" : String(data.flashcardTotal)}
-                            hint="Cards generated so far"
-                        />
+                        <TodayCard card={data.dueCard} dueTotal={data.dueTotal} hasCards={data.flashcardTotal !== 0} />
+                        <dl aria-label="Your progress" className="divide-y">
+                            <Progress label="Notes ready" value={readyDocuments === undefined ? "—" : String(readyDocuments)} />
+                            <Progress
+                                label="Quizzes"
+                                value={data.quizzes ? String(data.quizzes.length) : "—"}
+                                hint={data.quizzes ? `${attemptedQuizzes.length} attempted` : undefined}
+                            />
+                            <Progress
+                                label="Average best score"
+                                value={averageBest === null ? "—" : `${averageBest}%`}
+                                hint={averageBest === null ? "Take a quiz to see this" : undefined}
+                            />
+                            <Progress label="Flashcards" value={data.flashcardTotal === null ? "—" : String(data.flashcardTotal)} />
+                        </dl>
                     </>
                 )}
             </section>
 
-            <section aria-labelledby="quick-actions-heading" className="space-y-3">
-                <h2 id="quick-actions-heading" className="text-lg font-semibold">Quick actions</h2>
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-                    {quickActions.map((action) => (
-                        <Link
-                            key={action.href}
-                            to={action.href}
-                            className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                        >
-                            <Card className="h-full transition-colors duration-200 group-hover:border-primary/40 group-hover:bg-accent/40">
-                                <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
-                                    <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
-                                        <action.icon className="size-5" />
-                                    </div>
-                                    <div className="flex-1 space-y-1">
-                                        <p className="font-medium">{action.title}</p>
-                                        <p className="text-sm text-muted-foreground">{action.description}</p>
-                                    </div>
-                                    <span className="hidden items-center gap-1 text-sm font-medium text-primary sm:flex">
-                                        Open
-                                        <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                                    </span>
-                                </CardContent>
-                            </Card>
+            <nav aria-label="Start something new" className="flex flex-wrap gap-2">
+                {quickActions.map((action) => (
+                    <Button key={action.href} asChild variant="outline">
+                        <Link to={action.href}>
+                            <action.icon aria-hidden="true" />
+                            {action.title}
                         </Link>
-                    ))}
-                </div>
-            </section>
+                    </Button>
+                ))}
+            </nav>
 
             <section className={cn("grid gap-4", showGettingStarted && "lg:grid-cols-[1fr_minmax(0,22rem)]")}>
                 <Card>
@@ -219,7 +208,7 @@ export default function Dashboard() {
                                             <div className="min-w-0">
                                                 <p className="truncate font-medium">{quiz.title}</p>
                                                 <p className="text-xs text-muted-foreground">
-                                                    {[quiz.subject, `${quiz.num_questions} questions`].filter(Boolean).join(" · ")}
+                                                    {[quiz.subject, `${quiz.num_questions} questions`].filter(Boolean).join(", ")}
                                                 </p>
                                             </div>
                                             <div className="flex shrink-0 items-center gap-2">

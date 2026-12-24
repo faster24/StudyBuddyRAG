@@ -1,12 +1,12 @@
 import type { AxiosError } from "axios"
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
-import { Bot, Check, Copy, FileText, MessageSquareText, Send, Sparkles, Trash2, User, X } from "lucide-react"
+import { Bot, Check, Copy, FileText, Send, Trash2, User, X } from "lucide-react"
 import { toast } from "sonner"
 
 import Markdown from "@/components/Markdown"
 import PageHeader from "@/components/PageHeader"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { getErrorMessage } from "@/lib/errors"
@@ -134,7 +134,7 @@ function MessageBubble({ message, favoriteId }: { message: ChatMessageResponse; 
                 </p>
                 <div
                     className={cn(
-                        "rounded-2xl px-4 py-3 text-sm shadow-sm",
+                        "rounded-lg px-4 py-3 text-base",
                         isUser
                             ? "rounded-tr-sm bg-primary text-primary-foreground"
                             : "rounded-tl-sm border border-border/60 bg-card text-card-foreground",
@@ -186,7 +186,7 @@ function ThinkingBubble({ elapsedSeconds }: { elapsedSeconds: number }) {
             <Avatar role="assistant" />
             <div className="flex flex-col gap-1">
                 <p className="text-xs font-medium">StudyBuddy</p>
-                <div className="flex items-center gap-3 rounded-2xl rounded-tl-sm border border-border/60 bg-card px-4 py-3 shadow-sm">
+                <div className="flex items-center gap-3 rounded-lg rounded-tl-sm border bg-card px-4 py-3">
                     <span className="flex gap-1" aria-hidden="true">
                         {[0, 150, 300].map((delay) => (
                             <span
@@ -441,7 +441,6 @@ export default function ChatAgent() {
     return (
         <main className="flex h-[calc(100dvh-7rem)] min-h-[480px] w-full flex-col gap-4 md:h-[calc(100dvh-8rem)]">
             <PageHeader
-                icon={MessageSquareText}
                 title="Study with AI"
                 description="Ask about your notes or any topic. Answers use your Knowledge Base and the exam question bank."
                 actions={
@@ -459,13 +458,6 @@ export default function ChatAgent() {
             />
 
             <Card className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <CardHeader className="border-b py-3">
-                    <CardTitle className="flex items-center gap-2 text-base">
-                        <Sparkles className="h-4 w-4 text-primary" />
-                        StudyBuddy tutor
-                    </CardTitle>
-                </CardHeader>
-
                 <div ref={scrollAreaRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-6">
                     {isBootstrapping ? (
                         <div className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -476,11 +468,8 @@ export default function ChatAgent() {
 
                     {!isBootstrapping && showEmptyState ? (
                         <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-5 text-center">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                <Bot className="h-6 w-6" />
-                            </div>
                             <div className="space-y-1">
-                                <p className="text-lg font-medium">What would you like to study?</p>
+                                <p className="text-2xl font-bold">What would you like to study?</p>
                                 <p className="text-sm text-muted-foreground">
                                     Ask a question, or start from one of these:
                                 </p>
@@ -491,7 +480,7 @@ export default function ChatAgent() {
                                         key={prompt}
                                         type="button"
                                         variant="outline"
-                                        className="h-auto whitespace-normal py-2 text-left text-sm font-normal"
+                                        className="h-auto justify-start whitespace-normal py-2 text-left text-sm font-normal"
                                         onClick={() => handleSuggestion(prompt)}
                                     >
                                         {prompt}

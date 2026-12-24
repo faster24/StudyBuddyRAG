@@ -1,13 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
 
 @plugin "tailwindcss-animate";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -55,86 +58,96 @@
 }
 
 :root {
-  /* StudyBuddy palette: study violet + correct-answer green (ui-ux-pro-max "education" profile) */
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.006 300);
-  --foreground: oklch(0.208 0.042 265.755);
+  /* Index cards on a desk: ballpoint blue, a red header rule, and a highlighter that only marks where you are or what you picked */
+  --radius: 0.5rem;
+  --background: oklch(0.969 0.007 262);
+  --foreground: oklch(0.255 0.055 268);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.255 0.055 268);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.042 265.755);
-  --primary: oklch(0.541 0.281 293.009);
+  --popover-foreground: oklch(0.255 0.055 268);
+  --primary: oklch(0.425 0.155 264);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.025 300);
-  --secondary-foreground: oklch(0.432 0.232 292.759);
-  --muted: oklch(0.965 0.012 300);
-  --muted-foreground: oklch(0.446 0.043 257.281);
-  --accent: oklch(0.955 0.025 300);
-  --accent-foreground: oklch(0.38 0.189 293.745);
-  --destructive: oklch(0.577 0.245 27.325);
+  --secondary: oklch(0.93 0.022 262);
+  --secondary-foreground: oklch(0.33 0.1 264);
+  --muted: oklch(0.952 0.01 262);
+  --muted-foreground: oklch(0.46 0.035 264);
+  --accent: oklch(0.93 0.022 262);
+  --accent-foreground: oklch(0.33 0.1 264);
+  --destructive: oklch(0.545 0.225 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --highlight: oklch(0.917 0.146 99);
+  --highlight-foreground: oklch(0.255 0.055 268);
+  --card-rule: oklch(0.61 0.19 21);
+  --card-line: oklch(0.925 0.025 245);
   --success: oklch(0.508 0.118 165.612);
   --success-foreground: oklch(0.985 0 0);
   --warning: oklch(0.555 0.163 48.998);
   --warning-foreground: oklch(0.985 0 0);
   --info: oklch(0.5 0.134 242.749);
   --info-foreground: oklch(0.985 0 0);
-  --border: oklch(0.915 0.018 295);
-  --input: oklch(0.885 0.022 293);
-  --ring: oklch(0.541 0.281 293.009);
-  --chart-1: oklch(0.541 0.281 293.009);
+  --border: oklch(0.89 0.016 262);
+  --input: oklch(0.8 0.025 262);
+  --ring: oklch(0.425 0.155 264);
+  --chart-1: oklch(0.425 0.155 264);
   --chart-2: oklch(0.596 0.145 163.225);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.588 0.158 241.966);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.975 0.01 300);
-  --sidebar-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-primary: oklch(0.541 0.281 293.009);
+  --sidebar: oklch(0.945 0.013 262);
+  --sidebar-foreground: oklch(0.255 0.055 268);
+  --sidebar-primary: oklch(0.425 0.155 264);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.035 300);
-  --sidebar-accent-foreground: oklch(0.38 0.189 293.745);
-  --sidebar-border: oklch(0.915 0.018 295);
-  --sidebar-ring: oklch(0.541 0.281 293.009);
+  --sidebar-accent: oklch(0.905 0.024 262);
+  --sidebar-accent-foreground: oklch(0.255 0.055 268);
+  --sidebar-border: oklch(0.89 0.016 262);
+  --sidebar-ring: oklch(0.425 0.155 264);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.165 0.02 285);
-  --foreground: oklch(0.968 0.007 290);
-  --card: oklch(0.21 0.025 285);
-  --card-foreground: oklch(0.968 0.007 290);
-  --popover: oklch(0.21 0.025 285);
-  --popover-foreground: oklch(0.968 0.007 290);
-  --primary: oklch(0.702 0.183 293.541);
-  --primary-foreground: oklch(0.2 0.06 290);
-  --secondary: oklch(0.28 0.05 290);
-  --secondary-foreground: oklch(0.9 0.05 295);
-  --muted: oklch(0.255 0.025 285);
-  --muted-foreground: oklch(0.74 0.02 285);
-  --accent: oklch(0.28 0.05 290);
-  --accent-foreground: oklch(0.93 0.04 295);
+  --background: oklch(0.195 0.026 266);
+  --foreground: oklch(0.955 0.008 262);
+  --card: oklch(0.24 0.03 266);
+  --card-foreground: oklch(0.955 0.008 262);
+  --popover: oklch(0.24 0.03 266);
+  --popover-foreground: oklch(0.955 0.008 262);
+  --primary: oklch(0.775 0.105 264);
+  --primary-foreground: oklch(0.2 0.045 266);
+  --secondary: oklch(0.31 0.04 266);
+  --secondary-foreground: oklch(0.93 0.02 262);
+  --muted: oklch(0.285 0.032 266);
+  --muted-foreground: oklch(0.75 0.025 262);
+  --accent: oklch(0.31 0.04 266);
+  --accent-foreground: oklch(0.93 0.02 262);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.2 0.05 22);
+  --highlight: oklch(0.88 0.14 98);
+  --highlight-foreground: oklch(0.22 0.05 268);
+  --card-rule: oklch(0.66 0.17 21);
+  --card-line: oklch(0.295 0.035 262);
   --success: oklch(0.765 0.177 163.223);
   --success-foreground: oklch(0.2 0.04 165);
   --warning: oklch(0.828 0.189 84.429);
   --warning-foreground: oklch(0.25 0.05 60);
   --info: oklch(0.746 0.16 232.661);
   --info-foreground: oklch(0.22 0.04 240);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.702 0.183 293.541);
-  --chart-1: oklch(0.702 0.183 293.541);
+  --border: oklch(0.35 0.035 266);
+  --input: oklch(0.45 0.04 266);
+  --ring: oklch(0.775 0.105 264);
+  --chart-1: oklch(0.775 0.105 264);
   --chart-2: oklch(0.765 0.177 163.223);
   --chart-3: oklch(0.828 0.189 84.429);
   --chart-4: oklch(0.746 0.16 232.661);
   --chart-5: oklch(0.712 0.194 13.428);
-  --sidebar: oklch(0.19 0.022 285);
-  --sidebar-foreground: oklch(0.968 0.007 290);
-  --sidebar-primary: oklch(0.702 0.183 293.541);
-  --sidebar-primary-foreground: oklch(0.2 0.06 290);
-  --sidebar-accent: oklch(0.28 0.05 290);
-  --sidebar-accent-foreground: oklch(0.93 0.04 295);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.702 0.183 293.541);
+  --sidebar: oklch(0.17 0.024 266);
+  --sidebar-foreground: oklch(0.955 0.008 262);
+  --sidebar-primary: oklch(0.775 0.105 264);
+  --sidebar-primary-foreground: oklch(0.2 0.045 266);
+  --sidebar-accent: oklch(0.275 0.036 266);
+  --sidebar-accent-foreground: oklch(0.955 0.008 262);
+  --sidebar-border: oklch(0.35 0.035 266);
+  --sidebar-ring: oklch(0.775 0.105 264);
 }
 
 @layer base {
@@ -145,7 +158,11 @@
     @apply bg-background text-foreground antialiased;
   }
   h1, h2, h3 {
-    @apply tracking-tight;
+    @apply tracking-tight text-balance;
+  }
+  ::selection {
+    background: var(--highlight);
+    color: var(--highlight-foreground);
   }
   /* Tailwind v4 dropped the pointer cursor on buttons; restore it for anything clickable */
   button:not(:disabled),
@@ -154,6 +171,47 @@
   label[for] {
     cursor: pointer;
   }
+}
+
+@layer components {
+  /* A flashcard, wherever one appears */
+  .index-card {
+    background: var(--card);
+    color: var(--card-foreground);
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+  }
+  /* The edges of the cards still waiting underneath */
+  .index-card[data-under="1"] {
+    margin-bottom: 6px;
+    box-shadow: 0 6px 0 -1px var(--card), 0 6px 0 0 var(--input);
+  }
+  .index-card[data-under="2"] {
+    margin-bottom: 12px;
+    box-shadow: 0 6px 0 -1px var(--card), 0 6px 0 0 var(--input), 0 12px 0 -1px var(--card), 0 12px 0 0 var(--input);
+  }
+  .index-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 2px solid var(--card-rule);
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  /* Line height matches the ruling, so writing sits on the lines */
+  .index-card-question {
+    padding: 0 1.25rem;
+    min-height: 8rem;
+    line-height: 2rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--card-line) calc(2rem - 1px) 2rem);
+  }
+  .index-card-question :is(p, li) { line-height: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

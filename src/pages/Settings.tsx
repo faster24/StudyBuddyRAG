@@ -1,5 +1,4 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react"
-import { Settings2 } from "lucide-react"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"
@@ -68,7 +67,6 @@ export default function Settings() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                icon={Settings2}
                 title="Settings"
                 description="Manage your profile."
             />

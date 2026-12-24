@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { FileText, NotebookPen, Pin, Plus, RotateCcw, Trash2 } from "lucide-react"
+import { FileText, Pin, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import PageTree from "@/components/notebook/PageTree"
@@ -130,7 +130,7 @@ export default function Notebook() {
 
     return (
         <main className="mx-auto w-full max-w-5xl space-y-6">
-            <PageHeader icon={NotebookPen} title="Notebook" description="Your own notes for this workspace."
+            <PageHeader title="Notebook" description="Your own notes for this workspace."
                 actions={<Button onClick={() => void add()}><Plus className="size-4" /> New page</Button>} />
 
             <Tabs defaultValue="pages" className="space-y-6">

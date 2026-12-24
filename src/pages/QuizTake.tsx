@@ -66,7 +66,7 @@ export default function QuizTake() {
             {quiz ? (
                 <>
                     <header className="space-y-2">
-                        <h1 className="text-2xl font-semibold">{quiz.title}</h1>
+                        <h1 className="text-3xl font-bold">{quiz.title}</h1>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <Badge variant="secondary" className="capitalize">{quiz.difficulty}</Badge>
                             {quiz.subject ? <span>{quiz.subject}</span> : null}

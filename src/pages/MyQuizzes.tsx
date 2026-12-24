@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BookOpenCheck, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"
@@ -61,7 +61,6 @@ export default function MyQuizzes() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                icon={BookOpenCheck}
                 title="My Quizzes"
                 description="Take your generated quizzes and track your scores."
                 actions={
@@ -119,7 +118,7 @@ export default function MyQuizzes() {
                                 <CardDescription>
                                     {[quiz.subject, `${quiz.num_questions} questions`, formatDate(quiz.created_at)]
                                         .filter(Boolean)
-                                        .join(" • ")}
+                                        .join(", ")}
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="mt-auto space-y-4">

@@ -58,7 +58,6 @@ function GenerateQuestion() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                icon={FileQuestion}
                 title="Generate Quiz"
                 description="Create a multiple-choice quiz from your uploaded materials and the exam question bank."
             />
@@ -93,8 +92,8 @@ function GenerateQuestion() {
                                     <Button
                                         key={option.value}
                                         type="button"
-                                        variant={difficulty === option.value ? "default" : "outline"}
-                                        className="h-auto flex-col items-start gap-0.5 py-2 text-left"
+                                        variant="outline"
+                                        className="h-auto flex-col items-start gap-0.5 py-2 text-left aria-pressed:border-foreground aria-pressed:bg-highlight aria-pressed:text-highlight-foreground"
                                         aria-pressed={difficulty === option.value}
                                         onClick={() => setDifficulty(option.value)}
                                     >

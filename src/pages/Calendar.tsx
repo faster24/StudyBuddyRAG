@@ -6,7 +6,7 @@ import interactionPlugin, { type EventResizeDoneArg } from "@fullcalendar/intera
 import listPlugin from "@fullcalendar/list"
 import FullCalendar from "@fullcalendar/react"
 import timeGridPlugin from "@fullcalendar/timegrid"
-import { CalendarDays, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 import { toast } from "sonner"
 
 import CalendarList, { ShowToggle } from "@/components/calendar/CalendarList"
@@ -165,7 +165,7 @@ export default function Calendar() {
 
     return (
         <main className="w-full space-y-6">
-            <PageHeader icon={CalendarDays} title="Calendar" description="Your events, with this workspace's exams, reviews and past study."
+            <PageHeader title="Calendar" description="Your events, with this workspace's exams, reviews and past study."
                         actions={<Button type="button" onClick={addNow} disabled={!calendars.length}><Plus /> New event</Button>} />
 
             {error ? (

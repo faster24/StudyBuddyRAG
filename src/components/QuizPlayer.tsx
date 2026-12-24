@@ -26,7 +26,7 @@ const optionStateClass = (
         }
         return "opacity-70"
     }
-    return option.id === selectedId ? "border-primary bg-primary/10 ring-1 ring-primary" : "hover:bg-muted/60"
+    return option.id === selectedId ? "border-foreground bg-highlight text-highlight-foreground" : "hover:bg-muted/60"
 }
 
 type QuizPlayerProps = {
@@ -108,7 +108,7 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
                             <Card>
                                 <CardHeader className="space-y-2">
                                     <div className="flex items-start justify-between gap-3">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                        <p className="text-sm text-muted-foreground">
                                             Question {index + 1}
                                         </p>
                                         {questionResult ? (
@@ -119,7 +119,7 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
                                             )
                                         ) : null}
                                     </div>
-                                    <Markdown className="text-base font-medium">{question.question}</Markdown>
+                                    <Markdown className="text-lg font-medium">{question.question}</Markdown>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     <div role="radiogroup" aria-label={`Question ${index + 1} options`} className="space-y-2">
@@ -132,7 +132,7 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
                                                 disabled={Boolean(result)}
                                                 onClick={() => setAnswers((current) => ({ ...current, [question.id]: option.id }))}
                                                 className={cn(
-                                                    "flex w-full items-start gap-3 rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors disabled:cursor-default",
+                                                    "flex w-full items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-left text-base transition-colors disabled:cursor-default",
                                                     optionStateClass(option, selectedId, questionResult?.correct_option_id),
                                                 )}
                                             >
@@ -143,8 +143,8 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
                                     </div>
 
                                     {questionResult && questionResult.explanation ? (
-                                        <div className="space-y-1 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-primary">Explanation</p>
+                                        <div className="space-y-1 border-t pt-3 text-sm">
+                                            <p className="font-semibold">Explanation</p>
                                             <Markdown>{questionResult.explanation}</Markdown>
                                             {questionResult.citations.length > 0 ? (
                                                 <div className="space-y-1 pt-1 text-xs text-muted-foreground">
@@ -168,7 +168,7 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
             </ol>
 
             {!result ? (
-                <section className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-background/95 p-4 shadow-sm backdrop-blur">
+                <section className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4 shadow-md">
                     <p className="text-sm text-muted-foreground">
                         {answeredCount} of {quiz.questions.length} answered
                     </p>

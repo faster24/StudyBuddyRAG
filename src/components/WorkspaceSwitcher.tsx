@@ -76,7 +76,7 @@ export default function WorkspaceSwitcher() {
                         >
                             <FolderOpen className="size-4" />
                             <div className="flex min-w-0 flex-1 flex-col leading-tight">
-                                <span className="text-[11px] uppercase tracking-wide text-sidebar-foreground/60">Workspace</span>
+                                <span className="text-xs text-sidebar-foreground/60">Workspace</span>
                                 <span className="truncate text-sm font-medium">{current?.name ?? "…"}</span>
                             </div>
                             <ChevronsUpDown className="size-4 opacity-60" />

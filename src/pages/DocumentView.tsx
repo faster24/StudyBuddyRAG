@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
-import { ArrowLeft, FileText } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 import SaveFavoriteButton from "@/components/notebook/SaveFavoriteButton"
 import PageHeader from "@/components/PageHeader"
@@ -46,7 +46,6 @@ export default function DocumentView() {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-6">
             <PageHeader
-                icon={FileText}
                 title={filename ?? "Document"}
                 description="The text StudyBuddy read from this file. The cited passage is highlighted."
                 actions={
@@ -70,14 +69,14 @@ export default function DocumentView() {
                         const newPage = chunk.page && chunk.page !== chunks[i - 1]?.page
                         return (
                             <li key={chunk.chunk_index} className="space-y-2">
-                                {newPage ? <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Page {chunk.page}</p> : null}
+                                {newPage ? <p className="pt-2 text-sm font-semibold text-muted-foreground">Page {chunk.page}</p> : null}
                                 <section
                                     ref={isTarget ? targetRef : undefined}
                                     tabIndex={isTarget ? -1 : undefined}
                                     aria-label={isTarget ? "Cited passage" : undefined}
                                     className={cn(
                                         "whitespace-pre-wrap rounded-lg p-3 text-sm leading-relaxed focus-visible:outline-none",
-                                        isTarget ? "border border-primary/50 bg-primary/10 ring-2 ring-primary/30" : "text-muted-foreground",
+                                        isTarget ? "bg-highlight text-highlight-foreground" : "text-muted-foreground",
                                     )}
                                 >
                                     {chunk.content}

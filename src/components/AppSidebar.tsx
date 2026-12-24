@@ -61,7 +61,7 @@ export function AppSidebar() {
                     to="/dashboard"
                     className="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                 >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" aria-hidden="true">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground" aria-hidden="true">
                         <GraduationCap className="size-5" />
                     </div>
                     <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
@@ -72,7 +72,7 @@ export function AppSidebar() {
                 <WorkspaceSwitcher />
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="[scrollbar-width:thin]">
                 {navGroups.map((group) => (
                     <SidebarGroup key={group.label}>
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
@@ -82,7 +82,7 @@ export function AppSidebar() {
                                     const isActive = isNavItemActive(item, location.pathname)
                                     return (
                                         <SidebarMenuItem key={item.href}>
-                                            <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-9">
+                                            <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-9 data-[active=true]:bg-highlight data-[active=true]:font-semibold data-[active=true]:text-highlight-foreground data-[active=true]:hover:bg-highlight data-[active=true]:hover:text-highlight-foreground">
                                                 <Link to={item.href} aria-current={isActive ? "page" : undefined}>
                                                     <item.icon className="size-4" />
                                                     <span>{item.title}</span>

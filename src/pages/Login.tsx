@@ -41,10 +41,10 @@ export default function Login() {
 
     return (
         <AuthLayout>
-            <Card className="w-full max-w-md shadow-sm">
+            <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle>
-                        <h1 className="text-2xl font-semibold">Welcome back</h1>
+                        <h1 className="text-2xl font-bold">Welcome back</h1>
                     </CardTitle>
                     <CardDescription>Sign in to continue with StudyBuddy.</CardDescription>
                 </CardHeader>

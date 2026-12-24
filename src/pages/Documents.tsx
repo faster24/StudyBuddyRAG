@@ -1,4 +1,4 @@
-import { FileText, FolderInput, Library, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
+import { FileText, FolderInput, RefreshCw, Trash2, UploadCloud, X } from "lucide-react";
 import {
 	type ChangeEvent,
 	type DragEvent,
@@ -227,7 +227,6 @@ export default function Documents() {
 	return (
 		<main className="w-full space-y-6">
 			<PageHeader
-				icon={Library}
 				title="Knowledge Base"
 				description="Upload your notes and past papers. StudyBuddy uses them in chat, flashcards and quizzes."
 			/>
@@ -256,9 +255,7 @@ export default function Documents() {
 								isUploading && "pointer-events-none opacity-60",
 							)}
 						>
-							<div className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary" aria-hidden="true">
-								<UploadCloud className="size-6" />
-							</div>
+							<UploadCloud className="size-7 text-primary" aria-hidden="true" />
 							<p className="text-sm font-medium">
 								<span className="text-primary">Click to choose a file</span> or drag it here
 							</p>

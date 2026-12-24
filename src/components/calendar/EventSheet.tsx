@@ -16,7 +16,7 @@ import CalendarService from "@/services/calendarService"
 import NotebookService from "@/services/notebookService"
 import type { CalendarEvent, CalendarEventFields, CalendarRepeat, ChangeScope, NotebookPageSummary, StudentCalendar } from "@/types/type.ts"
 
-const SELECT = "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
+const SELECT = "flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const UNITS = { daily: ["day", "days"], weekly: ["week", "weeks"], monthly: ["month", "months"] }
 const REMINDERS: [number, string][] = [[0, "When it starts"], [5, "5 minutes before"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"]]

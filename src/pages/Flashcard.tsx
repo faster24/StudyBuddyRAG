@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Layers3 } from "lucide-react";
 
+import IndexCard from "@/components/IndexCard";
 import Markdown from "@/components/Markdown";
 import PageHeader from "@/components/PageHeader";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -106,7 +106,6 @@ export default function FlashcardPage() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                icon={Layers3}
                 title="Flashcards"
                 description="Generate study cards from your notes and the question bank, then test yourself."
             />
@@ -139,7 +138,7 @@ export default function FlashcardPage() {
                                     value={mode}
                                     onChange={(event) => setMode(event.target.value)}
                                     data-testid="flashcard-mode-input"
-                                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
+                                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
                                 >
                                     <option value="adaptive">Adaptive: mixed, easy to hard</option>
                                     <option value="quick">Quick: short recall</option>
@@ -221,55 +220,43 @@ export default function FlashcardPage() {
                     ) : (
                         <ul className="space-y-4" data-testid="flashcard-results-list">
                             {cards.map((card) => (
-                                <li key={card.card_id} className="rounded-2xl border border-border/70 bg-gradient-to-br from-background via-background to-muted/40 p-5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
-                                    <section className="space-y-4">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                                                Flashcard Prompt
-                                            </p>
-                                            <Button
-                                                type="button"
-                                                size="sm"
-                                                variant={revealedCardIds.has(card.card_id) ? "secondary" : "default"}
-                                                onClick={() => {
-                                                    toggleReveal(card.card_id);
-                                                }}
-                                            >
-                                                {revealedCardIds.has(card.card_id) ? "Hide answer" : "Reveal answer"}
-                                            </Button>
-                                        </div>
-
-                                        <div className="rounded-xl border border-border/70 bg-card/90 p-4">
-                                            <Markdown className="text-base font-medium md:text-lg">{card.question}</Markdown>
-                                        </div>
-
-                                        {card.concept_tags.length > 0 ? (
-                                            <section className="flex flex-wrap gap-2">
-                                                {card.concept_tags.map((tag) => (
-                                                    <Badge key={`${card.card_id}-${tag}`} variant="secondary" className="rounded-full">
-                                                        {tag}
-                                                    </Badge>
-                                                ))}
-                                            </section>
-                                        ) : null}
-
+                                <li key={card.card_id}>
+                                    <IndexCard
+                                        top={
+                                            <>
+                                                <span>{card.concept_tags.join(", ") || "Flashcard"}</span>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    aria-expanded={revealedCardIds.has(card.card_id)}
+                                                    onClick={() => {
+                                                        toggleReveal(card.card_id);
+                                                    }}
+                                                >
+                                                    {revealedCardIds.has(card.card_id) ? "Hide answer" : "Reveal answer"}
+                                                </Button>
+                                            </>
+                                        }
+                                        question={<Markdown className="space-y-0">{card.question}</Markdown>}
+                                    >
                                         {revealedCardIds.has(card.card_id) ? (
-                                            <section className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4 animate-in fade-in-50 duration-200">
+                                            <section className="space-y-4 animate-in fade-in-50 duration-200">
                                                 <div className="space-y-1">
-                                                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">Answer</p>
-                                                    <Markdown className="text-sm font-medium">{card.answer}</Markdown>
+                                                    <p className="text-sm text-muted-foreground">Answer</p>
+                                                    <Markdown className="text-base font-medium">{card.answer}</Markdown>
                                                 </div>
 
                                                 {card.explanation ? (
                                                     <div className="space-y-1">
-                                                        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Explanation</p>
-                                                        <Markdown className="text-sm text-muted-foreground">{card.explanation}</Markdown>
+                                                        <p className="text-sm text-muted-foreground">Why</p>
+                                                        <Markdown className="text-base">{card.explanation}</Markdown>
                                                     </div>
                                                 ) : null}
 
                                                 {card.citations.length > 0 ? (
                                                     <details className="rounded-md border border-border/60 bg-background/70 p-3">
-                                                        <summary className="cursor-pointer text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                                        <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
                                                             Sources ({card.citations.length})
                                                         </summary>
                                                         <ul className="mt-2 space-y-2 text-xs text-muted-foreground">
@@ -287,12 +274,8 @@ export default function FlashcardPage() {
                                                     </details>
                                                 ) : null}
                                             </section>
-                                        ) : (
-                                            <p className="text-sm italic text-muted-foreground">
-                                                Think first, then reveal the answer when you&apos;re ready.
-                                            </p>
-                                        )}
-                                    </section>
+                                        ) : null}
+                                    </IndexCard>
                                 </li>
                             ))}
                         </ul>

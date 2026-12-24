@@ -1,6 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react"
 import type { AxiosError } from "axios"
-import { ShieldCheck } from "lucide-react"
 import { Navigate } from "react-router-dom"
 import { toast } from "sonner"
 
@@ -98,7 +97,7 @@ export default function Admin() {
 
     return (
         <main className="w-full space-y-6">
-            <PageHeader icon={ShieldCheck} title="Admin" description="Beta spend, invite codes and users." />
+            <PageHeader title="Admin" description="Beta spend, invite codes and users." />
 
             {loadError ? (
                 <Alert variant="destructive">

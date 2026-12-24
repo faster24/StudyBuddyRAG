@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
-import { Mail, Plug } from "lucide-react"
+import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
 import ObsidianCard from "@/components/ObsidianCard"
@@ -132,7 +132,7 @@ export default function Integrations() {
 
     return (
         <main className="w-full space-y-6">
-            <PageHeader icon={Plug} title="Integrations" description="Connect other services to StudyBuddy, and choose what it may do." />
+            <PageHeader title="Integrations" description="Connect other services to StudyBuddy, and choose what it may do." />
             {error ? (
                 <Alert variant="destructive">
                     <AlertTitle>Integrations unavailable</AlertTitle>

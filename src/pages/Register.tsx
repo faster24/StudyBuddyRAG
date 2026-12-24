@@ -57,10 +57,10 @@ export default function Register() {
 
     return (
         <AuthLayout>
-            <Card className="w-full max-w-md shadow-sm">
+            <Card className="w-full max-w-md">
                 <CardHeader>
                     <CardTitle>
-                        <h1 className="text-2xl font-semibold">Create your account</h1>
+                        <h1 className="text-2xl font-bold">Create your account</h1>
                     </CardTitle>
                     <CardDescription>StudyBuddy is in invite-only beta. Use the code you were given.</CardDescription>
                 </CardHeader>

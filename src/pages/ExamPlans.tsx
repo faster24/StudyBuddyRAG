@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { CalendarClock, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import PageHeader from "@/components/PageHeader"
@@ -168,7 +168,6 @@ export default function ExamPlans() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                icon={CalendarClock}
                 title="Exam plans"
                 description="Pick an exam date and the notes it covers. Each day you turn that day's share into flashcards; the last two days are for review."
             />
