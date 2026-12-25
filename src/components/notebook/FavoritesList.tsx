@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { FileText, MessageSquareText, Plus, Trash2 } from "lucide-react"
+import { FileText, MessageCircleMore, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import Markdown from "@/components/Markdown"
@@ -23,7 +23,7 @@ function FavoriteCard({ favorite, onInsert, picked, onPick }: { favorite: Favori
     const [busy, setBusy] = useState(false)
     const chat = favorite.kind === "chat"
     const text = open && full ? full.text : favorite.preview
-    const Icon = chat ? MessageSquareText : FileText
+    const Icon = chat ? MessageCircleMore : FileText
 
     const run = async (action: () => Promise<void>) => {
         try {
