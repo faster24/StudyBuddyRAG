@@ -108,20 +108,20 @@ export default function Tasks() {
                     </AlertDescription>
                 </Alert>
             ) : null}
-            {!board && !error ? <div className="grid gap-4 md:grid-cols-3">{COLUMNS.map((c) => <Skeleton key={c.key} className="h-64 rounded-xl" />)}</div> : null}
+            {!board && !error ? <div className="grid gap-4 lg:grid-cols-3">{COLUMNS.map((c) => <Skeleton key={c.key} className="h-64 rounded-xl" />)}</div> : null}
 
             {board ? (
-                // One column at a time on phones; side by side from tablets up
+                // One column at a time on phones and tablets; side by side where there is room
                 <Tabs value={tab} onValueChange={(value) => setTab(value as BoardColumn)}>
-                    <TabsList className="mb-4 grid w-full grid-cols-3 md:hidden">
+                    <TabsList className="mb-4 grid w-full grid-cols-3 lg:hidden">
                         {COLUMNS.map((c) => <TabsTrigger key={c.key} value={c.key}>{c.label} ({cards.filter((x) => x.column === c.key).length})</TabsTrigger>)}
                     </TabsList>
-                    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 md:grid-cols-[repeat(3,minmax(0,1fr))]">
+                    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
                         {COLUMNS.map((c) => {
                             const here = cards.filter((x) => x.column === c.key)
                             return (
                                 <TabsContent key={c.key} value={c.key} forceMount
-                                             className={cn("mt-0 min-h-64 space-y-3 rounded-xl bg-muted p-3 data-[state=inactive]:hidden md:data-[state=inactive]:block",
+                                             className={cn("mt-0 min-h-64 space-y-3 rounded-xl bg-muted p-3 data-[state=inactive]:hidden lg:data-[state=inactive]:block",
                                                  over === c.key && dragged?.column !== c.key && "ring-2 ring-ring")}
                                              onDragOver={(e) => { if (dragged) { e.preventDefault(); setOver(c.key) } }}
                                              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null) }}
