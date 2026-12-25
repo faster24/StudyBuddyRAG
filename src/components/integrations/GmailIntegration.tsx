@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
-import IntegrationRow from "@/components/integrations/IntegrationRow"
+import IntegrationCard from "@/components/integrations/IntegrationCard"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { getErrorMessage } from "@/lib/errors"
@@ -62,7 +62,7 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
             : gmail.address ?? "Find exams and deadlines in your mail"
 
     return (
-        <IntegrationRow icon={Mail} name="Gmail" summary={summary}
+        <IntegrationCard icon={Mail} name="Gmail" summary={summary}
                         description="Find exams and deadlines in your mail, and get help organising it and replying."
                         status={status === "disconnected" ? undefined : status}
                         action={!available && status === "disconnected" ? undefined : ACTIONS[status]}>
@@ -101,6 +101,6 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
                 ) : null}
                 {status !== "disconnected" ? <Button type="button" variant="outline" className="h-10" disabled={busy} onClick={disconnect}>Disconnect</Button> : null}
             </div>
-        </IntegrationRow>
+        </IntegrationCard>
     )
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Gem } from "lucide-react"
 import { toast } from "sonner"
 
-import IntegrationRow from "@/components/integrations/IntegrationRow"
+import IntegrationCard from "@/components/integrations/IntegrationCard"
 import ObsidianSetup from "@/components/integrations/ObsidianSetup"
 import { NEW_SETUP, type Setup } from "@/components/integrations/setup"
 import { Button } from "@/components/ui/button"
@@ -107,7 +107,7 @@ export default function ObsidianIntegration() {
                 : `${links.length === 1 ? "1 vault" : `${links.length} vaults`} linked${unsynced ? `. ${unsynced === 1 ? "1 note" : `${unsynced} notes`} not synced` : ""}`
 
     return (
-        <IntegrationRow icon={Gem} name="Obsidian" summary={summary}
+        <IntegrationCard icon={Gem} name="Obsidian" summary={summary}
                         description="Keep a folder of Obsidian notes and a workspace's notebook the same. It syncs while Obsidian is open."
                         status={links?.length ? "connected" : undefined}
                         action={links ? (links.length ? "Manage" : "Set up") : undefined}
@@ -122,6 +122,6 @@ export default function ObsidianIntegration() {
                 <ObsidianSetup setup={setup} onChange={change} links={links ?? []} free={free}
                                onLeave={links?.length ? () => setAdding(false) : undefined} />
             )}
-        </IntegrationRow>
+        </IntegrationCard>
     )
 }

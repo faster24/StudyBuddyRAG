@@ -32,8 +32,8 @@ export default function Integrations() {
                     </AlertDescription>
                 </Alert>
             ) : null}
-            {!items && !error ? <Skeleton className="h-20 w-full max-w-3xl" /> : null}
-            <ul className="max-w-3xl divide-y rounded-xl border bg-card">
+            <ul className="grid gap-4 sm:grid-cols-[repeat(auto-fill,20rem)]">
+                {!items && !error ? <li><Skeleton className="h-36 w-full rounded-xl" /></li> : null}
                 {items?.map((item) => (
                     <GmailIntegration key={item.provider} gmail={item}
                                       onChange={(next) => { if (next) setItems([next]); else void load() }} />
