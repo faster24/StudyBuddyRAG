@@ -1,14 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { dueLabel, dueSoon, groupHomework, safeLink } from "../src/lib/classroom.ts"
+import { dueLabel, groupHomework, safeLink } from "../src/lib/classroom.ts"
 import type { Homework } from "../src/types/type.ts"
 
 process.env.TZ = "Asia/Bangkok"
 const NOW = new Date("2026-12-28T10:00:00+07:00")
 
 const work = (title: string, status: Homework["status"], due_at: string | null): Homework =>
-    ({ id: title, title, status, due_at, text: "", course: "Physics", link: null, files: [], late: false })
+    ({ id: title, title, status, due_at, text: "", course: "Physics", link: null, files: [], late: false, posted_at: null, column: "todo" })
 
 // Soonest due first, as the server sends it
 const all = [
@@ -17,11 +17,6 @@ const all = [
     work("later", "todo", "2027-01-05T10:00:00+00:00"), work("any time", "todo", null),
 ]
 const titles = (items: Homework[]) => items.map((h) => h.title)
-
-test("the dashboard shows recent misses, then what's next, and never old or handed-in work", () => {
-    assert.deepEqual(titles(dueSoon(all, NOW.getTime())), ["missed", "next", "later"])
-    assert.deepEqual(titles(dueSoon(all, NOW.getTime(), 2)), ["missed", "next"])
-})
 
 test("every piece of homework is in exactly one group", () => {
     const groups = groupHomework(all)

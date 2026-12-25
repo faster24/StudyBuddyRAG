@@ -17,6 +17,7 @@ import Integrations from "./pages/Integrations";
 import IntegrationCallback from "./pages/IntegrationCallback";
 import Mail from "./pages/Mail";
 import Classroom from "./pages/Classroom";
+import Tasks from "./pages/Tasks";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 
@@ -60,6 +61,7 @@ export default function App() {
                         <Route path="/chat" element={withSuspense(<ChatAgent/>)}/>
                         <Route path="/my-quizzes" element={<MyQuizzes/>}/>
                         <Route path="/my-quizzes/:quizId" element={withSuspense(<QuizTake/>)}/>
+                        <Route path="/tasks" element={<Tasks/>}/>
                         <Route path="/classroom" element={<Classroom/>}/>
                         <Route path="/mail" element={<Mail/>}/>
                         <Route path="/integrations" element={<Integrations/>}/>

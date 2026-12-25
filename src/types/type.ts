@@ -566,7 +566,8 @@ export type ChangeScope = "this" | "following" | "all";
 
 export interface CalendarLayers {
     exams: { day: string; name: string }[];
-    homework: Pick<Homework, "id" | "title" | "course" | "link" | "due_at" | "status">[];
+    homework: Pick<Homework, "id" | "title" | "course" | "link" | "due_at" | "status" | "column">[];
+    tasks: { id: string; title: string; day: string; column: BoardColumn }[];
     due: { day: string; count: number }[];
     quizzes: { day: string; quiz_id: string; title: string; percentage: number }[];
     reviewed: { day: string; count: number }[];
@@ -643,7 +644,35 @@ export interface Homework {
     files: ClassroomFile[];
     late: boolean;
     due_at: string | null;
+    posted_at: string | null;
+    // What Google Classroom says
     status: "todo" | "missing" | "done";
+    // Where it is on the task board
+    column: BoardColumn;
+}
+
+export type BoardColumn = "todo" | "doing" | "done";
+
+export interface TaskFields {
+    title: string;
+    notes: string;
+    checklist: { text: string; done: boolean }[];
+    due_day: string | null;
+    due_time: string | null;
+    // Minutes before it's due; 0 is off
+    remind_minutes: 0 | 60 | 1440 | 2880;
+    column: BoardColumn;
+}
+
+export interface Task extends TaskFields {
+    id: string;
+    due_at: string | null;
+    created_at: string;
+}
+
+export interface Board {
+    tasks: Task[];
+    homework: Homework[];
 }
 
 export interface Announcement {

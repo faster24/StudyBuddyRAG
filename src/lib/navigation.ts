@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, Mail, MessageCircleMore, NotebookPen, Plug, Repeat, School, Settings, ShieldCheck } from "lucide-react"
+import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, Mail, MessageCircleMore, NotebookPen, Plug, Repeat, School, Settings, ShieldCheck, SquareKanban } from "lucide-react"
 
 export type NavItem = {
     title: string
@@ -30,6 +30,7 @@ export const navGroups: NavGroup[] = [
             { title: "Flashcards", href: "/review", icon: Repeat, description: "Cards due today, spaced over time" },
             { title: "Exam plans", href: "/plans", icon: CalendarClock, description: "Pace your notes to an exam date" },
             { title: "Calendar", href: "/calendar", icon: CalendarDays, description: "Classes, study time, exams and reviews" },
+            { title: "Task board", href: "/tasks", icon: SquareKanban, description: "What to do, what you're doing and what's done" },
             { title: "Mail", href: "/mail", icon: Mail, description: "Dates found in your mail, and help with replies" },
             { title: "Classroom", href: "/classroom", icon: School, description: "Homework and announcements from your classes", needsClassroom: true },
             { title: "New Flashcards", href: "/flashcards", icon: Layers3, description: "Write your own cards or generate them", notInSidebar: true },
