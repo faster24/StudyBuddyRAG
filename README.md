@@ -179,6 +179,28 @@ The API docs (Swagger) are at <http://localhost:8000/docs>.
 
 ---
 
+### 8. Connect Gmail and Google Classroom (optional)
+
+Without these steps, both cards on the Integrations page say they aren't set up.
+
+1. In [Google Cloud](https://console.cloud.google.com/), create a project and turn on the **Gmail API** and the **Google Classroom API**.
+2. In **Google Auth Platform → Data Access**, add these permissions:
+
+   | Service | Permissions |
+   |---|---|
+   | Gmail | `gmail.readonly`, `gmail.modify` |
+   | Classroom | `classroom.courses.readonly`, `classroom.coursework.me.readonly`, `classroom.announcements.readonly`, `openid`, `email` |
+
+3. In **Audience**, add the Google address of everyone who will connect as a test user.
+4. In **Clients**, create a **Web application** client with the return address `http://localhost:5173/integrations/callback`.
+5. Put the client ID and secret in the backend's `.env`, and make an `INTEGRATIONS_KEY` with the command shown in `.env.example`. Restart the backend.
+
+Good to know:
+
+- While the Google project is in testing, everyone has to reconnect every 7 days, and there can be at most 100 test users. Opening it to everyone needs Google's review.
+- A school can block StudyBuddy for its accounts. Then its administrator has to allow the app first.
+- StudyBuddy only reads Classroom. New homework is copied every 30 minutes while StudyBuddy is open, or when you press the refresh button.
+
 ## Scripts
 
 Frontend (project root):
