@@ -6,6 +6,7 @@ import { type Ask, SCOPE_LABELS } from "@/components/calendar/ChoiceSheet"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
@@ -16,7 +17,6 @@ import CalendarService from "@/services/calendarService"
 import NotebookService from "@/services/notebookService"
 import type { CalendarEvent, CalendarEventFields, CalendarRepeat, ChangeScope, NotebookPageSummary, StudentCalendar } from "@/types/type.ts"
 
-const SELECT = "flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const UNITS = { daily: ["day", "days"], weekly: ["week", "weeks"], monthly: ["month", "months"] }
 const REMINDERS: [number, string][] = [[0, "When it starts"], [5, "5 minutes before"], [10, "10 minutes before"], [30, "30 minutes before"], [60, "1 hour before"], [1440, "1 day before"]]
@@ -46,12 +46,12 @@ function RepeatFields({ start, repeat, onChange }: { start: string; repeat: Cale
     return (
         <div className="space-y-3">
             <Field label="Repeat" id="event-repeat">
-                <select id="event-repeat" className={SELECT} value={repeat?.freq ?? "none"} onChange={(e) => setFreq(e.target.value)}>
+                <Select id="event-repeat" value={repeat?.freq ?? "none"} onChange={(e) => setFreq(e.target.value)}>
                     <option value="none">Doesn't repeat</option>
                     <option value="daily">Daily</option>
                     <option value="weekly">Weekly</option>
                     <option value="monthly">Monthly</option>
-                </select>
+                </Select>
             </Field>
             {repeat ? (
                 <div className="space-y-3 rounded-lg border p-3">
@@ -78,13 +78,13 @@ function RepeatFields({ start, repeat, onChange }: { start: string; repeat: Cale
                     ) : null}
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                         <label htmlFor="event-ends">Ends</label>
-                        <select id="event-ends" className={`${SELECT} w-auto`} value={ends} onChange={(e) => set({
+                        <Select id="event-ends" className="w-auto" value={ends} onChange={(e) => set({
                             until: e.target.value === "until" ? addDays(start.slice(0, 10), 90) : null, count: e.target.value === "count" ? 10 : null,
                         })}>
                             <option value="never">Never</option>
                             <option value="until">On a date</option>
                             <option value="count">After a number of times</option>
-                        </select>
+                        </Select>
                         {ends === "until" ? (
                             <Input type="date" aria-label="Last day" className="w-auto" required min={start.slice(0, 10)} max="2099-12-31"
                                    value={repeat.until ?? ""} onChange={(e) => set({ until: e.target.value })} />
@@ -119,11 +119,11 @@ function PageLink({ event, pageId, onChange }: { event: CalendarEvent | null; pa
 
     return (
         <Field label="Notebook page" id="event-page">
-            <select id="event-page" className={SELECT} value={pageId ?? ""} disabled={pages === null} onChange={(e) => onChange(e.target.value || null)}>
+            <Select id="event-page" value={pageId ?? ""} disabled={pages === null} onChange={(e) => onChange(e.target.value || null)}>
                 <option value="">None</option>
                 {pageId && !here ? <option value={pageId}>{linked?.title || (linked || !pages ? "Linked page" : "Deleted page")}</option> : null}
                 {pages?.map((p) => <option key={p.id} value={p.id}>{p.title || "Untitled"}</option>)}
-            </select>
+            </Select>
             {note ? <div className="text-sm text-muted-foreground">{note}</div> : null}
         </Field>
     )
@@ -220,9 +220,9 @@ export default function EventSheet({ event, calendars, ask, onClose, onSaved }: 
                         <Input id="event-title" value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={200} required autoFocus={!saved} />
                     </Field>
                     <Field label="Calendar" id="event-calendar">
-                        <select id="event-calendar" className={SELECT} value={form.calendar_id} onChange={(e) => set({ calendar_id: e.target.value })}>
+                        <Select id="event-calendar" value={form.calendar_id} onChange={(e) => set({ calendar_id: e.target.value })}>
                             {calendars.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
+                        </Select>
                     </Field>
                     <label htmlFor="event-all-day" className="flex cursor-pointer items-center gap-2 text-sm font-medium">
                         <Checkbox id="event-all-day" checked={form.all_day} onCheckedChange={(c) => setAllDay(c === true)} />

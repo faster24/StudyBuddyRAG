@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";
 import { isNavItemActive, navGroups } from "@/lib/navigation";
 import { PROFILE_UPDATED_EVENT } from "@/lib/events";
+import { TINTS } from "@/lib/tints";
+import { cn } from "@/lib/utils";
 import { setWorkspaceId } from "@/lib/workspace";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
 import type { User } from "@/types/type.ts";
@@ -61,11 +63,11 @@ export function AppSidebar() {
                     to="/dashboard"
                     className="flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                 >
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground" aria-hidden="true">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground" aria-hidden="true">
                         <GraduationCap className="size-5" />
                     </div>
                     <div className="flex flex-col leading-tight group-data-[collapsible=icon]:hidden">
-                        <span className="text-base font-semibold tracking-tight">StudyBuddy</span>
+                        <span className="text-base font-bold tracking-tight">StudyBuddy</span>
                         <span className="text-xs text-sidebar-foreground/70">AI study companion</span>
                     </div>
                 </Link>
@@ -82,9 +84,9 @@ export function AppSidebar() {
                                     const isActive = isNavItemActive(item, location.pathname)
                                     return (
                                         <SidebarMenuItem key={item.href}>
-                                            <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-9 data-[active=true]:bg-highlight data-[active=true]:font-semibold data-[active=true]:text-highlight-foreground data-[active=true]:hover:bg-highlight data-[active=true]:hover:text-highlight-foreground">
+                                            <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-10 gap-3 rounded-lg px-2.5 font-medium data-[active=true]:font-semibold">
                                                 <Link to={item.href} aria-current={isActive ? "page" : undefined}>
-                                                    <item.icon className="size-4" />
+                                                    <item.icon className={cn("size-4", TINTS[item.tint].icon)} />
                                                     <span>{item.title}</span>
                                                 </Link>
                                             </SidebarMenuButton>
@@ -97,7 +99,7 @@ export function AppSidebar() {
                 ))}
             </SidebarContent>
 
-            <SidebarFooter className="gap-1 border-t border-sidebar-border">
+            <SidebarFooter className="gap-1">
                 {user ? (
                     <Link
                         to="/settings"

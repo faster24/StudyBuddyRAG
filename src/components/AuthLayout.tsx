@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     const [shown, setShown] = useState(false)
     return (
         <div className="grid min-h-dvh lg:grid-cols-2">
-            <aside className="hidden border-r bg-sidebar p-10 lg:flex lg:flex-col lg:justify-between lg:gap-10">
+            <aside className="hidden bg-secondary p-10 lg:flex lg:flex-col lg:justify-between lg:gap-10">
                 <div className="flex items-center gap-2.5">
                     <GraduationCap className="size-6 text-primary" aria-hidden="true" />
                     <span className="text-lg font-bold tracking-tight">StudyBuddy</span>
@@ -19,9 +19,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                     <p className="text-balance text-4xl font-bold leading-tight tracking-tight">
                         Your notes, turned into questions you can practise.
                     </p>
-                    <IndexCard top="Sample card, Chemistry" question="Why does ice float on water?" under={2}>
+                    <IndexCard top={<span>Chemistry</span>} question="Why does ice float on water?" under={2}>
                         {/* Fixed height, so showing the answer doesn't move the page */}
-                        <div className="flex min-h-24 items-start" aria-live="polite">
+                        <div className="flex min-h-24 items-start text-pretty" aria-live="polite">
                             {shown ? (
                                 <p>
                                     Hydrogen bonds hold the molecules in ice in an open lattice, further apart than in liquid
@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                         </div>
                     </IndexCard>
                 </div>
-                <p className="max-w-lg text-muted-foreground">
+                <p className="max-w-lg text-secondary-foreground">
                     Upload your notes to get flashcards, quizzes and a tutor that answers from them. For exams from IGCSE to university.
                 </p>
             </aside>

@@ -26,7 +26,7 @@ const optionStateClass = (
         }
         return "opacity-70"
     }
-    return option.id === selectedId ? "border-foreground bg-highlight text-highlight-foreground" : "hover:bg-muted/60"
+    return option.id === selectedId ? "border-primary bg-secondary text-secondary-foreground" : "hover:bg-muted/60"
 }
 
 type QuizPlayerProps = {
@@ -76,7 +76,7 @@ export default function QuizPlayer({ quiz, onResult, onTop }: QuizPlayerProps) {
     return (
         <>
             {result ? (
-                <Card className="border-primary/40">
+                <Card className="border border-primary/40">
                     <CardHeader>
                         <CardTitle className="text-3xl">
                             {result.score} / {result.total}

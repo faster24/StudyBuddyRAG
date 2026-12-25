@@ -93,7 +93,7 @@ function GenerateQuestion() {
                                         key={option.value}
                                         type="button"
                                         variant="outline"
-                                        className="h-auto flex-col items-start gap-0.5 py-2 text-left aria-pressed:border-foreground aria-pressed:bg-highlight aria-pressed:text-highlight-foreground"
+                                        className="h-auto flex-col items-start gap-0.5 py-2 text-left aria-pressed:bg-secondary aria-pressed:text-secondary-foreground aria-pressed:ring-2 aria-pressed:ring-primary"
                                         aria-pressed={difficulty === option.value}
                                         onClick={() => setDifficulty(option.value)}
                                     >

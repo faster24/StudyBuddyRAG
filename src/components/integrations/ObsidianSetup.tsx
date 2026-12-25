@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import type { Setup } from "@/components/integrations/setup"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { getErrorMessage } from "@/lib/errors"
 import { canInstall, installPlugin, openLink } from "@/lib/obsidianInstall"
@@ -121,10 +122,10 @@ export default function ObsidianSetup({ setup, onChange, links, free, onLeave }:
                 <>
                     <div className="space-y-2">
                         <label htmlFor="obsidian-workspace">Which notebook should your notes sync with?</label>
-                        <select id="obsidian-workspace" value={workspace.id} disabled={busy} className="h-10 w-full rounded-md border border-input bg-card px-3 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        <Select id="obsidian-workspace" value={workspace.id} disabled={busy}
                                 onChange={(e) => onChange({ workspace: e.target.value })}>
                             {free.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-                        </select>
+                        </Select>
                     </div>
                     <div className="flex flex-wrap gap-2 border-t pt-4">
                         {backButton}

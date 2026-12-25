@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDecks } from "@/hooks/use-decks";
@@ -155,18 +156,17 @@ export default function FlashcardPage() {
                             </label>
                             <label htmlFor="flashcard-mode" className="space-y-2 text-sm font-medium">
                                 Mode
-                                <select
+                                <Select
                                     id="flashcard-mode"
                                     value={mode}
                                     onChange={(event) => setMode(event.target.value)}
                                     data-testid="flashcard-mode-input"
-                                    className="flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-base shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm"
                                 >
                                     <option value="adaptive">Adaptive: mixed, easy to hard</option>
                                     <option value="quick">Quick: short recall</option>
                                     <option value="deep">Deep: why and how</option>
                                     <option value="exam">Exam: facts and common mistakes</option>
-                                </select>
+                                </Select>
                             </label>
                         </section>
 

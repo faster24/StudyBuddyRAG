@@ -17,7 +17,7 @@ export default function Navbar({ leftSlot }: NavbarProps) {
     const current = findNavItem(location.pathname)
 
     return (
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-background px-4 transition-colors duration-300 md:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-background px-4 transition-colors duration-300 md:px-6">
             <div className="flex min-w-0 items-center gap-2">
                 <Button variant="ghost" size="icon" onClick={toggleSidebar} className="size-10 md:hidden" aria-label="Open navigation">
                     <Menu className="size-5" />

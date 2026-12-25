@@ -635,3 +635,17 @@ export interface MailAnswer {
     actions: MailAction[];
     notes: string[];
 }
+
+// GET /progress also returns the old game's ranks and badges, which no screen uses
+export type StudyGoal = {
+    key: string;
+    title: string;
+    goal: number;
+    progress: number;
+    done: boolean;
+};
+
+export type StudyProgress = {
+    streak: { current: number; longest: number; today_done: boolean };
+    missions: StudyGoal[];
+};

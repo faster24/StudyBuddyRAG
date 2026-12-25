@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import { CheckCircle2 } from "lucide-react"
+import { Check, CheckCircle2, RotateCcw } from "lucide-react"
 
 import AllCards from "@/components/flashcards/AllCards"
 import DeckSelect from "@/components/flashcards/DeckSelect"
@@ -11,6 +11,7 @@ import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -53,6 +54,8 @@ function DueCards() {
     const chooseDeck = (id: string) => {
         setQueue(null)
         setRevealed(false)
+        // The progress bar counts one deck at a time
+        setReviewed(0)
         setDeckId(id)
     }
 
@@ -103,37 +106,43 @@ function DueCards() {
             {queue === null ? (
                 <Skeleton className="h-64 w-full" />
             ) : card ? (
-                <IndexCard
-                    under={dueTotal - 1}
-                    top={
-                        <>
-                            <span>{card.concept_tags[0] ?? deckName ?? "Flashcard"}</span>
-                            <span aria-live="polite">
-                                {dueTotal} {dueTotal === 1 ? "card" : "cards"} due{reviewed > 0 ? `, ${reviewed} reviewed` : ""}
-                            </span>
-                        </>
-                    }
-                    question={<Markdown className="space-y-0">{card.question}</Markdown>}
-                >
-                    {revealed ? (
-                        <>
-                            <FlashcardAnswer card={card} />
-                            <div className="grid grid-cols-2 gap-3">
-                                <Button type="button" variant="outline" size="lg" disabled={isRating} onClick={() => void rate("again")}>
-                                    Again
+                <div className="space-y-5">
+                    <div className="space-y-2">
+                        <p className="flex justify-between gap-4 text-sm font-medium" aria-live="polite">
+                            <span>{dueTotal} {dueTotal === 1 ? "card" : "cards"} left</span>
+                            <span className="text-muted-foreground">{reviewed} reviewed</span>
+                        </p>
+                        <Progress label="Cards reviewed" value={reviewed} max={reviewed + dueTotal} />
+                    </div>
+                    {/* A new key for each side, so showing the answer turns the card over */}
+                    <div key={`${card.card_id}-${revealed}`} className={revealed ? "animate-flip" : undefined}>
+                        <IndexCard
+                            under={dueTotal - 1}
+                            top={<span>{card.concept_tags[0] ?? deckName ?? "Flashcard"}</span>}
+                            question={<Markdown className="space-y-0">{card.question}</Markdown>}
+                        >
+                            {revealed ? (
+                                <>
+                                    <FlashcardAnswer card={card} />
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <Button type="button" variant="secondary" size="lg" className="h-14" disabled={isRating} onClick={() => void rate("again")}>
+                                            <RotateCcw aria-hidden="true" />
+                                            Again
+                                        </Button>
+                                        <Button type="button" size="lg" className="h-14" disabled={isRating} onClick={() => void rate("know")}>
+                                            {isRating ? <Spinner className="h-4 w-4" /> : <Check aria-hidden="true" />}
+                                            Know
+                                        </Button>
+                                    </div>
+                                </>
+                            ) : (
+                                <Button type="button" size="lg" className="h-14 w-full" onClick={() => setRevealed(true)} autoFocus>
+                                    Reveal answer
                                 </Button>
-                                <Button type="button" size="lg" disabled={isRating} onClick={() => void rate("know")}>
-                                    {isRating ? <Spinner className="h-4 w-4" /> : null}
-                                    Know
-                                </Button>
-                            </div>
-                        </>
-                    ) : (
-                        <Button type="button" size="lg" className="w-full" onClick={() => setRevealed(true)} autoFocus>
-                            Reveal answer
-                        </Button>
-                    )}
-                </IndexCard>
+                            )}
+                        </IndexCard>
+                    </div>
+                </div>
             ) : !error ? (
                 <Card>
                     <CardContent className="flex flex-col items-center gap-3 p-10 text-center">

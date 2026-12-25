@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 
 import { PageRows } from "@/components/notebook/PageTree"
 import { Button } from "@/components/ui/button"
+import { Select } from "@/components/ui/select"
 import { childrenByParent, insideOf } from "@/lib/pageTree"
 import type { NotebookPageSummary } from "@/types/type.ts"
 
@@ -44,15 +45,15 @@ export default function AllPages({ pages, onAdd }: { pages: NotebookPageSummary[
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-muted-foreground">All pages <span className="font-normal">({pages.length})</span></h2>
                 <div className="flex items-center gap-2">
-                    <select value={sort} aria-label="Sort pages" className="h-9 rounded-md border border-input bg-card px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                    <Select value={sort} aria-label="Sort pages" className="w-auto"
                         onChange={(event) => {
                             setSort(event.target.value)
                             localStorage.setItem(SORT_KEY, event.target.value)
                         }}>
                         <option value="name">Sort by name</option>
                         <option value="edited">Sort by last edited</option>
-                    </select>
-                    {parents.length ? <Button type="button" variant="outline" className="h-9" onClick={() => change(new Set(allOpen ? [] : parents))}>{allOpen ? "Close all" : "Open all"}</Button> : null}
+                    </Select>
+                    {parents.length ? <Button type="button" variant="outline" onClick={() => change(new Set(allOpen ? [] : parents))}>{allOpen ? "Close all" : "Open all"}</Button> : null}
                 </div>
             </div>
             {/* The first row's top line sits under the box's own */}
