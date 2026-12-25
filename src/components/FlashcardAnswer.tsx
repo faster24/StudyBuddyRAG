@@ -3,7 +3,7 @@ import SourceLink from "@/components/SourceLink"
 import type { Flashcard } from "@/types/type.ts"
 
 /** A card's answer, reasoning and sources, as shown once it's revealed. */
-export default function FlashcardAnswer({ card }: { card: Flashcard }) {
+export default function FlashcardAnswer({ card }: { card: Pick<Flashcard, "answer" | "explanation" | "citations" | "edited"> }) {
     return (
         <section className="space-y-4">
             <div className="space-y-1">
@@ -23,6 +23,7 @@ export default function FlashcardAnswer({ card }: { card: Flashcard }) {
                     ))}
                 </ul>
             ) : null}
+            {card.edited ? <p className="text-xs text-muted-foreground">Edited by you</p> : null}
         </section>
     )
 }

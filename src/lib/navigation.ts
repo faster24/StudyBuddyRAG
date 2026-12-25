@@ -29,7 +29,7 @@ export const navGroups: NavGroup[] = [
             { title: "Exam plans", href: "/plans", icon: CalendarClock, description: "Pace your notes to an exam date" },
             { title: "Calendar", href: "/calendar", icon: CalendarDays, description: "Classes, study time, exams and reviews" },
             { title: "Mail", href: "/mail", icon: Mail, description: "Dates found in your mail, and help with replies" },
-            { title: "Generate Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas", notInSidebar: true },
+            { title: "New Flashcards", href: "/flashcards", icon: Layers3, description: "Write your own cards or generate them", notInSidebar: true },
             { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic", notInSidebar: true },
             { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
         ],

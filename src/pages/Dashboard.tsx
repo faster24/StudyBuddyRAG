@@ -94,7 +94,7 @@ export default function Dashboard() {
             AuthService.getCurrentUser(),
             DocumentService.list(),
             QuizService.list(),
-            FlashcardService.list(1),
+            FlashcardService.list({ limit: 1 }),
             FlashcardService.due(1),
         ]).then(([user, documents, quizzes, flashcards, due]) => {
             if (!active) {

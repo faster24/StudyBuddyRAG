@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Layers3 } from "lucide-react";
 
+import CardForm from "@/components/flashcards/CardForm";
+import DeckSelect from "@/components/flashcards/DeckSelect";
 import IndexCard from "@/components/IndexCard";
 import Markdown from "@/components/Markdown";
 import PageHeader from "@/components/PageHeader";
@@ -11,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDecks } from "@/hooks/use-decks";
 import { getErrorMessage } from "@/lib/errors";
 import AuthService from "@/services/authService";
 import FlashcardService from "@/services/flashcardService";
@@ -34,6 +38,10 @@ export default function FlashcardPage() {
     const [topic, setTopic] = useState(initialFormState.topic);
     const [goal, setGoal] = useState(initialFormState.goal);
     const [mode, setMode] = useState(initialFormState.mode);
+    const { decks } = useDecks();
+    const [deckId, setDeckId] = useState("");
+    // A deck deleted in another tab falls back to General, which is what the picker then shows
+    const chosenDeck = decks?.some((d) => d.id === deckId) ? deckId : "";
 
     const [cards, setCards] = useState<FlashcardItem[]>([]);
     const [revealedCardIds, setRevealedCardIds] = useState<Set<string>>(new Set());
@@ -77,6 +85,7 @@ export default function FlashcardPage() {
                 ...(trimmedTopic ? { topic: trimmedTopic } : {}),
                 ...(trimmedGoal ? { goal: trimmedGoal } : {}),
                 ...(trimmedMode ? { mode: trimmedMode } : {}),
+                ...(chosenDeck ? { deck_id: chosenDeck } : {}),
             });
             setCards(response.cards);
             setRevealedCardIds(new Set());
@@ -106,9 +115,22 @@ export default function FlashcardPage() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                title="Generate Flashcards"
-                description="Generate study cards from your notes and the question bank, then test yourself."
+                title="New Flashcards"
+                description="Write your own cards, or generate them from your notes and the question bank."
             />
+
+            {/* Both tabs stay mounted, so switching keeps what's typed */}
+            <Tabs defaultValue="write" className="space-y-6">
+                <TabsList>
+                    <TabsTrigger value="write">Write my own</TabsTrigger>
+                    <TabsTrigger value="generate">Generate with AI</TabsTrigger>
+                </TabsList>
+                <TabsContent value="write" forceMount className="data-[state=inactive]:hidden">
+                    <Card className="max-w-3xl">
+                        <CardContent className="pt-6"><CardForm /></CardContent>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="generate" forceMount className="space-y-6 data-[state=inactive]:hidden">
 
             <Card>
                 <CardHeader>
@@ -170,6 +192,11 @@ export default function FlashcardPage() {
                                 />
                             </label>
                         </section>
+
+                        <div className="space-y-2">
+                            <label htmlFor="flashcard-deck" className="text-sm font-medium">Deck</label>
+                            <DeckSelect id="flashcard-deck" decks={decks} value={chosenDeck} onChange={setDeckId} />
+                        </div>
 
                         <Button type="submit" disabled={isSubmitDisabled} data-testid="flashcard-generate-btn">
                             {isGenerating ? <Spinner className="h-4 w-4" /> : <Layers3 className="h-4 w-4" />}
@@ -282,6 +309,8 @@ export default function FlashcardPage() {
                     )}
                 </CardContent>
             </Card>
+                </TabsContent>
+            </Tabs>
         </main>
     );
 }

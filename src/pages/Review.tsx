@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import { CheckCircle2 } from "lucide-react"
 
+import AllCards from "@/components/flashcards/AllCards"
+import DeckSelect from "@/components/flashcards/DeckSelect"
 import FlashcardAnswer from "@/components/FlashcardAnswer"
 import Markdown from "@/components/Markdown"
 import IndexCard from "@/components/IndexCard"
@@ -11,11 +13,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useDecks } from "@/hooks/use-decks"
 import { getErrorMessage } from "@/lib/errors"
 import FlashcardService from "@/services/flashcardService"
 import type { Flashcard, FlashcardReviewResult } from "@/types/type.ts"
 
-export default function Review() {
+function DueCards() {
+    const { decks } = useDecks()
+    const [deckId, setDeckId] = useState("")
     const [queue, setQueue] = useState<Flashcard[] | null>(null)
     const [dueTotal, setDueTotal] = useState(0)
     const [reviewed, setReviewed] = useState(0)
@@ -23,23 +29,35 @@ export default function Review() {
     const [isRating, setIsRating] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
+    const latest = useRef(0)
+
     const load = useCallback(async () => {
         try {
             setError(null)
-            const data = await FlashcardService.due()
+            const mine = ++latest.current
+            const data = await FlashcardService.due(50, deckId)
+            // Another deck was picked meanwhile
+            if (mine !== latest.current) return
             setQueue(data.cards)
             setDueTotal(data.due_total)
         } catch (err) {
             setError(getErrorMessage(err, "We couldn't load your review queue."))
             setQueue([])
         }
-    }, [])
+    }, [deckId])
 
     useEffect(() => {
         void load()
     }, [load])
 
+    const chooseDeck = (id: string) => {
+        setQueue(null)
+        setRevealed(false)
+        setDeckId(id)
+    }
+
     const card = queue?.[0]
+    const deckName = decks?.find((d) => d.id === card?.deck_id)?.name
 
     const rate = async (result: FlashcardReviewResult) => {
         if (!card || isRating) {
@@ -66,16 +84,11 @@ export default function Review() {
     }
 
     return (
-        <main className="mx-auto w-full max-w-3xl space-y-6">
-            <PageHeader
-                title="Flashcards"
-                description="Cards come back just before you'd forget them. Know pushes a card further out; Again brings it back tomorrow."
-                actions={
-                    <Button asChild>
-                        <Link to="/flashcards">New flashcards</Link>
-                    </Button>
-                }
-            />
+        <div className="space-y-6">
+            <div className="space-y-2">
+                <label htmlFor="due-deck" className="text-sm font-medium">Deck</label>
+                <DeckSelect id="due-deck" decks={decks} value={deckId} onChange={chooseDeck} all="All decks" count="due" disabled={isRating} />
+            </div>
 
             {error ? (
                 <Alert variant="destructive">
@@ -94,7 +107,7 @@ export default function Review() {
                     under={dueTotal - 1}
                     top={
                         <>
-                            <span>{card.concept_tags[0] ?? "Flashcard"}</span>
+                            <span>{card.concept_tags[0] ?? deckName ?? "Flashcard"}</span>
                             <span aria-live="polite">
                                 {dueTotal} {dueTotal === 1 ? "card" : "cards"} due{reviewed > 0 ? `, ${reviewed} reviewed` : ""}
                             </span>
@@ -126,7 +139,7 @@ export default function Review() {
                     <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
                         <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
                         <h2 className="text-lg font-semibold">
-                            {reviewed > 0 ? `Done for today: ${reviewed} reviewed` : "Nothing due right now"}
+                            {reviewed > 0 ? `Done for today: ${reviewed} reviewed` : deckId ? "Nothing due in this deck" : "Nothing due right now"}
                         </h2>
                         <p className="max-w-md text-sm text-muted-foreground">
                             Come back tomorrow for the next cards. Missed quiz questions and new flashcards are added here automatically.
@@ -138,6 +151,30 @@ export default function Review() {
                     </CardContent>
                 </Card>
             ) : null}
+        </div>
+    )
+}
+
+export default function Review() {
+    return (
+        <main className="mx-auto w-full max-w-3xl space-y-6">
+            <PageHeader
+                title="Flashcards"
+                description="Cards come back just before you'd forget them. Know pushes a card further out; Again brings it back tomorrow."
+                actions={
+                    <Button asChild>
+                        <Link to="/flashcards">New flashcards</Link>
+                    </Button>
+                }
+            />
+            <Tabs defaultValue="due" className="space-y-6">
+                <TabsList>
+                    <TabsTrigger value="due">Due today</TabsTrigger>
+                    <TabsTrigger value="all">All cards</TabsTrigger>
+                </TabsList>
+                <TabsContent value="due"><DueCards /></TabsContent>
+                <TabsContent value="all"><AllCards /></TabsContent>
+            </Tabs>
         </main>
     )
 }

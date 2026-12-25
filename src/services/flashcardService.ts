@@ -1,6 +1,9 @@
 import instance from "./instance";
 import { REVIEW_UPDATED_EVENT, TIMEZONE, USAGE_UPDATED_EVENT } from "@/lib/events";
 import type {
+    Deck,
+    Flashcard,
+    FlashcardText,
     FlashcardDueResponse,
     FlashcardReviewResponse,
     FlashcardReviewResult,
@@ -8,6 +11,8 @@ import type {
     FlashcardGenerateResponse,
     FlashcardListResponse,
 } from "@/types/type.ts";
+
+const changed = () => window.dispatchEvent(new Event(REVIEW_UPDATED_EVENT));
 
 const FlashcardService = {
     generate: async (payload: FlashcardGenerateRequest): Promise<FlashcardGenerateResponse> => {
@@ -29,17 +34,52 @@ const FlashcardService = {
         return data;
     },
 
-    list: async (limit?: number): Promise<FlashcardListResponse> => {
-        const { data } = await instance.get<FlashcardListResponse>("/flashcards", {
-            params: limit !== undefined ? { limit } : undefined,
-            silent: true,
-        });
+    list: async (params: { limit?: number; skip?: number; deck_id?: string; q?: string }): Promise<FlashcardListResponse> => {
+        const { data } = await instance.get<FlashcardListResponse>("/flashcards", { params, silent: true });
         return data;
     },
 
-    due: async (limit = 50): Promise<FlashcardDueResponse> => {
-        const { data } = await instance.get<FlashcardDueResponse>("/flashcards/due", { params: { limit }, silent: true });
+    due: async (limit = 50, deckId = ""): Promise<FlashcardDueResponse> => {
+        const { data } = await instance.get<FlashcardDueResponse>("/flashcards/due", { params: { limit, deck_id: deckId }, silent: true });
         return data;
+    },
+
+    write: async (card: FlashcardText): Promise<Flashcard> => {
+        const { data } = await instance.post<Flashcard>("/flashcards", { ...card, tz: TIMEZONE }, { silent: true });
+        changed();
+        return data;
+    },
+
+    edit: async (cardId: string, card: FlashcardText): Promise<Flashcard> => {
+        const { data } = await instance.patch<Flashcard>(`/flashcards/${encodeURIComponent(cardId)}`, card, { silent: true });
+        changed();
+        return data;
+    },
+
+    remove: async (cardId: string): Promise<void> => {
+        await instance.delete(`/flashcards/${encodeURIComponent(cardId)}`, { silent: true });
+        changed();
+    },
+
+    decks: async (): Promise<Deck[]> => {
+        const { data } = await instance.get<{ decks: Deck[] }>("/flashcards/decks", { silent: true });
+        return data.decks;
+    },
+
+    createDeck: async (name: string): Promise<Deck> => {
+        const { data } = await instance.post<Deck>("/flashcards/decks", { name }, { silent: true });
+        changed();
+        return data;
+    },
+
+    renameDeck: async (id: string, name: string): Promise<void> => {
+        await instance.patch(`/flashcards/decks/${encodeURIComponent(id)}`, { name }, { silent: true });
+        changed();
+    },
+
+    removeDeck: async (id: string): Promise<void> => {
+        await instance.delete(`/flashcards/decks/${encodeURIComponent(id)}`, { silent: true });
+        changed();
     },
 
     review: async (cardId: string, result: FlashcardReviewResult): Promise<FlashcardReviewResponse> => {

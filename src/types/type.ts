@@ -218,6 +218,24 @@ export interface Flashcard {
     created_at: string;
     // Local day this card is next due for review; null for cards made before scheduling (due now)
     due_day?: string | null;
+    deck_id?: string | null;
+    // The student changed a card they didn't write
+    edited?: boolean;
+}
+
+export interface FlashcardText {
+    question: string;
+    answer: string;
+    explanation: string;
+    deck_id?: string;
+}
+
+export interface Deck {
+    id: string;
+    name: string;
+    is_general: boolean;
+    total: number;
+    due: number;
 }
 
 export interface FlashcardDueResponse {
@@ -242,6 +260,7 @@ export interface FlashcardGenerateRequest {
     mode?: string;
     // Notebook text the cards must be about
     text?: string;
+    deck_id?: string;
 }
 
 export interface FlashcardGenerateResponse {
