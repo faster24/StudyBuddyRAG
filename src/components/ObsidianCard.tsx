@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getErrorMessage } from "@/lib/errors"
+import { canInstall, installPlugin, openLink } from "@/lib/obsidianInstall"
 import ObsidianService from "@/services/obsidianService"
 import WorkspaceService from "@/services/workspaceService"
 import type { ObsidianLink, Workspace } from "@/types/type.ts"
@@ -72,8 +73,9 @@ export default function ObsidianCard() {
     const [workspaces, setWorkspaces] = useState<Workspace[]>([])
     const [error, setError] = useState<string | null>(null)
     const [chosen, setChosen] = useState("")
-    const [code, setCode] = useState<string | null>(null)
+    const [made, setMade] = useState<{ workspace: string; code: string } | null>(null)
     const [busy, setBusy] = useState(false)
+    const [install, setInstall] = useState<{ vault: string; enabled: boolean } | null>(null)
 
     const load = useCallback(() => Promise.all([ObsidianService.list(), WorkspaceService.list()]).then(([found, all]) => {
         setLinks(found)
@@ -89,11 +91,29 @@ export default function ObsidianCard() {
 
     const free = workspaces.filter((w) => !w.archived && !links?.some((link) => link.workspace_id === w.id))
     const workspace = free.find((w) => w.id === chosen) ?? free[0]
+    // Once connected, the used code and the vault it went to are done with
+    const code = made && made.workspace === workspace?.id ? made.code : null
+    const installed = links?.some((link) => link.vault === install?.vault) ? null : install
+
+    const runInstall = async () => {
+        try {
+            setBusy(true)
+            // First, because the browser only opens it right after a click
+            const vault = await window.showDirectoryPicker!({ id: "obsidian-vault", mode: "readwrite" })
+            setInstall({ vault: vault.name, ...await installPlugin(vault) })
+        } catch (err) {
+            // Closed without choosing a folder
+            if (err instanceof DOMException && err.name === "AbortError") return
+            toast.error(getErrorMessage(err, "We couldn't install the plugin."))
+        } finally {
+            setBusy(false)
+        }
+    }
 
     const getCode = async () => {
         try {
             setBusy(true)
-            setCode(await ObsidianService.newCode(workspace.id))
+            setMade({ workspace: workspace.id, code: await ObsidianService.newCode(workspace.id) })
         } catch (err) {
             toast.error(getErrorMessage(err, "We couldn't make a code."))
         } finally {
@@ -123,21 +143,44 @@ export default function ObsidianCard() {
                 {links?.length ? <ul className="space-y-3">{links.map((link) => <LinkedFolder key={link.id} link={link} onChange={() => void load()} />)}</ul> : null}
                 {links && workspace ? (
                     <div className="space-y-4">
-                        <h3 className="text-sm font-medium">{links.length ? "Connect another folder" : "Connect a folder"}</h3>
+                        <h3 className="text-sm font-medium">{links.length ? "Connect another vault" : "Connect a vault"}</h3>
                         <ol className="list-decimal space-y-4 pl-5 text-sm">
-                            <li>
-                                Download <a className="text-primary underline" href="/obsidian-plugin/main.js" download>main.js</a> and{" "}
-                                <a className="text-primary underline" href="/obsidian-plugin/manifest.json" download>manifest.json</a> into a folder named{" "}
-                                <code className="break-all">.obsidian/plugins/studybuddy-sync</code> in your vault. Then restart Obsidian and turn on StudyBuddy Sync under Community plugins.
+                            <li className="space-y-2">
+                                {canInstall() ? (
+                                    <>
+                                        <p>Install the plugin in your vault, the folder that holds your notes. Skip this if the vault already has it.</p>
+                                        <Button type="button" variant={installed ? "outline" : "default"} disabled={busy} onClick={() => void runInstall()}>
+                                            {installed ? "Install in another vault" : "Install in Obsidian"}
+                                        </Button>
+                                        <div role="status">
+                                            {installed ? (
+                                                <p>
+                                                    <span className="font-medium">Installed in {installed.vault}.</span> Now restart Obsidian.{" "}
+                                                    {installed.enabled
+                                                        ? "If you've never used community plugins in this vault, turn them on in Settings, under Community plugins."
+                                                        : "Then turn on StudyBuddy Sync in Settings, under Community plugins."}
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p>
+                                            Download <a className="text-primary underline" href="/obsidian-plugin/studybuddy-sync.zip" download>the plugin</a>. In Obsidian's settings, open
+                                            Community plugins, click the folder icon and extract the zip there. Then restart Obsidian and turn on StudyBuddy Sync in the same place.
+                                        </p>
+                                        <p className="text-muted-foreground">Chrome and Edge on a computer can install it for you. Skip this if the vault already has it.</p>
+                                    </>
+                                )}
                             </li>
                             <li className="space-y-2">
                                 <Label htmlFor="obsidian-workspace">Choose the workspace to sync with, and get a code.</Label>
                                 <div className="flex flex-wrap gap-2">
                                     <select id="obsidian-workspace" value={workspace.id} className="h-9 min-w-0 max-w-full rounded-md border border-input bg-card px-3 text-sm"
-                                            onChange={(e) => { setChosen(e.target.value); setCode(null) }}>
+                                            onChange={(e) => { setChosen(e.target.value); setMade(null) }}>
                                         {free.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                                     </select>
-                                    <Button type="button" disabled={busy} onClick={() => void getCode()}>{code ? "Get a new code" : "Get a code"}</Button>
+                                    <Button type="button" variant={code ? "outline" : "default"} disabled={busy} onClick={() => void getCode()}>{code ? "Get a new code" : "Get a code"}</Button>
                                 </div>
                                 {code ? (
                                     <div className="space-y-1">
@@ -149,7 +192,15 @@ export default function ObsidianCard() {
                                     </div>
                                 ) : null}
                             </li>
-                            <li>In Obsidian, open the plugin's settings, paste the code and choose a folder. You'll see what will happen before anything is copied.</li>
+                            <li className="space-y-2">
+                                <p>Open the plugin's settings with the code filled in, and choose a folder there. You'll see what will happen before anything is copied.</p>
+                                {code ? (
+                                    <>
+                                        <Button asChild><a href={openLink(code, installed?.vault)}>Open in Obsidian</a></Button>
+                                        <p className="text-muted-foreground">Nothing happens? Copy the code and paste it in Obsidian's settings, under StudyBuddy Sync.</p>
+                                    </>
+                                ) : null}
+                            </li>
                         </ol>
                     </div>
                 ) : null}

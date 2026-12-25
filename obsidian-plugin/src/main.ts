@@ -61,7 +61,19 @@ export default class StudyBuddySync extends Plugin {
         this.status = this.addStatusBarItem()
         this.status.addClass("mod-clickable")
         this.registerDomEvent(this.status, "click", () => void (this.approval ? this.approve() : this.sync()))
-        this.addSettingTab(new SyncSettings(this.app, this))
+        const tab = new SyncSettings(this.app, this)
+        this.addSettingTab(tab)
+        // Any website can open this link, so it only fills in the form. The student still connects and confirms
+        this.registerObsidianProtocolHandler("studybuddy-sync", ({ code }) => {
+            if (this.settings.key) return void new Notice(`StudyBuddy: this vault is already linked to "${this.settings.workspace}". Disconnect it first to link another workspace.`)
+            tab.code = code ?? ""
+            // Not in Obsidian's types
+            const { setting } = this.app as App & { setting?: { open(): void; openTabById(id: string): void } }
+            if (!setting) return void new Notice("StudyBuddy: your code is filled in. Open Settings, then StudyBuddy Sync.", 0)
+            setting.open()
+            setting.openTabById(this.manifest.id)
+            tab.display() // it may have been open already, showing the old code
+        })
         this.addCommand({ id: "sync-now", name: "Sync now", callback: () => void this.sync() })
         this.registerMarkdownCodeBlockProcessor("studybuddy", (source, el, ctx) => this.card(source, el, ctx.sourcePath))
 
@@ -257,7 +269,7 @@ export default class StudyBuddySync extends Plugin {
 
 class SyncSettings extends PluginSettingTab {
     private plugin: StudyBuddySync
-    private code = ""
+    code = ""
     private folder = ""
     private excluded = ""
 
@@ -306,7 +318,7 @@ class SyncSettings extends PluginSettingTab {
     private disconnected() {
         const { containerEl, plugin } = this
         containerEl.createEl("p", { text: "This copies the notes you choose to your StudyBuddy account, and keeps both sides the same while Obsidian is open." })
-        new Setting(containerEl).setName("Code").setDesc("In StudyBuddy, open Integrations, then Obsidian, and choose Get a code. It works once, for 10 minutes.")
+        new Setting(containerEl).setName("Code").setDesc("In StudyBuddy, open Integrations and get a code under Obsidian. Open in Obsidian fills it in here, or you can paste it. It works once, for 10 minutes.")
             .addText((t) => t.setValue(this.code).onChange((v) => { this.code = v }))
         new Setting(containerEl).setName("Folder").setDesc("The folder to sync, such as School/Biology. Leave empty for the whole vault.")
             .addText((t) => t.setValue(this.folder).onChange((v) => { this.folder = v }))

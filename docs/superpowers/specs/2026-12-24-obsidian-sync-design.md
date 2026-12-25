@@ -85,7 +85,8 @@ Before starting, the plugin says that notes in the chosen folder are copied to S
 - **A folder's note deleted, its folder kept:** the page stays for its subpages, and its text goes to Trash as a page of its own.
 - **Moved on both sides:** Obsidian's place wins.
 - Folders to leave out are chosen when connecting and can't be changed while connected.
-- The build puts the plugin in `public/obsidian-plugin/`, and the Obsidian card offers it for download.
+- The build puts the plugin in `public/obsidian-plugin/`, and the Obsidian card installs it: in Chrome and Edge the student picks the vault and the files are put in place, elsewhere they extract a zip.
+- **Open in Obsidian** passes the code to the plugin through an `obsidian://` link. The link only fills in the form, because any website can open one. The student still connects and confirms.
 - The mass-delete guard also asks when every note of a small link disappears.
 
 ## Build order
@@ -118,5 +119,5 @@ Branch `feat/obsidian` from `feat/mail` in both repos. Tests first, one commit p
 - When a note changes in Obsidian, page AI conversations attached to its paragraphs stay in the list but lose their place on the page.
 - `[[Links]]` show as plain text in StudyBuddy.
 - Phones aren't ruled out, but this version is tested on desktop only.
-- Until Obsidian lists the plugin, students copy its folder into the vault by hand. Listing needs a public repository and Obsidian's review.
+- Until Obsidian lists the plugin, students install it from the Obsidian card, and extract a zip by hand in Firefox and Safari. Listing needs a public repository and Obsidian's review.
 - If a student also uses another sync service, such as Obsidian Sync, both may act on the same file. The checks above still apply.
