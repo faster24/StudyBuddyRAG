@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import AdminService from "@/services/adminService"
 import type { AdminOverview, AdminUserRow, InviteCode } from "@/types/type.ts"
@@ -277,9 +278,11 @@ export default function Admin() {
                                                         size="sm"
                                                         variant={row.blocked ? "outline" : "destructive"}
                                                         disabled={busy === row.uid}
-                                                        onClick={() => {
+                                                        onClick={async () => {
                                                             const name = row.display_name || row.email
-                                                            if (!row.blocked && !window.confirm(`Block ${name}? They'll be signed out and can't sign in again until unblocked.`)) {
+                                                            if (!row.blocked && !(await confirm({
+                                                                title: `Block ${name}?`, description: "They'll be signed out and can't sign in again until unblocked.", action: "Block", destructive: true,
+                                                            }))) {
                                                                 return
                                                             }
                                                             void run(row.uid, () => AdminService.setBlocked(row.uid, !row.blocked),

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import type { StudyItem } from "@/hooks/use-study-item"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { repoint } from "./study"
 
@@ -30,7 +31,10 @@ export default function StudyBlock({ editor, blockId, status, onRetry, onRemove,
     const place = quiz ? "Quizzes" : "Flashcards"
 
     const makeAnother = async () => {
-        if (!window.confirm(`Make ${quiz ? "a new quiz" : "new cards"} on the same material? This uses one of today's ${quiz ? "quizzes" : "flashcard sets"}. The old ${quiz ? "quiz stays" : "cards stay"} in ${place}.`)) return
+        if (!(await confirm({
+            title: quiz ? "Make a new quiz?" : "Make new cards?", action: quiz ? "Make quiz" : "Make cards",
+            description: `It uses the same material, and one of today's ${quiz ? "quizzes" : "flashcard sets"}. The old ${quiz ? "quiz stays" : "cards stay"} in ${place}.`,
+        }))) return
         try {
             setMaking(true)
             const attributes = await another()

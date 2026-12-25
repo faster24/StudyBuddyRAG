@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { blocksToMarkdown } from "@/lib/blocksToMarkdown"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { markdownToBlocks } from "@/lib/markdownToBlocks"
 import { sourceLabel } from "@/lib/sources"
@@ -57,7 +58,7 @@ function ThreadList({ editor, pageId, onOpen }: { editor: Editor; pageId: string
     }, [pageId])
 
     const remove = async (id: string) => {
-        if (!window.confirm("Delete this conversation? This can't be undone.")) return
+        if (!(await confirm({ title: "Delete this conversation?", description: "This can't be undone.", action: "Delete conversation", destructive: true }))) return
         try {
             await NotebookAiService.remove(id)
             setThreads((list) => list?.filter((t) => t.id !== id) ?? null)

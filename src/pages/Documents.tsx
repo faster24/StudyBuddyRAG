@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { confirm } from "@/lib/dialogs";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import DocumentService from "@/services/documentService";
@@ -196,7 +197,9 @@ export default function Documents() {
 	};
 
 	const handleDelete = async (document: DocumentMetadata) => {
-		if (!window.confirm(`Delete "${document.filename}"? The tutor will no longer use it. Passages you saved to Favorites are kept.`)) {
+		if (!(await confirm({
+			title: "Delete this document?", description: `The tutor will no longer use "${document.filename}". Passages you saved to Favorites are kept.`, action: "Delete document", destructive: true,
+		}))) {
 			return;
 		}
 

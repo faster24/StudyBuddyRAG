@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useNotebookPages } from "@/hooks/use-notebook-pages"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { NOTEBOOK_UPDATED_EVENT } from "@/lib/events"
 import { openPage, PageSaver, type PageBody, type SaverDeps, type SaveState } from "@/lib/pageSaver"
@@ -115,7 +116,9 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
     const trash = async () => {
         try {
             await saver.current?.flush()
-            if (saver.current?.unsaved && !window.confirm("Your latest changes aren't saved. Move this page to Trash anyway?")) return
+            if (saver.current?.unsaved && !(await confirm({
+                title: "Move this page to Trash anyway?", description: "Your latest changes aren't saved.", action: "Move to Trash", destructive: true,
+            }))) return
             await NotebookService.trash(page.id)
             toast.success(`Moved ${pageTitle(body.current)} to Trash`)
             navigate("/notebook")
@@ -141,8 +144,10 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
         }
     }
 
-    const loadNewer = () => {
-        if (!window.confirm("Load the newer version? Your unsaved changes on this page will be lost.")) return
+    const loadNewer = async () => {
+        if (!(await confirm({
+            title: "Load the newer version?", description: "Your unsaved changes on this page will be lost.", action: "Load newer version", destructive: true,
+        }))) return
         saver.current?.discard()
         onReload()
     }

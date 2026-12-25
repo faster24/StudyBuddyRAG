@@ -6,6 +6,7 @@ import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { askText } from "@/lib/dialogs"
 import { cn } from "@/lib/utils"
 import AiMenuItems from "./AiMenuItems"
 import { currentBlock } from "./blockActions"
@@ -35,9 +36,12 @@ export default function EditorToolbar({ editor }: { editor: Editor }) {
         }),
     })
 
-    const editLink = () => {
+    const editLink = async () => {
         const current = (editor.getAttributes("link").href as string | undefined) ?? ""
-        const typed = window.prompt("Link address (leave empty to remove the link)", current)
+        const typed = await askText({
+            title: current ? "Edit link" : "Add a link", description: current ? "Leave it empty to remove the link." : undefined,
+            label: "Link address", value: current, optional: current !== "", action: current ? "Save link" : "Add link",
+        })
         if (typed === null) return
         const chain = editor.chain().focus().extendMarkRange("link")
         if (!typed.trim()) {

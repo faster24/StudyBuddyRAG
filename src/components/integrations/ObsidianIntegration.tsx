@@ -8,6 +8,7 @@ import { NEW_SETUP, type Setup } from "@/components/integrations/setup"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import ObsidianService from "@/services/obsidianService"
 import WorkspaceService from "@/services/workspaceService"
@@ -31,8 +32,10 @@ function LinkedFolder({ link, onChange }: { link: ObsidianLink; onChange: () => 
         }
     }
 
-    const disconnect = () => {
-        if (window.confirm(`Disconnect "${link.workspace_name}" from Obsidian? Your notes and pages stay, but stop syncing.`)) {
+    const disconnect = async () => {
+        if (await confirm({
+            title: "Disconnect this folder?", description: `"${link.workspace_name}" stops syncing with Obsidian. Your notes and pages stay.`, action: "Disconnect", destructive: true,
+        })) {
             void run(() => ObsidianService.disconnect(link.id), "We couldn't disconnect this folder.")
         }
     }

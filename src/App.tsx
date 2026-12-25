@@ -18,6 +18,7 @@ import IntegrationCallback from "./pages/IntegrationCallback";
 import Mail from "./pages/Mail";
 import Classroom from "./pages/Classroom";
 import Tasks from "./pages/Tasks";
+import Dialogs from "@/components/Dialogs";
 import {Toaster} from "@/components/ui/sonner.tsx";
 import { Spinner } from "@/components/ui/spinner.tsx";
 
@@ -72,6 +73,7 @@ export default function App() {
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace/>}/>
             </Routes>
+            <Dialogs/>
             <Toaster richColors position="top-right"/>
         </ThemeProvider>
     );

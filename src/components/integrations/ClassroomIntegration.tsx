@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select } from "@/components/ui/select"
 import { sayDisconnected } from "@/lib/disconnected"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import IntegrationService from "@/services/integrationService"
 import type { ClassroomConnection, ClassroomSettings } from "@/types/type.ts"
@@ -33,9 +34,9 @@ export default function ClassroomIntegration({ classroom, onChange }: { classroo
         window.location.assign(await IntegrationService.classroomUrl())
     }, "We couldn't start connecting Google Classroom.")
 
-    const change = (changes: Partial<ClassroomSettings>) => {
+    const change = async (changes: Partial<ClassroomSettings>) => {
         if (changes.announcements && !classroom.can_announce) {
-            if (window.confirm("Google has to allow this first. Continue to Google?")) void connect()
+            if (await confirm({ title: "Continue to Google?", description: "Google has to allow this first.", action: "Continue to Google" })) void connect()
             return
         }
         void run(async () => {
@@ -44,8 +45,10 @@ export default function ClassroomIntegration({ classroom, onChange }: { classroo
         }, "We couldn't change this.")
     }
 
-    const disconnect = () => {
-        if (!window.confirm("Disconnect Google Classroom? The homework and announcements copied here are deleted. Nothing changes in Classroom.")) return
+    const disconnect = async () => {
+        if (!(await confirm({
+            title: "Disconnect Google Classroom?", description: "The homework and announcements copied here are deleted. Nothing changes in Classroom.", action: "Disconnect", destructive: true,
+        }))) return
         void run(async () => {
             sayDisconnected("Google Classroom", await IntegrationService.disconnect("classroom"))
             onChange()

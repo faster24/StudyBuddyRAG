@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { askText } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { WORKSPACES_UPDATED_EVENT } from "@/lib/events"
 import WorkspaceService from "@/services/workspaceService"
@@ -41,15 +42,13 @@ function WorkspaceRow({ workspace }: { workspace: Workspace }) {
         void run(() => WorkspaceService.update(workspace.id, { name: name.trim(), instructions }), "Workspace saved")
     }
 
-    const remove = () => {
-        const typed = window.prompt(
-            `Permanently delete "${workspace.name}" and everything in it: its documents, chats, flashcards, quizzes, exam plans, notebook pages and favorites? This can't be undone.\n\nType the workspace name to confirm.`,
-        )
+    const remove = async () => {
+        const typed = await askText({
+            title: "Delete this workspace?",
+            description: `This permanently deletes "${workspace.name}" and everything in it: its documents, chats, flashcards, quizzes, exam plans, notebook pages and favorites. This can't be undone.`,
+            label: `Type ${workspace.name} to confirm`, mustMatch: workspace.name, action: "Delete workspace", destructive: true,
+        })
         if (typed === null) return
-        if (typed.trim() !== workspace.name) {
-            toast.error("The name didn't match, so nothing was deleted.")
-            return
-        }
         void run(() => WorkspaceService.remove(workspace.id), `Deleted ${workspace.name}`)
     }
 

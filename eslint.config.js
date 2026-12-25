@@ -20,5 +20,7 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    // Use `confirm` and `askText` from src/lib/dialogs.ts instead of the browser's own pop-ups
+    rules: { 'no-alert': 'error' },
   },
 ])

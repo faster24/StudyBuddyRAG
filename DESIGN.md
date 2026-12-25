@@ -84,6 +84,7 @@ White cards on the light grey page with `shadow-soft`. No outline around cards; 
 
 - **Button:** `default` for the main action, `secondary` for its partner, `outline` for everything else, `ghost` in toolbars. `lg` for studying.
 - **Select, Input, Textarea, Progress, Tabs, Badge, Card, Sheet:** use the ones in `src/components/ui/`.
+- **Questions:** `confirm` and `askText` from `src/lib/dialogs.ts`, never the browser's pop-ups. The title is a short question, and the button names the action ("Delete quiz", not "OK"). Deleting or losing something is `destructive`.
 - **IndexCard:** every flashcard, everywhere. The first `<span>` in `top` becomes its topic chip.
 - **PageHeader:** the title, and any actions, of every page.
 

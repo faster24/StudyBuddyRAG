@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useNotebookPages } from "@/hooks/use-notebook-pages"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { NOTEBOOK_UPDATED_EVENT } from "@/lib/events"
 import { pageTitle, shortDate } from "@/lib/pageTree"
@@ -82,8 +83,8 @@ function Trash() {
                     <Button variant="outline" size="sm" onClick={() => void run(() => NotebookService.restore(page.id), `Restored ${pageTitle(page)}`)}>
                         <RotateCcw className="size-4" /> Restore
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-destructive" onClick={() => {
-                        if (window.confirm(`Permanently delete "${pageTitle(page)}"? This can't be undone.`)) {
+                    <Button variant="ghost" size="sm" className="text-destructive" onClick={async () => {
+                        if (await confirm({ title: "Delete this page permanently?", description: `"${pageTitle(page)}" will be deleted. This can't be undone.`, action: "Delete permanently", destructive: true })) {
                             void run(() => NotebookService.removeForever(page.id), `Deleted ${pageTitle(page)}`)
                         }
                     }}>

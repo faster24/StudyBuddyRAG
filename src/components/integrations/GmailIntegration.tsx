@@ -6,6 +6,7 @@ import IntegrationCard from "@/components/integrations/IntegrationCard"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { sayDisconnected } from "@/lib/disconnected"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import IntegrationService from "@/services/integrationService"
 import type { Integration, IntegrationPermissions } from "@/types/type.ts"
@@ -36,16 +37,18 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
         window.location.assign(await IntegrationService.connectUrl(organise))
     }, "We couldn't start connecting Gmail.")
 
-    const change = (key: keyof IntegrationPermissions, on: boolean) => {
+    const change = async (key: keyof IntegrationPermissions, on: boolean) => {
         if (key === "organise" && on && !gmail.can_organise) {
-            if (window.confirm("Google has to allow this first. Continue to Google?")) void connect(true)
+            if (await confirm({ title: "Continue to Google?", description: "Google has to allow this first.", action: "Continue to Google" })) void connect(true)
             return
         }
         void run(async () => onChange(await IntegrationService.setPermissions({ [key]: on })), "We couldn't change this.")
     }
 
-    const disconnect = () => {
-        if (!window.confirm("Disconnect Gmail? What was found in your mail and the list of actions are deleted. Calendar events and saved notes stay.")) return
+    const disconnect = async () => {
+        if (!(await confirm({
+            title: "Disconnect Gmail?", description: "What was found in your mail and the list of actions are deleted. Calendar events and saved notes stay.", action: "Disconnect", destructive: true,
+        }))) return
         void run(async () => {
             sayDisconnected("Gmail", await IntegrationService.disconnect("gmail"))
             onChange(null)

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { cn } from "@/lib/utils"
 import ChatService from "@/services/chatService"
@@ -387,7 +388,9 @@ export default function ChatAgent() {
         if (messages.length === 0 || isSending || isClearing) {
             return
         }
-        if (!window.confirm("Clear this conversation? StudyBuddy will also forget it. Answers you saved to Favorites are kept.")) {
+        if (!(await confirm({
+            title: "Clear this conversation?", description: "StudyBuddy will also forget it. Answers you saved to Favorites are kept.", action: "Clear conversation", destructive: true,
+        }))) {
             return
         }
 

@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDecks } from "@/hooks/use-decks"
+import { askText, confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import FlashcardService from "@/services/flashcardService"
 import type { Deck, Flashcard } from "@/types/type.ts"
@@ -70,18 +71,20 @@ export default function AllCards() {
     }
 
     const removeCard = async (card: Flashcard) => {
-        if (!window.confirm("Delete this card? It also disappears from any notebook page that shows it. This can't be undone.")) return
+        if (!(await confirm({
+            title: "Delete this card?", description: "It also disappears from any notebook page that shows it. This can't be undone.", action: "Delete card", destructive: true,
+        }))) return
         if (await run(() => FlashcardService.remove(card.card_id), "Card deleted")) await refresh()
     }
 
     const renameDeck = async (d: Deck) => {
-        const name = window.prompt("Rename this deck", d.name)?.trim()
+        const name = await askText({ title: "Rename this deck", label: "Deck name", value: d.name, maxLength: 60, action: "Rename" })
         if (name && name !== d.name) await run(() => FlashcardService.renameDeck(d.id, name), "Deck renamed")
     }
 
     const removeDeck = async (d: Deck) => {
-        const cards = d.total ? ` and its ${count(d.total)}? They also disappear from any notebook page that shows them.` : "?"
-        if (!window.confirm(`Delete "${d.name}"${cards} This can't be undone.`)) return
+        const cards = d.total ? ` and its ${count(d.total)} will be deleted. They also disappear from any notebook page that shows them.` : " will be deleted."
+        if (!(await confirm({ title: "Delete this deck?", description: `"${d.name}"${cards} This can't be undone.`, action: "Delete deck", destructive: true }))) return
         if (await run(() => FlashcardService.removeDeck(d.id), "Deck deleted")) setDeckId("")
     }
 

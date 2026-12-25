@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { safeLink } from "@/lib/classroom"
+import { confirm, confirmDiscard } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { TIMEZONE } from "@/lib/events"
 import { type BoardCard, cardDue, COLUMNS, notHandedIn } from "@/lib/tasks"
@@ -60,8 +61,8 @@ function TaskForm({ task, onClose, onSaved, onRemoved }: { task: Task; onClose: 
         if (minutes && "Notification" in window && Notification.permission === "default") void Notification.requestPermission()
     }
 
-    const close = () => {
-        if (!busy && ((!step.trim() && JSON.stringify(form) === JSON.stringify(fieldsOf(task))) || window.confirm("Close without saving your changes?"))) onClose()
+    const close = async () => {
+        if (!busy && ((!step.trim() && JSON.stringify(form) === JSON.stringify(fieldsOf(task))) || await confirmDiscard())) onClose()
     }
     const run = async (work: () => Promise<void>, fallback: string) => {
         try {
@@ -78,15 +79,15 @@ function TaskForm({ task, onClose, onSaved, onRemoved }: { task: Task; onClose: 
         const checklist = [...form.checklist, { text: step, done: false }].map((s) => ({ ...s, text: s.text.trim() })).filter((s) => s.text).slice(0, MAX_STEPS)
         void run(async () => onSaved(await TaskService.update(task.id, { ...form, checklist, timezone: TIMEZONE })), "We couldn't save the task.")
     }
-    const remove = () => {
-        if (window.confirm(`Delete "${task.title}"?`)) void run(async () => {
+    const remove = async () => {
+        if (await confirm({ title: "Delete this task?", description: `"${task.title}" will be deleted. This can't be undone.`, action: "Delete task", destructive: true })) void run(async () => {
             await TaskService.remove(task.id)
             onRemoved()
         }, "We couldn't delete the task.")
     }
 
     return (
-        <Sheet open onOpenChange={(open) => { if (!open) close() }}>
+        <Sheet open onOpenChange={(open) => { if (!open) void close() }}>
             <SheetContent className="w-full overflow-y-auto sm:max-w-md">
                 <SheetHeader>
                     <SheetTitle>Task</SheetTitle>
@@ -143,8 +144,8 @@ function TaskForm({ task, onClose, onSaved, onRemoved }: { task: Task; onClose: 
                     </Field>
                     <div className="flex items-center gap-2">
                         <Button type="submit" disabled={busy}>{busy ? <Spinner className="h-4 w-4" /> : null} Save</Button>
-                        <Button type="button" variant="ghost" onClick={close} disabled={busy}>Cancel</Button>
-                        <Button type="button" variant="ghost" className="ml-auto text-destructive hover:text-destructive" onClick={remove} disabled={busy}>Delete</Button>
+                        <Button type="button" variant="ghost" onClick={() => void close()} disabled={busy}>Cancel</Button>
+                        <Button type="button" variant="ghost" className="ml-auto text-destructive hover:text-destructive" onClick={() => void remove()} disabled={busy}>Delete</Button>
                     </div>
                 </form>
             </SheetContent>

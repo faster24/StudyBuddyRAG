@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import DocumentService from "@/services/documentService"
 import PlanService from "@/services/planService"
@@ -45,7 +46,7 @@ function PlanCard({ plan, onChange }: { plan: ExamPlan; onChange: () => Promise<
     }
 
     const remove = async () => {
-        if (!window.confirm(`Delete the plan for ${plan.name}? Cards you've already made stay in Flashcards.`)) {
+        if (!(await confirm({ title: `Delete the plan for ${plan.name}?`, description: "Cards you've already made stay in Flashcards.", action: "Delete plan", destructive: true }))) {
             return
         }
         try {

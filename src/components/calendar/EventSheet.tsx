@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { addDays, between, followStart, saveChoices, shift, weekdayOf } from "@/lib/calendar"
+import { confirm, confirmDiscard } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { TIMEZONE } from "@/lib/events"
 import CalendarService from "@/services/calendarService"
@@ -165,8 +166,8 @@ export default function EventSheet({ event, calendars, ask, onClose, onSaved }: 
         if (on && "Notification" in window && Notification.permission === "default") void Notification.requestPermission()
     }
 
-    const close = () => {
-        if (!busy && (JSON.stringify(form) === JSON.stringify(fieldsOf(event)) || window.confirm("Close without saving your changes?"))) onClose()
+    const close = async () => {
+        if (!busy && (JSON.stringify(form) === JSON.stringify(fieldsOf(event)) || await confirmDiscard())) onClose()
     }
 
     const run = async (work: () => Promise<void>, fallback: string) => {
@@ -199,7 +200,8 @@ export default function EventSheet({ event, calendars, ask, onClose, onSaved }: 
 
     const remove = async () => {
         if (!saved) return
-        const scope = saved.repeat ? await askScope("Delete event", ["this", "following", "all"]) : window.confirm(`Delete "${saved.title}"?`) ? "all" : null
+        const sure = () => confirm({ title: "Delete this event?", description: `"${saved.title}" will be deleted. This can't be undone.`, action: "Delete event", destructive: true })
+        const scope = saved.repeat ? await askScope("Delete event", ["this", "following", "all"]) : await sure() ? "all" : null
         if (scope) await run(() => CalendarService.remove(saved, scope), "Couldn't delete the event.")
     }
 
@@ -207,7 +209,7 @@ export default function EventSheet({ event, calendars, ask, onClose, onSaved }: 
     const [min, max] = form.all_day ? ["2000-01-01", "2099-12-30"] : ["2000-01-01T00:00", "2099-12-30T23:59"]
 
     return (
-        <Sheet open onOpenChange={(open) => { if (!open) close() }}>
+        <Sheet open onOpenChange={(open) => { if (!open) void close() }}>
             <SheetContent className="w-full overflow-y-auto sm:max-w-md">
                 <SheetHeader>
                     <SheetTitle>{saved ? "Event" : "New event"}</SheetTitle>
@@ -262,7 +264,7 @@ export default function EventSheet({ event, calendars, ask, onClose, onSaved }: 
                             {busy ? <Spinner className="h-4 w-4" /> : null}
                             {saved ? "Save" : "Add event"}
                         </Button>
-                        <Button type="button" variant="ghost" onClick={close} disabled={busy}>Cancel</Button>
+                        <Button type="button" variant="ghost" onClick={() => void close()} disabled={busy}>Cancel</Button>
                         {saved ? <Button type="button" variant="ghost" className="ml-auto text-destructive hover:text-destructive" onClick={() => void remove()} disabled={busy}>Delete</Button> : null}
                     </div>
                 </form>

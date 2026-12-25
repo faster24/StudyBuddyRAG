@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import type { ChangeScope } from "@/types/type.ts"
 
@@ -31,12 +31,12 @@ export function useChoice(): { ask: Ask; sheet: React.ReactNode } {
     }
 
     const sheet = (
-        <Sheet open={question !== null} onOpenChange={(open) => { if (!open) done(null) }}>
-            <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-md space-y-4 overflow-y-auto rounded-t-xl border-x">
-                <SheetHeader>
-                    <SheetTitle>{question?.title}</SheetTitle>
-                    <SheetDescription>{question?.description}</SheetDescription>
-                </SheetHeader>
+        <Dialog open={question !== null} onOpenChange={(open) => { if (!open) done(null) }}>
+            <DialogContent>
+                <div className="space-y-2">
+                    <DialogTitle>{question?.title}</DialogTitle>
+                    <DialogDescription>{question?.description}</DialogDescription>
+                </div>
                 <div className="flex flex-col gap-2">
                     {question?.choices.map((c) => (
                         <Button key={c.value} type="button" variant="outline"
@@ -47,8 +47,8 @@ export function useChoice(): { ask: Ask; sheet: React.ReactNode } {
                     ))}
                     <Button type="button" variant="ghost" onClick={() => done(null)}>Cancel</Button>
                 </div>
-            </SheetContent>
-        </Sheet>
+            </DialogContent>
+        </Dialog>
     )
     return { ask, sheet }
 }

@@ -8,6 +8,7 @@ import SourceLink from "@/components/SourceLink"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import { FAVORITES_UPDATED_EVENT } from "@/lib/events"
 import { describeSource } from "@/lib/sources"
@@ -67,8 +68,8 @@ function FavoriteCard({ favorite, onInsert, picked, onPick }: { favorite: Favori
                 <Button type="button" size="sm" variant="outline" disabled={busy} aria-expanded={open}
                     onClick={() => void run(async () => { await load(); setOpen(!open) })}>{open ? "Show less" : "Show all"}</Button>
                 {onInsert || onPick ? null : (
-                    <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={() => {
-                        if (window.confirm("Delete this favorite? If its chat or document is gone, this copy can't be recovered.")) {
+                    <Button size="sm" variant="ghost" className="text-destructive" disabled={busy} onClick={async () => {
+                        if (await confirm({ title: "Delete this favorite?", description: "If its chat or document is gone, this copy can't be recovered.", action: "Delete favorite", destructive: true })) {
                             void run(() => FavoriteService.remove(favorite.id))
                         }
                     }}><Trash2 className="size-4" /> Delete</Button>

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useDecks } from "@/hooks/use-decks"
+import { askText } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import FlashcardService from "@/services/flashcardService"
 import type { Flashcard } from "@/types/type.ts"
@@ -32,7 +33,7 @@ export default function CardForm({ card, onSaved }: { card?: Flashcard; onSaved?
     const chosen = decks?.find((d) => d.id === wanted && !d.is_general)?.id ?? ""
 
     const addDeck = async () => {
-        const name = window.prompt("Name the new deck")?.trim()
+        const name = await askText({ title: "New deck", label: "Deck name", maxLength: 60, action: "Add deck" })
         if (!name) return
         try {
             setBusy(true)

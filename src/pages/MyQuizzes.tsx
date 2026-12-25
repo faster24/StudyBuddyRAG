@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { confirm } from "@/lib/dialogs"
 import { getErrorMessage } from "@/lib/errors"
 import QuizService from "@/services/quizService"
 import type { QuizSummary } from "@/types/type.ts"
@@ -42,7 +43,7 @@ export default function MyQuizzes() {
     }, [loadQuizzes])
 
     const handleDelete = async (quiz: QuizSummary) => {
-        if (!window.confirm(`Delete "${quiz.title}" and its attempts?`)) {
+        if (!(await confirm({ title: "Delete this quiz?", description: `"${quiz.title}" and its attempts will be deleted. This can't be undone.`, action: "Delete quiz", destructive: true }))) {
             return
         }
 
