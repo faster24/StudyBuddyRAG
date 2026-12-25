@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { Mail as RefreshCw } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 
 import ActionItem from "@/components/mail/ActionItem"
@@ -84,9 +84,9 @@ export default function Mail() {
         <main className="w-full space-y-6">
             <PageHeader title="Mail" description="Dates found in your mail, and help with organising and replying."
                         actions={connected && gmail.permissions.find_events ? (
-                            <Button type="button" variant="outline" disabled={isChecking} onClick={() => void checkNow()}>
-                                {isChecking ? <Spinner className="h-4 w-4" /> : <RefreshCw aria-hidden="true" />}
-                                {isChecking ? "Checking..." : "Check now"}
+                            <Button type="button" variant="outline" size="icon" className="size-10" disabled={isChecking} onClick={() => void checkNow()}
+                                    aria-label={isChecking ? "Checking mail" : "Check mail now"} title="Check mail now">
+                                <RefreshCw className={isChecking ? "animate-spin" : undefined} aria-hidden="true" />
                             </Button>
                         ) : null} />
 
