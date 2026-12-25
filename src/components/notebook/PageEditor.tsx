@@ -130,7 +130,7 @@ export default function PageEditor({ pageId, title, canAddSubpage, content, edit
                 ? { type: "quizBlock", attrs: { quizId: (await QuizService.generate({ topic: about, difficulty, num_questions: count, text })).id } }
                 : { type: "flashcardsBlock", attrs: { cardIds: (await FlashcardService.generate({ genre: about, mode, text })).cards.map((c) => c.card_id) } }
             if (editor.isDestroyed) {
-                toast.success(quiz ? "Your quiz is ready in My Quizzes" : "Your flashcards are ready in Flashcards", {
+                toast.success(quiz ? "Your quiz is ready in Quizzes" : "Your flashcards are ready in Flashcards", {
                     description: "The page was closed before they could be added.", action: { label: "Open", onClick: () => void navigate(quiz ? "/my-quizzes" : "/review") },
                 })
                 return

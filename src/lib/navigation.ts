@@ -34,7 +34,7 @@ export const navGroups: NavGroup[] = [
             { title: "Classroom", href: "/classroom", icon: School, description: "Homework and announcements from your classes", needsClassroom: true },
             { title: "New Flashcards", href: "/flashcards", icon: Layers3, description: "Write your own cards or generate them", notInSidebar: true },
             { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic", notInSidebar: true },
-            { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
+            { title: "Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
         ],
     },
     {

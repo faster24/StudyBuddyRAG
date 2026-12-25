@@ -61,7 +61,7 @@ export default function MyQuizzes() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                title="My Quizzes"
+                title="Quizzes"
                 description="Take your generated quizzes and track your scores."
                 actions={
                     <Button asChild>

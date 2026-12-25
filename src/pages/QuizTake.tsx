@@ -40,7 +40,7 @@ export default function QuizTake() {
             <Button asChild variant="ghost" size="sm" className="-ml-2">
                 <Link to="/my-quizzes">
                     <ArrowLeft className="h-4 w-4" />
-                    My Quizzes
+                    Quizzes
                 </Link>
             </Button>
 

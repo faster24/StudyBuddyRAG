@@ -27,7 +27,7 @@ type StudyBlockProps = {
 export default function StudyBlock({ editor, blockId, status, onRetry, onRemove, noun, another, children }: StudyBlockProps) {
     const [making, setMaking] = useState(false)
     const quiz = noun === "quiz"
-    const place = quiz ? "My Quizzes" : "Flashcards"
+    const place = quiz ? "Quizzes" : "Flashcards"
 
     const makeAnother = async () => {
         if (!window.confirm(`Make ${quiz ? "a new quiz" : "new cards"} on the same material? This uses one of today's ${quiz ? "quizzes" : "flashcard sets"}. The old ${quiz ? "quiz stays" : "cards stay"} in ${place}.`)) return
