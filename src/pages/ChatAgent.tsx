@@ -20,7 +20,7 @@ import { useSavedFavorites } from "@/hooks/use-saved-favorites"
 import { describeSource } from "@/lib/sources"
 import { getWorkspaceId } from "@/lib/workspace"
 
-const initialSessionTitle = "Study with AI"
+const initialSessionTitle = "Chat"
 const initialMessageLimit = 50
 const sessionStorageKeyPrefix = "chat_session_id"
 const maxMessageLength = 8000
@@ -441,7 +441,7 @@ export default function ChatAgent() {
     return (
         <main className="flex h-[calc(100dvh-7rem)] min-h-[480px] w-full flex-col gap-4 md:h-[calc(100dvh-8rem)]">
             <PageHeader
-                title="Study with AI"
+                title="Chat"
                 description="Ask about your notes or any topic. Answers use your Knowledge Base and the exam question bank."
                 actions={
                     <Button

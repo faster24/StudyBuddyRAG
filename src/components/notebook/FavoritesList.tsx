@@ -117,7 +117,7 @@ export default function FavoritesList({ onInsert, picked, onPick }: FavoritesLis
                     : none ? (
                         found.q ? <p className="text-sm text-muted-foreground">No favorites match "{found.q}".</p> : (
                             <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                                <p>Nothing saved yet. Press Save under an answer in <Link to="/chat" className="text-primary underline">Study with AI</Link>, or under a passage in a <Link to="/knowledge-base" className="text-primary underline">Knowledge Base</Link> document.</p>
+                                <p>Nothing saved yet. Press Save under an answer in <Link to="/chat" className="text-primary underline">Chat</Link>, or under a passage in a <Link to="/knowledge-base" className="text-primary underline">Knowledge Base</Link> document.</p>
                             </div>
                         )
                     ) : (
