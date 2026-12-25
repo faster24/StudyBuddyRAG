@@ -45,7 +45,7 @@ function PlanCard({ plan, onChange }: { plan: ExamPlan; onChange: () => Promise<
     }
 
     const remove = async () => {
-        if (!window.confirm(`Delete the plan for ${plan.name}? Cards you've already made stay in Review.`)) {
+        if (!window.confirm(`Delete the plan for ${plan.name}? Cards you've already made stay in Flashcards.`)) {
             return
         }
         try {

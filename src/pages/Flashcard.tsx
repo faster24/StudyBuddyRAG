@@ -106,7 +106,7 @@ export default function FlashcardPage() {
     return (
         <main className="w-full space-y-6">
             <PageHeader
-                title="Flashcards"
+                title="Generate Flashcards"
                 description="Generate study cards from your notes and the question bank, then test yourself."
             />
 

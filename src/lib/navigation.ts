@@ -8,6 +8,8 @@ export type NavItem = {
     description: string
     // Shown only to admins in the sidebar
     adminOnly?: boolean
+    // Reached from another page, so left out of the sidebar
+    notInSidebar?: boolean
 }
 
 export type NavGroup = {
@@ -23,12 +25,12 @@ export const navGroups: NavGroup[] = [
             { title: "Overview", href: "/dashboard", icon: LayoutDashboard, description: "Your progress at a glance" },
             { title: "Study with AI", href: "/chat", icon: MessageSquareText, description: "Ask your AI tutor anything" },
             { title: "Notebook", href: "/notebook", icon: NotebookPen, description: "Write and organise your own notes" },
-            { title: "Review", href: "/review", icon: Repeat, description: "Cards due today, spaced over time" },
+            { title: "Flashcards", href: "/review", icon: Repeat, description: "Cards due today, spaced over time" },
             { title: "Exam plans", href: "/plans", icon: CalendarClock, description: "Pace your notes to an exam date" },
             { title: "Calendar", href: "/calendar", icon: CalendarDays, description: "Classes, study time, exams and reviews" },
             { title: "Mail", href: "/mail", icon: Mail, description: "Dates found in your mail, and help with replies" },
-            { title: "Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas" },
-            { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic" },
+            { title: "Generate Flashcards", href: "/flashcards", icon: Layers3, description: "Generate cards to review key ideas", notInSidebar: true },
+            { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic", notInSidebar: true },
             { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },
         ],
     },

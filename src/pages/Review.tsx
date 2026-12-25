@@ -68,13 +68,18 @@ export default function Review() {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-6">
             <PageHeader
-                title="Review"
+                title="Flashcards"
                 description="Cards come back just before you'd forget them. Know pushes a card further out; Again brings it back tomorrow."
+                actions={
+                    <Button asChild>
+                        <Link to="/flashcards">New flashcards</Link>
+                    </Button>
+                }
             />
 
             {error ? (
                 <Alert variant="destructive">
-                    <AlertTitle>Review unavailable</AlertTitle>
+                    <AlertTitle>Flashcards unavailable</AlertTitle>
                     <AlertDescription className="space-y-3">
                         <p>{error}</p>
                         <Button type="button" variant="outline" size="sm" onClick={() => void load()}>Retry</Button>

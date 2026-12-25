@@ -78,7 +78,7 @@ function TodayCard({ card, dueTotal, hasCards }: { card: Flashcard | null; dueTo
             question={failed ? "Your review cards didn't load." : hasCards ? "Nothing due today." : "Your first flashcards go here."}
         >
             <Button asChild size="lg">
-                <Link to={failed ? "/review" : "/flashcards"}>{failed ? "Open Review" : "Make flashcards"}</Link>
+                <Link to={failed ? "/review" : "/flashcards"}>{failed ? "Open Flashcards" : "Make flashcards"}</Link>
             </Button>
         </IndexCard>
     )
