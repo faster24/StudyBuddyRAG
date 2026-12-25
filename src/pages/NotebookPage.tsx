@@ -240,7 +240,7 @@ function EditablePage({ opened, meta, pages, onAdd, onReload }: {
                             <p>You're looking at your version, which isn't saved to the page. Choose what to keep.</p>
                             <div className="flex flex-wrap gap-2">
                                 <Button size="sm" disabled={copying} onClick={() => void keepMine()}>Keep mine as a new page</Button>
-                                <Button size="sm" variant="outline" disabled={copying} onClick={loadNewer}>Load the newer version</Button>
+                                <Button size="sm" variant="outline" disabled={copying} onClick={() => void loadNewer()}>Load the newer version</Button>
                             </div>
                         </AlertDescription>
                     </Alert>

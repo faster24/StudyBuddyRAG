@@ -95,7 +95,7 @@ function WorkspaceRow({ workspace }: { workspace: Workspace }) {
                                     onClick={() => void run(() => WorkspaceService.update(workspace.id, { archived: false }), `Restored ${workspace.name}`)}>
                                 Restore
                             </Button>
-                            <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={remove}>
+                            <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => void remove()}>
                                 Delete permanently
                             </Button>
                         </>

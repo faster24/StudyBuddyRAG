@@ -75,14 +75,14 @@ export default function ClassroomIntegration({ classroom, onChange }: { classroo
                     <div className="space-y-2">
                         <label htmlFor="classroom-remind" className="block text-sm font-medium">Remind me about homework</label>
                         <Select id="classroom-remind" value={settings.remind_minutes} disabled={busy} aria-describedby="classroom-remind-help"
-                                onChange={(e) => change({ remind_minutes: Number(e.target.value) as ClassroomSettings["remind_minutes"] })}>
+                                onChange={(e) => void change({ remind_minutes: Number(e.target.value) as ClassroomSettings["remind_minutes"] })}>
                             {REMIND.map(([minutes, label]) => <option key={minutes} value={minutes}>{label}</option>)}
                         </Select>
                         <p id="classroom-remind-help" className="text-sm text-muted-foreground">Only while StudyBuddy is open, and not for work you've handed in.</p>
                     </div>
                     <div className="flex items-start gap-3">
                         <Checkbox id="classroom-announcements" className="mt-0.5" checked={settings.announcements} disabled={busy}
-                                  aria-describedby="classroom-announcements-help" onCheckedChange={(c) => change({ announcements: c === true })} />
+                                  aria-describedby="classroom-announcements-help" onCheckedChange={(c) => void change({ announcements: c === true })} />
                         <div className="space-y-1">
                             <label htmlFor="classroom-announcements" className="cursor-pointer text-sm font-medium">Show announcements</label>
                             <p id="classroom-announcements-help" className="text-sm text-muted-foreground">Your teachers' posts from the last 30 days.</p>
@@ -102,7 +102,7 @@ export default function ClassroomIntegration({ classroom, onChange }: { classroo
                         {status === "reconnect" ? "Reconnect Google Classroom" : "Connect Google Classroom"}
                     </Button>
                 ) : null}
-                {status !== "disconnected" ? <Button type="button" variant="outline" disabled={busy} onClick={disconnect}>Disconnect</Button> : null}
+                {status !== "disconnected" ? <Button type="button" variant="outline" disabled={busy} onClick={() => void disconnect()}>Disconnect</Button> : null}
             </div>
         </IntegrationCard>
     )

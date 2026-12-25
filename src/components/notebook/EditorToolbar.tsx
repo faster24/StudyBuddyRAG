@@ -94,7 +94,7 @@ export default function EditorToolbar({ editor }: { editor: Editor }) {
             <ToolButton label="Bold" icon={Bold} active={state.bold} onClick={() => editor.chain().focus().toggleBold().run()} />
             <ToolButton label="Italic" icon={Italic} active={state.italic} onClick={() => editor.chain().focus().toggleItalic().run()} />
             <ToolButton label="Inline code" icon={Code} active={state.code} onClick={() => editor.chain().focus().toggleCode().run()} />
-            <ToolButton label="Link" icon={Link} active={state.link} onClick={editLink} />
+            <ToolButton label="Link" icon={Link} active={state.link} onClick={() => void editLink()} />
             <ToolButton label="Undo" icon={Undo2} disabled={!state.undo} onClick={() => editor.chain().focus().undo().run()} />
             <ToolButton label="Redo" icon={Redo2} disabled={!state.redo} onClick={() => editor.chain().focus().redo().run()} />
         </div>

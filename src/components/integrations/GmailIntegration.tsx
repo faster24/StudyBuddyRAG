@@ -77,7 +77,7 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
                         <div key={key} className="flex items-start gap-3">
                             <Checkbox id={`gmail-${key}`} className="mt-0.5" checked={gmail.permissions[key]} aria-describedby={`gmail-${key}-help`}
                                       disabled={busy || (key === "send" && !gmail.permissions.organise)}
-                                      onCheckedChange={(c) => change(key, c === true)} />
+                                      onCheckedChange={(c) => void change(key, c === true)} />
                             <div className="space-y-1">
                                 <label htmlFor={`gmail-${key}`} className="cursor-pointer text-sm font-medium">{label}</label>
                                 <p id={`gmail-${key}-help`} className="text-sm text-muted-foreground">{help}</p>
@@ -98,7 +98,7 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
                         {status === "reconnect" ? "Reconnect Gmail" : "Connect Gmail"}
                     </Button>
                 ) : null}
-                {status !== "disconnected" ? <Button type="button" variant="outline" className="h-10" disabled={busy} onClick={disconnect}>Disconnect</Button> : null}
+                {status !== "disconnected" ? <Button type="button" variant="outline" className="h-10" disabled={busy} onClick={() => void disconnect()}>Disconnect</Button> : null}
             </div>
         </IntegrationCard>
     )

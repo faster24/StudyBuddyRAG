@@ -64,7 +64,7 @@ function LinkedFolder({ link, onChange }: { link: ObsidianLink; onChange: () => 
                     </ul>
                 </details>
             ) : null}
-            <Button type="button" className="h-10" variant="outline" disabled={busy} onClick={disconnect}>Disconnect</Button>
+            <Button type="button" className="h-10" variant="outline" disabled={busy} onClick={() => void disconnect()}>Disconnect</Button>
         </li>
     )
 }
