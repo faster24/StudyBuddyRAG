@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { FileText, Pin, Plus, RotateCcw, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
-import PageTree from "@/components/notebook/PageTree"
+import AllPages from "@/components/notebook/AllPages"
 import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -13,15 +13,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useNotebookPages } from "@/hooks/use-notebook-pages"
 import { getErrorMessage } from "@/lib/errors"
 import { NOTEBOOK_UPDATED_EVENT } from "@/lib/events"
-import { pageTitle } from "@/lib/pageTree"
+import { pageTitle, shortDate } from "@/lib/pageTree"
 import NotebookService from "@/services/notebookService"
 import type { NotebookPageSummary } from "@/types/type.ts"
 
 const FavoritesList = lazy(() => import("@/components/notebook/FavoritesList"))
 
 const RECENT = 6
-
-const shortDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" })
 
 function PageCards({ title, pages }: { title: string; pages: NotebookPageSummary[] }) {
     if (!pages.length) return null
@@ -164,10 +162,7 @@ export default function Notebook() {
                                 <>
                                     <PageCards title="Pinned" pages={pages.filter((p) => p.pinned)} />
                                     <PageCards title="Recent" pages={pages.filter((p) => !p.pinned).slice(0, RECENT)} />
-                                    <section className="space-y-3">
-                                        <h2 className="text-sm font-semibold text-muted-foreground">All pages</h2>
-                                        <div className="rounded-xl border bg-card p-2"><PageTree pages={pages} onAdd={(id) => void add(id)} /></div>
-                                    </section>
+                                    <AllPages pages={pages} onAdd={(id) => void add(id)} />
                                 </>
                             )}
                         </>

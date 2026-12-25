@@ -6,6 +6,8 @@ export const MAX_LEVELS = 5
 
 export const pageTitle = (page: { title: string }): string => page.title || "Untitled"
 
+export const shortDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+
 /** Pages by parent id ("" for the top level), sorted by title. A page whose parent is missing counts as top level. */
 export function childrenByParent<T extends Page>(pages: T[]): Map<string, T[]> {
     const ids = new Set(pages.map((p) => p.id))
@@ -34,4 +36,29 @@ export function levelOf(pages: Page[], pageId: string): number {
     let level = 0
     for (let page = byId.get(pageId); page && level <= pages.length; page = byId.get(page.parent_id ?? "")) level++
     return level
+}
+
+/** The pages above this one, nearest first. */
+export function pathTo(pages: Page[], pageId: string): string[] {
+    const byId = new Map(pages.map((p) => [p.id, p]))
+    const path: string[] = []
+    for (let page = byId.get(byId.get(pageId)?.parent_id ?? ""); page && !path.includes(page.id); page = byId.get(page.parent_id ?? "")) path.push(page.id)
+    return path
+}
+
+/** For each page: how many pages are inside it, at any level, and the newest edit among them and itself. */
+export function insideOf<T extends Page & { updated_at: string }>(children: Map<string, T[]>): Map<string, { count: number; edited: string }> {
+    const found = new Map<string, { count: number; edited: string }>()
+    const visit = (page: T): { count: number; edited: string } => {
+        const all = { count: 0, edited: page.updated_at }
+        for (const child of children.get(page.id) ?? []) {
+            const { count, edited } = visit(child)
+            all.count += count + 1
+            if (edited > all.edited) all.edited = edited
+        }
+        found.set(page.id, all)
+        return all
+    }
+    for (const page of children.get("") ?? []) visit(page)
+    return found
 }
