@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import type { DateSelectArg, DatesSetArg, EventClickArg, EventInput } from "@fullcalendar/core"
 import dayGridPlugin from "@fullcalendar/daygrid"
@@ -16,15 +16,16 @@ import PageHeader from "@/components/PageHeader"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { addDays, localDay, localTime, saveChoices, shift } from "@/lib/calendar"
+import { safeLink } from "@/lib/classroom"
 import { getErrorMessage } from "@/lib/errors"
-import { TIMEZONE } from "@/lib/events"
+import { CLASSROOM_UPDATED_EVENT, TIMEZONE } from "@/lib/events"
 import CalendarService from "@/services/calendarService"
 import type { CalendarEvent, CalendarEventFields, CalendarLayers, ChangeScope, StudentCalendar } from "@/types/type.ts"
 
 import "@/components/calendar/calendar.css"
 
 const VIEWS = { month: "dayGridMonth", week: "timeGridWeek", day: "timeGridDay", agenda: "listMonth" }
-const LAYERS = { exams: "Exams", due: "Due reviews", past: "Past study" }
+const LAYERS = { exams: "Exams", homework: "Homework", due: "Due reviews", past: "Past study" }
 const HIDDEN_KEY = "calendar_hidden"
 const HOUR = 3_600_000
 const CLOCK = { hour: "numeric", minute: "2-digit" } as const
@@ -34,10 +35,13 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 function layerEvents(layers: CalendarLayers, isShown: (key: string) => boolean): EventInput[] {
     const item = (key: string, day: string, title: string, link: string | null): EventInput => ({
         id: `layer:${key}:${day}`, title, start: day, allDay: true, editable: false, interactive: link !== null,
-        classNames: ["cal-layer", ...(link ? [] : ["cal-plain"])], extendedProps: { link, rank: key.startsWith("exam") ? 0 : 2 },
+        classNames: ["cal-layer", ...(link ? [] : ["cal-plain"])], extendedProps: { link, rank: key.startsWith("exam") ? 0 : key.startsWith("homework") ? 1 : 2 },
     })
     return [
         ...(isShown("exams") ? layers.exams.map((e, i) => item(`exam${i}`, e.day, `Exam: ${e.name}`, "/plans")) : []),
+        // Google gives a moment; the day depends on where the student is
+        ...(isShown("homework") ? layers.homework.map((h) => item(`homework${h.id}`, localDay(new Date(h.due_at!)),
+            `${h.status === "done" ? "Handed in" : h.status === "missing" ? "Missing" : "Due"}: ${h.title}`, safeLink(h.link) ?? "/classroom")) : []),
         ...(isShown("due") ? layers.due.map((d) => item("due", d.day, `${count(d.count, "card", "cards")} due`, "/review")) : []),
         ...(isShown("past") ? [
             ...layers.quizzes.map((q, i) => item(`quiz${i}`, q.day, `Quiz: ${q.title}, ${Math.round(q.percentage)}%`, `/my-quizzes/${encodeURIComponent(q.quiz_id)}`)),
@@ -89,6 +93,13 @@ export default function Calendar() {
         }
     }, [])
 
+    useEffect(() => {
+        // Before the calendar has drawn there are no dates to load; it loads by itself then
+        const refresh = () => { if (range.current.from) void load() }
+        window.addEventListener(CLASSROOM_UPDATED_EVENT, refresh)
+        return () => window.removeEventListener(CLASSROOM_UPDATED_EVENT, refresh)
+    }, [load])
+
     const isShown = useCallback((key: string) => !hidden.includes(key), [hidden])
     const show = (key: string, shown: boolean) => {
         const next = shown ? hidden.filter((k) => k !== key) : [...hidden, key]
@@ -136,7 +147,11 @@ export default function Calendar() {
 
     const onClick = ({ event }: EventClickArg) => {
         if (event.extendedProps.event) setOpen(event.extendedProps.event as CalendarEvent)
-        else if (event.extendedProps.link) void navigate(event.extendedProps.link as string)
+        else if (event.extendedProps.link) {
+            const link = event.extendedProps.link as string
+            if (link.startsWith("/")) void navigate(link)
+            else window.open(link, "_blank", "noopener")
+        }
     }
 
     // Dragged or resized: save it, or put it back
@@ -165,7 +180,7 @@ export default function Calendar() {
 
     return (
         <main className="w-full space-y-6">
-            <PageHeader title="Calendar" description="Your events, with this workspace's exams, reviews and past study."
+            <PageHeader title="Calendar" description="Your events and homework, with this workspace's exams, reviews and past study."
                         actions={<Button type="button" onClick={addNow} disabled={!calendars.length}><Plus /> New event</Button>} />
 
             {error ? (
@@ -219,7 +234,7 @@ export default function Calendar() {
                 <aside className="space-y-6" aria-label="What to show">
                     <CalendarList calendars={calendars} isShown={isShown} onShow={show} onChange={() => void load()} ask={ask} />
                     <section className="space-y-1" aria-labelledby="study-layers">
-                        <h2 id="study-layers" className="text-sm font-semibold">From this workspace</h2>
+                        <h2 id="study-layers" className="text-sm font-semibold">Also show</h2>
                         {Object.entries(LAYERS).map(([key, label]) => (
                             <ShowToggle key={key} id={`show-${key}`} label={label} className="border border-dashed border-muted-foreground" shown={isShown(key)} onChange={(s) => show(key, s)} />
                         ))}

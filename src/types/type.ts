@@ -566,6 +566,7 @@ export type ChangeScope = "this" | "following" | "all";
 
 export interface CalendarLayers {
     exams: { day: string; name: string }[];
+    homework: Pick<Homework, "id" | "title" | "course" | "link" | "due_at" | "status">[];
     due: { day: string; count: number }[];
     quizzes: { day: string; quiz_id: string; title: string; percentage: number }[];
     reviewed: { day: string; count: number }[];
@@ -598,6 +599,60 @@ export interface Integration {
     permissions: IntegrationPermissions;
     // Whether Google has allowed changing mail
     can_organise: boolean;
+}
+
+export interface ClassroomSettings {
+    announcements: boolean;
+    // Minutes before homework is due; 0 is off
+    remind_minutes: 0 | 60 | 1440 | 2880;
+}
+
+export interface ClassroomConnection {
+    provider: "classroom";
+    available: boolean;
+    status: "disconnected" | "connected" | "reconnect";
+    address: string | null;
+    settings: ClassroomSettings;
+    // Whether Google has allowed reading announcements
+    can_announce: boolean;
+}
+
+export interface Integrations {
+    gmail: Integration;
+    classroom: ClassroomConnection;
+}
+
+export interface Disconnected {
+    // False if Google wasn't told; everything kept here is deleted either way
+    revoked: boolean;
+    // Google wasn't told because the other Google service uses the same account
+    shared: boolean;
+}
+
+export interface ClassroomFile {
+    title: string;
+    link: string | null;
+}
+
+export interface Homework {
+    id: string;
+    title: string;
+    text: string;
+    course: string;
+    link: string | null;
+    files: ClassroomFile[];
+    late: boolean;
+    due_at: string | null;
+    status: "todo" | "missing" | "done";
+}
+
+export interface Announcement {
+    id: string;
+    text: string;
+    course: string;
+    link: string | null;
+    files: ClassroomFile[];
+    posted_at: string;
 }
 
 export interface MailFinding {

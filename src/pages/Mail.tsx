@@ -31,7 +31,7 @@ export default function Mail() {
     const load = useCallback(async () => {
         try {
             const [all, f, a] = await Promise.all([IntegrationService.list(), MailService.findings(), MailService.actions()])
-            setGmail(all.find((i) => i.provider === "gmail") ?? null)
+            setGmail(all.gmail)
             setFindings(f)
             setActions(a)
             setError(null)

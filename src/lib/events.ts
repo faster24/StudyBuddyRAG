@@ -24,3 +24,9 @@ export const CALENDAR_UPDATED_EVENT = "studybuddy:calendar-updated"
 
 // Fired when a mail check finds something, so the Mail page refreshes
 export const MAIL_UPDATED_EVENT = "studybuddy:mail-updated"
+
+// Fired when a service is connected, disconnected or its settings change
+export const INTEGRATIONS_UPDATED_EVENT = "studybuddy:integrations-updated"
+
+// Fired after homework and announcements were copied from Google Classroom
+export const CLASSROOM_UPDATED_EVENT = "studybuddy:classroom-updated"

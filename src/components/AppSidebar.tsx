@@ -9,8 +9,9 @@ import { GraduationCap, LogOut } from "lucide-react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";
+import IntegrationService from "@/services/integrationService";
 import { isNavItemActive, navGroups } from "@/lib/navigation";
-import { PROFILE_UPDATED_EVENT } from "@/lib/events";
+import { INTEGRATIONS_UPDATED_EVENT, PROFILE_UPDATED_EVENT } from "@/lib/events";
 import { cn } from "@/lib/utils";
 import { setWorkspaceId } from "@/lib/workspace";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
@@ -40,6 +41,19 @@ export function AppSidebar() {
         return () => {
             active = false
             window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser)
+        }
+    }, [])
+
+    const [hasClassroom, setHasClassroom] = useState(false)
+    useEffect(() => {
+        let active = true
+        // After an error the link stays as it was
+        const load = () => void IntegrationService.list().then(({ classroom }) => active && setHasClassroom(classroom.status !== "disconnected"), () => null)
+        load()
+        window.addEventListener(INTEGRATIONS_UPDATED_EVENT, load)
+        return () => {
+            active = false
+            window.removeEventListener(INTEGRATIONS_UPDATED_EVENT, load)
         }
     }, [])
 
@@ -79,7 +93,7 @@ export function AppSidebar() {
                         <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
                         <SidebarGroupContent>
                             <SidebarMenu>
-                                {group.items.filter((item) => !item.notInSidebar && (!item.adminOnly || user?.role === "admin")).map((item) => {
+                                {group.items.filter((item) => !item.notInSidebar && (!item.needsClassroom || hasClassroom) && (!item.adminOnly || user?.role === "admin")).map((item) => {
                                     const isActive = isNavItemActive(item, location.pathname)
                                     return (
                                         <SidebarMenuItem key={item.href}>

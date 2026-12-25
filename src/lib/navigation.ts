@@ -1,5 +1,5 @@
 import type { ComponentType } from "react"
-import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, Mail, MessageSquareText, NotebookPen, Plug, Repeat, Settings, ShieldCheck } from "lucide-react"
+import { BookOpenCheck, CalendarClock, CalendarDays, FileQuestion, Layers3, LayoutDashboard, Library, Mail, MessageSquareText, NotebookPen, Plug, Repeat, School, Settings, ShieldCheck } from "lucide-react"
 
 export type NavItem = {
     title: string
@@ -10,6 +10,8 @@ export type NavItem = {
     adminOnly?: boolean
     // Reached from another page, so left out of the sidebar
     notInSidebar?: boolean
+    // Shown in the sidebar only once Google Classroom is connected
+    needsClassroom?: boolean
 }
 
 export type NavGroup = {
@@ -29,6 +31,7 @@ export const navGroups: NavGroup[] = [
             { title: "Exam plans", href: "/plans", icon: CalendarClock, description: "Pace your notes to an exam date" },
             { title: "Calendar", href: "/calendar", icon: CalendarDays, description: "Classes, study time, exams and reviews" },
             { title: "Mail", href: "/mail", icon: Mail, description: "Dates found in your mail, and help with replies" },
+            { title: "Classroom", href: "/classroom", icon: School, description: "Homework and announcements from your classes", needsClassroom: true },
             { title: "New Flashcards", href: "/flashcards", icon: Layers3, description: "Write your own cards or generate them", notInSidebar: true },
             { title: "Generate Quiz", href: "/generate-questions", icon: FileQuestion, description: "Create a practice quiz on any topic", notInSidebar: true },
             { title: "My Quizzes", href: "/my-quizzes", icon: BookOpenCheck, description: "Take quizzes and track scores" },

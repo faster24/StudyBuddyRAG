@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { CheckCircle2, Circle, Flame } from "lucide-react"
 
+import DueSoon from "@/components/classroom/DueSoon"
 import IndexCard from "@/components/IndexCard"
 import PageHeader from "@/components/PageHeader"
 import { Badge } from "@/components/ui/badge"
@@ -227,56 +228,58 @@ export default function Dashboard() {
             </nav>
 
             <section className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-                <Card>
-                    <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
-                        <div className="space-y-1">
-                            <CardTitle>Recent quizzes</CardTitle>
-                            <CardDescription>Your latest practice sets</CardDescription>
-                        </div>
-                        <Button asChild variant="ghost" size="sm">
-                            <Link to="/my-quizzes">View all</Link>
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        {data === null ? (
-                            <div className="space-y-2">
-                                {[0, 1, 2].map((key) => <Skeleton key={key} className="h-14 rounded-lg" />)}
+                <div className="space-y-6">
+                    <DueSoon />
+                    <Card>
+                        <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
+                            <div className="space-y-1">
+                                <CardTitle>Recent quizzes</CardTitle>
+                                <CardDescription>Your latest practice sets</CardDescription>
                             </div>
-                        ) : recentQuizzes.length === 0 ? (
-                            <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-5">
-                                <p className="text-sm text-muted-foreground">No quizzes yet. Generate one from any topic or your uploaded notes.</p>
-                                <Button asChild size="sm">
-                                    <Link to="/generate-questions">Generate a quiz</Link>
-                                </Button>
-                            </div>
-                        ) : (
-                            <ul className="divide-y">
-                                {recentQuizzes.map((quiz) => (
-                                    <li key={quiz.id}>
-                                        <Link
-                                            to={`/my-quizzes/${quiz.id}`}
-                                            className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                        >
-                                            <div className="min-w-0">
-                                                <p className="truncate font-medium">{quiz.title}</p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {[quiz.subject, `${quiz.num_questions} questions`].filter(Boolean).join(", ")}
-                                                </p>
-                                            </div>
-                                            <div className="flex shrink-0 items-center gap-2">
-                                                <Badge variant="secondary" className="capitalize">{quiz.difficulty}</Badge>
-                                                <span className="w-12 text-right text-sm font-semibold tabular-nums">
-                                                    {quiz.best_score === null || quiz.best_score === undefined ? "New" : `${Math.round(quiz.best_score)}%`}
-                                                </span>
-                                            </div>
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </CardContent>
-                </Card>
-
+                            <Button asChild variant="ghost" size="sm">
+                                <Link to="/my-quizzes">View all</Link>
+                            </Button>
+                        </CardHeader>
+                        <CardContent>
+                            {data === null ? (
+                                <div className="space-y-2">
+                                    {[0, 1, 2].map((key) => <Skeleton key={key} className="h-14 rounded-lg" />)}
+                                </div>
+                            ) : recentQuizzes.length === 0 ? (
+                                <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed p-5">
+                                    <p className="text-sm text-muted-foreground">No quizzes yet. Generate one from any topic or your uploaded notes.</p>
+                                    <Button asChild size="sm">
+                                        <Link to="/generate-questions">Generate a quiz</Link>
+                                    </Button>
+                                </div>
+                            ) : (
+                                <ul className="divide-y">
+                                    {recentQuizzes.map((quiz) => (
+                                        <li key={quiz.id}>
+                                            <Link
+                                                to={`/my-quizzes/${quiz.id}`}
+                                                className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="truncate font-medium">{quiz.title}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {[quiz.subject, `${quiz.num_questions} questions`].filter(Boolean).join(", ")}
+                                                    </p>
+                                                </div>
+                                                <div className="flex shrink-0 items-center gap-2">
+                                                    <Badge variant="secondary" className="capitalize">{quiz.difficulty}</Badge>
+                                                    <span className="w-12 text-right text-sm font-semibold tabular-nums">
+                                                        {quiz.best_score === null || quiz.best_score === undefined ? "New" : `${Math.round(quiz.best_score)}%`}
+                                                    </span>
+                                                </div>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
                 <div className="space-y-6">
                     {showGettingStarted ? (
                         <Card>

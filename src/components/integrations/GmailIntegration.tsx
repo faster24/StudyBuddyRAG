@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import IntegrationCard from "@/components/integrations/IntegrationCard"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
+import { sayDisconnected } from "@/lib/disconnected"
 import { getErrorMessage } from "@/lib/errors"
 import IntegrationService from "@/services/integrationService"
 import type { Integration, IntegrationPermissions } from "@/types/type.ts"
@@ -46,12 +47,7 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
     const disconnect = () => {
         if (!window.confirm("Disconnect Gmail? What was found in your mail and the list of actions are deleted. Calendar events and saved notes stay.")) return
         void run(async () => {
-            const revoked = await IntegrationService.disconnect()
-            if (revoked) toast.success("Gmail disconnected")
-            else toast.warning("Disconnected here, but Google couldn't be told", {
-                duration: 30_000, description: "Remove StudyBuddy in your Google account too.",
-                action: { label: "Open Google", onClick: () => window.open("https://myaccount.google.com/connections", "_blank", "noopener") },
-            })
+            sayDisconnected("Gmail", await IntegrationService.disconnect("gmail"))
             onChange(null)
         }, "We couldn't disconnect Gmail.")
     }

@@ -1,10 +1,13 @@
-import type { Integration, IntegrationPermissions } from "@/types/type.ts";
+import { INTEGRATIONS_UPDATED_EVENT } from "@/lib/events";
+import type { ClassroomConnection, ClassroomSettings, Disconnected, Integration, IntegrationPermissions, Integrations } from "@/types/type.ts";
 import instance from "./instance";
 
+const changed = () => window.dispatchEvent(new Event(INTEGRATIONS_UPDATED_EVENT));
+
 const IntegrationService = {
-    list: async (): Promise<Integration[]> => {
-        const { data } = await instance.get<{ integrations: Integration[] }>("/integrations", { silent: true });
-        return data.integrations;
+    list: async (): Promise<Integrations> => {
+        const { data } = await instance.get<{ integrations: (Integration | ClassroomConnection)[] }>("/integrations", { silent: true });
+        return Object.fromEntries(data.integrations.map((i) => [i.provider, i])) as unknown as Integrations;
     },
 
     // The Google address to open. `organise` also asks to change mail, not only read it
@@ -13,8 +16,15 @@ const IntegrationService = {
         return data.url;
     },
 
-    finish: async (state: string, code: string): Promise<Integration> => {
-        const { data } = await instance.post<Integration>("/integrations/gmail/callback", { state, code }, { silent: true });
+    classroomUrl: async (): Promise<string> => {
+        const { data } = await instance.post<{ url: string }>("/integrations/classroom/connect", undefined, { silent: true });
+        return data.url;
+    },
+
+    // Google returns to one page for every service; the answer says which one was connected
+    finish: async (state: string, code: string): Promise<Integration | ClassroomConnection> => {
+        const { data } = await instance.post<Integration | ClassroomConnection>("/integrations/callback", { state, code }, { silent: true });
+        changed();
         return data;
     },
 
@@ -23,10 +33,15 @@ const IntegrationService = {
         return data;
     },
 
-    // False if Google couldn't be told; everything kept here is deleted either way
-    disconnect: async (): Promise<boolean> => {
-        const { data } = await instance.delete<{ revoked: boolean }>("/integrations/gmail", { silent: true });
-        return data.revoked;
+    setClassroom: async (changes: Partial<ClassroomSettings>): Promise<void> => {
+        await instance.patch("/integrations/classroom", changes, { silent: true });
+        changed();
+    },
+
+    disconnect: async (provider: keyof Integrations): Promise<Disconnected> => {
+        const { data } = await instance.delete<Disconnected>(`/integrations/${provider}`, { silent: true });
+        changed();
+        return data;
     },
 };
 
