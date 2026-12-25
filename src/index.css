@@ -204,6 +204,9 @@
 }
 
 @layer components {
+  .index-card {
+    box-shadow: var(--soft-shadow);
+  }
   /* The cards still waiting underneath: each edge is narrower than the card above it */
   .index-card[data-under="1"] {
     margin-bottom: 8px;

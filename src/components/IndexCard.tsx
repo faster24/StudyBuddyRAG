@@ -12,7 +12,7 @@ type IndexCardProps = {
 
 export default function IndexCard({ top, question, under = 0, children }: IndexCardProps) {
     return (
-        <div className="index-card space-y-6 rounded-2xl bg-card p-5 text-card-foreground shadow-soft sm:p-8" data-under={Math.min(under, 2)}>
+        <div className="index-card space-y-6 rounded-2xl bg-card p-5 text-card-foreground sm:p-8" data-under={Math.min(under, 2)}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground [&>span:first-child]:rounded-full [&>span:first-child]:bg-tint-yellow [&>span:first-child]:px-3 [&>span:first-child]:py-1 [&>span:first-child]:font-semibold [&>span:first-child]:text-foreground">
                 {top}
             </div>

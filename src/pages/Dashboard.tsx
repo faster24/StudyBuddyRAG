@@ -197,7 +197,7 @@ export default function Dashboard() {
                 actions={data?.progress ? <Streak {...data.progress.streak} /> : null}
             />
 
-            <section className={cn("grid items-start gap-6", (data === null || data.progress) && "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
+            <section className={cn("grid grid-cols-[minmax(0,1fr)] items-start gap-6", (data === null || data.progress) && "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
                 {data === null ? (
                     <>
                         <Skeleton className="h-72 rounded-2xl" />
@@ -230,7 +230,7 @@ export default function Dashboard() {
                 ))}
             </nav>
 
-            <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+            <section className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
                 <Card>
                     <CardHeader className="flex-row items-center justify-between gap-2 space-y-0">
                         <div className="space-y-1">
