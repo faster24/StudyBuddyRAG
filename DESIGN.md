@@ -1,34 +1,24 @@
 ---
 version: alpha
 name: StudyBuddy
-description: A friendly, colourful study app. Warm page, white rounded cards, one clear blue, and a soft colour for each area.
+description: A calm, friendly study app. White rounded cards on light grey, with blue as the only accent.
 colors:
-  background: "#fbf9f5"
+  background: "#f8f9fa"
   surface: "#ffffff"
-  sidebar: "#f6f3ed"
-  muted: "#f2f0eb"
-  text: "#27221d"
-  text-muted: "#635c56"
+  sidebar: "#f2f3f5"
+  muted: "#f0f1f3"
+  text: "#1d1f23"
+  text-muted: "#5a5e65"
   primary: "#0c65de"
   on-primary: "#fcfcfc"
-  secondary: "#dfecff"
-  on-secondary: "#104197"
-  border: "#e5e3dd"
-  input: "#958e85"
+  secondary: "#e9ebee"
+  on-secondary: "#2b2e33"
+  border: "#e1e3e6"
+  input: "#8c8f95"
   highlight: "#ffe479"
   success: "#007a55"
   warning: "#bb4d00"
   error: "#d40011"
-  tint-yellow: "#fff0bb"
-  tint-yellow-ink: "#906106"
-  tint-coral: "#ffe2dc"
-  tint-coral-ink: "#cc3e35"
-  tint-mint: "#d2f7e5"
-  tint-mint-ink: "#1c7b5a"
-  tint-sky: "#d6f2ff"
-  tint-sky-ink: "#0975a2"
-  tint-grape: "#f0e6ff"
-  tint-grape-ink: "#8547bd"
 typography:
   page-title: { fontFamily: Figtree, fontSize: 30px, fontWeight: 700, lineHeight: 1.2 }
   card-question: { fontFamily: Figtree, fontSize: 24px, fontWeight: 600, lineHeight: 1.375 }
@@ -60,27 +50,19 @@ components:
 
 ## Overview
 
-Friendly and encouraging, but calm enough to study in. Colour says where you are; it never decorates. The live values, for light and dark, are in `src/index.css`. If this file and the CSS disagree, the CSS is right and this file needs updating.
+Friendly and encouraging, but calm enough to study in. Almost everything is white or grey, so the one blue always means something. The live values, for light and dark, are in `src/index.css`. If this file and the CSS disagree, the CSS is right and this file needs updating.
 
 ## Colors
 
-- **Blue** is for the main action, links, focus and progress. One main button per view.
+**Blue means three things:** press this, you are here, or this is your progress. One main button per view.
+
+- Icons, labels and tiles are grey or white. Only the current page's icon is blue.
+- A chosen option is `bg-primary/10` with a `primary` outline.
 - **Yellow highlight** only marks a cited passage and selected text.
-- **Each area keeps one tint**, set in `src/lib/navigation.ts` and turned into classes by `src/lib/tints.ts`:
-
-| Tint | Area |
-|---|---|
-| Blue | Overview, tutor, account |
-| Yellow | Flashcards |
-| Coral | Quizzes, and the day streak |
-| Mint | Notebook, Knowledge Base |
-| Sky | Calendar, Mail |
-| Grape | Exam plans |
-
-- A tint is a background. Its `-ink` partner is for the icon on it. Text on a tint uses the normal text colours.
 - Success, warning and error keep their own colours and always come with an icon or words.
+- Students choose their own calendar colours; those stay in the calendar.
 
-**Dark mode** uses warm charcoal (`#191714` page, `#24211e` cards), a lighter blue (`#74acfc`) and deep versions of the tints. Raised things are lighter than what they sit on.
+**Dark mode** uses neutral charcoal (`#141517` page, `#1e1f22` cards) and a lighter blue (`#74acfc`). Raised things are lighter than what they sit on.
 
 ## Typography
 
@@ -92,7 +74,7 @@ Figtree throughout. Weight and size show importance, not colour or capitals. Not
 
 ## Elevation & Depth
 
-White cards on the warm page with `shadow-soft`. No outline around cards; outlines are for inputs. Don't put a shadowed card inside another card.
+White cards on the light grey page with `shadow-soft`. No outline around cards; outlines are for inputs. Don't put a shadowed card inside another card.
 
 ## Shapes
 
@@ -115,5 +97,5 @@ White cards on the warm page with `shadow-soft`. No outline around cards; outlin
 - Do run `node --test tests/theme.test.ts` after changing a colour. It checks contrast in light and dark.
 - Do keep long reading areas plain: notebook pages, tutor answers and documents.
 - Don't use gradients, glass effects or emoji as icons.
-- Don't use a tint because a page looks empty.
+- Don't add another accent colour, or use blue as decoration.
 - Don't rely on colour alone to say something.

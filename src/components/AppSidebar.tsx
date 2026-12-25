@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import AuthService from "@/services/authService";
 import { isNavItemActive, navGroups } from "@/lib/navigation";
 import { PROFILE_UPDATED_EVENT } from "@/lib/events";
-import { TINTS } from "@/lib/tints";
 import { cn } from "@/lib/utils";
 import { setWorkspaceId } from "@/lib/workspace";
 import WorkspaceSwitcher from "@/components/WorkspaceSwitcher";
@@ -86,7 +85,7 @@ export function AppSidebar() {
                                         <SidebarMenuItem key={item.href}>
                                             <SidebarMenuButton asChild isActive={isActive} tooltip={item.title} className="h-10 gap-3 rounded-lg px-2.5 font-medium data-[active=true]:font-semibold">
                                                 <Link to={item.href} aria-current={isActive ? "page" : undefined}>
-                                                    <item.icon className={cn("size-4", TINTS[item.tint].icon)} />
+                                                    <item.icon className={cn("size-4", isActive ? "text-sidebar-primary" : "text-muted-foreground")} />
                                                     <span>{item.title}</span>
                                                 </Link>
                                             </SidebarMenuButton>

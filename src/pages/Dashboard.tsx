@@ -10,7 +10,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import { navItems } from "@/lib/navigation"
-import { TINTS } from "@/lib/tints"
 import { cn } from "@/lib/utils"
 import AuthService from "@/services/authService"
 import DocumentService from "@/services/documentService"
@@ -56,8 +55,8 @@ const valueOf = <T,>(result: PromiseSettledResult<T>): T | null => (result.statu
 
 function Streak({ current, today_done }: StudyProgress["streak"]) {
     return (
-        <p className="flex items-center gap-3 rounded-xl bg-tint-coral px-4 py-2.5">
-            <Flame className="size-6 shrink-0 text-tint-coral-ink" aria-hidden="true" />
+        <p className="flex items-center gap-3 rounded-xl bg-card px-4 py-2.5 shadow-soft">
+            <Flame className={cn("size-6 shrink-0", today_done ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />
             <span className="leading-tight">
                 <span className="block font-bold">{current > 0 ? `${current}-day streak` : "Start a streak"}</span>
                 <span className="text-sm text-muted-foreground">
@@ -216,12 +215,9 @@ export default function Dashboard() {
                     <Link
                         key={action.href}
                         to={action.href}
-                        className={cn(
-                            "flex items-start gap-3 rounded-xl p-4 transition-[scale,box-shadow] duration-150 hover:shadow-soft active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                            TINTS[action.tint].surface,
-                        )}
+                        className="flex items-start gap-3 rounded-xl bg-card p-4 shadow-soft transition-[scale,background-color] duration-150 hover:bg-accent active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                        <action.icon className={cn("mt-0.5 size-5 shrink-0", TINTS[action.tint].icon)} aria-hidden="true" />
+                        <action.icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                         <span className="min-w-0">
                             <span className="block font-semibold">{action.title}</span>
                             <span className="block text-sm text-muted-foreground">{action.description}</span>

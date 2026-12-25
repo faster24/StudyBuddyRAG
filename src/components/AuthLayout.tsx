@@ -10,7 +10,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     const [shown, setShown] = useState(false)
     return (
         <div className="grid min-h-dvh lg:grid-cols-2">
-            <aside className="hidden bg-secondary p-10 lg:flex lg:flex-col lg:justify-between lg:gap-10">
+            <aside className="hidden bg-muted p-10 lg:flex lg:flex-col lg:justify-between lg:gap-10">
                 <div className="flex items-center gap-2.5">
                     <GraduationCap className="size-6 text-primary" aria-hidden="true" />
                     <span className="text-lg font-bold tracking-tight">StudyBuddy</span>
@@ -33,7 +33,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
                         </div>
                     </IndexCard>
                 </div>
-                <p className="max-w-lg text-secondary-foreground">
+                <p className="max-w-lg text-muted-foreground">
                     Upload your notes to get flashcards, quizzes and a tutor that answers from them. For exams from IGCSE to university.
                 </p>
             </aside>

@@ -29,17 +29,16 @@ const contrast = (one: string, two: string): number => {
     return (light + 0.05) / (dark + 0.05)
 }
 
-const TINTS = ["yellow", "coral", "mint", "sky", "grape"].map((t) => `tint-${t}`)
 const FILLS = ["primary", "secondary", "accent", "destructive", "highlight", "success", "warning", "info", "sidebar-primary", "sidebar-accent"]
 
 const TEXT: [string, string][] = [
-    ...["background", "card", "popover", "muted", "sidebar", ...TINTS].map((bg): [string, string] => ["foreground", bg]),
-    ...["background", "card", "muted", "sidebar", "accent", ...TINTS].map((bg): [string, string] => ["muted-foreground", bg]),
+    ...["background", "card", "popover", "muted", "sidebar"].map((bg): [string, string] => ["foreground", bg]),
+    ...["background", "card", "muted", "sidebar", "accent"].map((bg): [string, string] => ["muted-foreground", bg]),
     ...FILLS.map((fill): [string, string] => [`${fill}-foreground`, fill]),
     ...["primary", "destructive", "success", "warning", "info"].flatMap((c): [string, string][] => [[c, "card"], [c, "background"]]),
 ]
 const SHAPES: [string, string][] = [
-    ...TINTS.flatMap((t): [string, string][] => [[`${t}-ink`, t], [`${t}-ink`, "sidebar"], [`${t}-ink`, "sidebar-accent"]]),
+    ["sidebar-primary", "sidebar-accent"],
     ["input", "background"], ["input", "card"], ["ring", "background"], ["ring", "card"], ["sidebar-ring", "sidebar"],
 ]
 
