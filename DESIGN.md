@@ -97,5 +97,5 @@ White cards on the light grey page with `shadow-soft`. No outline around cards; 
 - Do run `node --test tests/theme.test.ts` after changing a colour. It checks contrast in light and dark.
 - Do keep long reading areas plain: notebook pages, tutor answers and documents.
 - Don't use gradients, glass effects or emoji as icons.
-- Don't add another accent colour, or use blue as decoration.
+- Don't add another accent colour, or use blue as decoration. Another company's logo keeps its own colours: use its real one, from `src/assets/logos/`.
 - Don't rely on colour alone to say something.

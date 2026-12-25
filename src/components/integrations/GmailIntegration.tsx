@@ -1,7 +1,7 @@
 import { useState } from "react"
-import { Mail } from "lucide-react"
 import { toast } from "sonner"
 
+import logo from "@/assets/logos/gmail.svg"
 import IntegrationCard from "@/components/integrations/IntegrationCard"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -58,7 +58,7 @@ export default function GmailIntegration({ gmail, onChange }: { gmail: Integrati
             : gmail.address ?? "Find exams and deadlines in your mail"
 
     return (
-        <IntegrationCard icon={Mail} name="Gmail" summary={summary}
+        <IntegrationCard logo={logo} name="Gmail" summary={summary}
                         description="Find exams and deadlines in your mail, and get help organising it and replying."
                         status={status === "disconnected" ? undefined : status}
                         action={!available && status === "disconnected" ? undefined : ACTIONS[status]}>

@@ -1,7 +1,7 @@
 import { useState } from "react"
-import { School } from "lucide-react"
 import { toast } from "sonner"
 
+import logo from "@/assets/logos/google-classroom.svg"
 import IntegrationCard from "@/components/integrations/IntegrationCard"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -57,7 +57,7 @@ export default function ClassroomIntegration({ classroom, onChange }: { classroo
             : classroom.address ?? "See homework and due dates here"
 
     return (
-        <IntegrationCard icon={School} name="Google Classroom" summary={summary}
+        <IntegrationCard logo={logo} name="Google Classroom" summary={summary}
                         description="See your homework, due dates and teachers' announcements in StudyBuddy."
                         status={status === "disconnected" ? undefined : status}
                         action={!available && status === "disconnected" ? undefined : ACTIONS[status]}>
